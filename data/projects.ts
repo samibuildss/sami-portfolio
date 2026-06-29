@@ -25,13 +25,17 @@ export type Project = {
   projectType?: string;
   problem?: string;
   solution?: string;
-  role?: string;
+  result?: string;
   accent?: ProjectAccent;
+  isFlagship?: boolean;
+  highlights?: string[];
   longDescription?: string;
   features?: string[];
+  tech: string[];
   tags: string[];
   status: ProjectStatus;
   demoUrl: string;
+  githubUrl?: string;
   infoUrl: string;
   tier: ProjectTier;
   gradient: string;
@@ -44,15 +48,25 @@ export const projects: Project[] = [
     id: "ai-football-pro",
     name: "AI Football Pro",
     description:
-      "En fotbollsapp med livedata, matcher, ligor, analyser, chatt och röstfunktion.",
-    projectType: "Fotbollsplattform",
+      "En plattform som samlar matcher, ligor och smarta analyser – så att användare slipper hoppa mellan olika sidor.",
+    projectType: "AI-plattform",
     problem:
-      "Fotbollsdata, analys och matchinformation finns ofta utspritt på flera ställen.",
+      "Fotbollsfans och analytiker måste leta information på flera ställen – det tar tid och blir rörigt.",
     solution:
-      "En samlad app med matcher, ligor, analyser, chatt och röstfunktion.",
-    role: "Design, utveckling och produktstruktur",
+      "En samlad tjänst med tydlig struktur, live-data och AI-drivna insikter som gör det enklare att följa och förstå matcher.",
+    result:
+      "En komplett plattform där allt finns på ett ställe – med live-data, AI-analys och mobilanpassad upplevelse.",
+    isFlagship: true,
+    highlights: ["Live-data", "AI", "Mobil"],
     accent: "emerald",
-    tags: ["Next.js", "TypeScript", "API", "AI", "Voice"],
+    features: [
+      "Matchöversikt och ligor",
+      "AI-driven matchanalys",
+      "Live-data i realtid",
+      "Mobilanpassat gränssnitt",
+    ],
+    tech: ["React", "Next.js", "TypeScript", "AI", "API"],
+    tags: ["AI", "Webbplattform", "Live-data", "Analys"],
     status: "Aktiv utveckling",
     demoUrl: "#",
     infoUrl: "#",
@@ -75,8 +89,8 @@ export const projects: Project[] = [
       },
       {
         src: "/projects/football/aiproffs.png",
-        alt: "AI Football Pro – AI Fotbollsproffs chatt",
-        title: "AI Fotbollsproffs",
+        alt: "AI Football Pro – analys och användargränssnitt",
+        title: "Analys & gränssnitt",
         width: 1599,
         height: 811,
       },
@@ -93,33 +107,26 @@ export const projects: Project[] = [
     id: "smart-offertgenerator",
     name: "Smart Offertgenerator",
     description:
-      "Ett digitalt verktyg för företag som gör det enklare att skapa professionella offerter, hantera kunduppgifter, lägga till offertrader och exportera färdiga offerter till PDF.",
+      "Ett verktyg som gör det enkelt att skapa professionella offerter, räkna ut pris och skicka färdiga PDF:er till kunder.",
     projectType: "Företagsverktyg",
     problem:
-      "Mindre företag behöver ofta ett enklare sätt att skapa tydliga offerter.",
+      "Småföretag lägger för mycket tid på offerter i Word eller Excel – och det ser ofta oprofessionellt ut.",
     solution:
-      "Ett verktyg för kunduppgifter, offertrader, totalsummor, moms och PDF-export.",
-    role: "Design, utveckling och produktstruktur",
+      "Ett enkelt verktyg där man fyller i kund, tjänster och pris. Resten – summering, moms och PDF – sköts automatiskt.",
+    result:
+      "Offerter som tar minuter istället för timmar – med professionellt utseende och färdig PDF-export.",
     accent: "indigo",
     longDescription:
-      "Smart Offertgenerator är byggd för mindre företag som vill skapa tydliga och professionella offerter utan krångliga system. Användaren kan fylla i företagsuppgifter, kundinformation, offertnummer, betalningsvillkor, tjänster och priser. Verktyget räknar automatiskt ut moms och totalsumma och kan sedan skapa en färdig offert som PDF.",
+      "Smart Offertgenerator är byggd för företag som vill skicka tydliga offerter utan krångliga system. Fyll i företagsuppgifter, kundinformation och tjänster – verktyget räknar ut totalsumma och skapar en färdig PDF ni kan skicka direkt.",
     features: [
-      "Företagsuppgifter",
-      "Kundhantering",
-      "Offertnummer och giltighetstid",
-      "Dynamiska offertrader",
-      "Automatisk summering",
-      "Momsberäkning",
+      "Företags- och kunduppgifter",
+      "Offertrader med pris",
+      "Automatisk summering och moms",
       "Export till PDF",
       "Sparade offerter",
     ],
-    tags: [
-      "Web app",
-      "PDF-export",
-      "Formulär",
-      "Lokal datalagring",
-      "Responsiv design",
-    ],
+    tech: ["React", "Next.js", "TypeScript", "PDF"],
+    tags: ["Offerter", "PDF", "Administration", "Småföretag"],
     status: "Färdig prototyp",
     demoUrl: "#",
     infoUrl: "#",
@@ -160,34 +167,26 @@ export const projects: Project[] = [
     id: "bilverkstad-hemsida",
     name: "Västervik Auto Care",
     description:
-      "En modern och mobilanpassad hemsida för en bilverkstad med tydliga tjänster, bokningsfunktion och professionell design.",
+      "En modern hemsida för bilverkstad med tydliga tjänster, bokningsförfrågan och ett proffsigt första intryck.",
     projectType: "Företagshemsida",
     problem:
-      "Många mindre företag saknar en modern och tydlig digital presentation.",
+      "Verkstaden saknade en hemsida som speglade kvaliteten på arbetet – kunder visste inte vad de erbjöd eller hur man bokade.",
     solution:
-      "En mobilanpassad hemsida med tjänster, bokningsförfrågan och tydliga CTA-knappar.",
-    role: "Design, utveckling och produktstruktur",
+      "En mobilanpassad sida med tydliga tjänster, enkel bokning och ett utseende som bygger förtroende direkt.",
+    result:
+      "En hemsida som ger ett professionellt första intryck och gör det enkelt för kunder att boka tid.",
     accent: "orange",
     longDescription:
-      "Västervik Auto Care är ett komplett hemsidekoncept för en modern bilverkstad. Sidan är byggd för att ge ett professionellt första intryck, tydligt presentera företagets tjänster och göra det enkelt för kunder att skicka en bokningsförfrågan. Designen är mörk, stilren och anpassad för både mobil och dator.",
+      "Västervik Auto Care är en komplett hemsida för en modern bilverkstad. Sidan presenterar tjänster tydligt, gör det enkelt att skicka en bokningsförfrågan och ger ett professionellt första intryck – oavsett om kunden surfar på mobil eller dator.",
     features: [
-      "Modern startsida med tydliga CTA-knappar",
-      "Presentation av verkstadens tjänster",
-      "Detaljerade tjänstesidor",
+      "Tydlig startsida med kontaktknappar",
+      "Presentation av alla tjänster",
       "Boknings- och kontaktformulär",
       "Mobilanpassad design",
-      "Tydlig navigation",
-      "Recensionssektion",
-      "Förtroendeskapande företagsinformation",
+      "Recensioner och förtroende",
     ],
-    tags: [
-      "Next.js",
-      "React",
-      "TypeScript",
-      "Responsiv design",
-      "Kontaktformulär",
-      "Modern UI",
-    ],
+    tech: ["React", "Next.js", "TypeScript", "Responsiv design"],
+    tags: ["Hemsida", "Bokning", "Mobilanpassad", "Lokal verksamhet"],
     status: "Färdig demo",
     demoUrl: "#",
     infoUrl: "#",
@@ -228,9 +227,16 @@ export const projects: Project[] = [
     id: "smart-budget-tracker",
     name: "Smart Budget Tracker",
     description:
-      "En app för att hålla koll på inkomster, utgifter, budget, sparmål och månadsöversikt.",
+      "En app som hjälper privatpersoner hålla koll på inkomster, utgifter och sparmål – allt samlat på ett ställe.",
     projectType: "Budgetapp",
-    tags: ["React", "TypeScript", "Responsiv design"],
+    problem:
+      "Många har svårt att se var pengarna tar vägen och når sina sparmål utan tydlig översikt.",
+    solution:
+      "En enkel app med månadsöversikt, budget och sparmål som gör det lätt att fatta smartare beslut.",
+    result:
+      "Tydlig ekonomiöversikt som hjälper användare fatta bättre beslut och nå sina sparmål.",
+    tech: ["React", "TypeScript", "Responsiv design"],
+    tags: ["Privat ekonomi", "Budget", "Översikt", "Sparmål"],
     status: "Färdig prototyp",
     demoUrl: "#",
     infoUrl: "#",
@@ -266,9 +272,16 @@ export const projects: Project[] = [
     id: "cleanpilot",
     name: "CleanPilot",
     description:
-      "En desktopapp för att skanna, organisera och rensa filer på datorn på ett tydligt och säkert sätt.",
-    projectType: "Filhanteringsapp",
-    tags: ["AI", "Python", "Automation"],
+      "Ett verktyg som hjälper dig hitta och städa bort onödiga filer på datorn – snabbt och utan att riskera viktiga dokument.",
+    projectType: "Automatisering",
+    problem:
+      "Datorer blir långsamma och röriga när filer samlas på hög – men det är jobbigt att veta vad som kan tas bort.",
+    solution:
+      "Ett smart skanningsverktyg som hittar onödiga filer och guidar dig genom rensningen på ett säkert sätt.",
+    result:
+      "Snabbare dator och bättre ordning – utan risk att radera viktiga filer.",
+    tech: ["Python", "AI", "Automation", "Desktop"],
+    tags: ["Automatisering", "Filhantering", "Produktivitet"],
     status: "Demo",
     demoUrl: "#",
     infoUrl: "#",
@@ -300,11 +313,18 @@ export const projects: Project[] = [
   },
   {
     id: "image-to-pdf-converter",
-    name: "Image to PDF Converter",
+    name: "Bild till PDF",
     description:
-      "En desktopapp för att lägga till bilder, sortera dem och konvertera dem till en samlad PDF-fil.",
-    projectType: "PDF-app",
-    tags: ["TypeScript", "Webb", "API"],
+      "Ett enkelt verktyg som samlar flera bilder till en PDF – perfekt för dokument, kvitton eller underlag.",
+    projectType: "Verktyg",
+    problem:
+      "Att manuellt samla bilder till en PDF tar tid och kräver ofta flera olika program.",
+    solution:
+      "Dra in bilderna, sortera i rätt ordning och få en färdig PDF på några sekunder.",
+    result:
+      "PDF på sekunder – utan krångel eller extra program.",
+    tech: ["TypeScript", "React", "Desktop"],
+    tags: ["PDF", "Dokument", "Enkel hantering"],
     status: "Publicerad",
     demoUrl: "#",
     infoUrl: "#",
@@ -312,7 +332,7 @@ export const projects: Project[] = [
     gradient: "from-rose-600/25 via-red-500/10 to-zinc-600/25",
     coverImage: {
       src: "/projects/apps/pdf-main.png",
-      alt: "Image to PDF Converter – konvertering",
+      alt: "Bild till PDF – konvertering",
       title: "Konvertering",
       width: 3438,
       height: 1391,
@@ -320,14 +340,14 @@ export const projects: Project[] = [
     gallery: [
       {
         src: "/projects/apps/pdf-main.png",
-        alt: "Image to PDF Converter – konvertering",
+        alt: "Bild till PDF – konvertering",
         title: "Konvertering",
         width: 3438,
         height: 1391,
       },
       {
         src: "/projects/apps/pdf-about.png",
-        alt: "Image to PDF Converter – om appen",
+        alt: "Bild till PDF – om appen",
         title: "Om appen",
         width: 1273,
         height: 849,

@@ -136,6 +136,16 @@ export default function ProjectDetailModal({
                     ))}
                   </ul>
                 )}
+
+                {project.tech.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {project.tech.map((item) => (
+                      <span key={item} className="tech-tag">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <button

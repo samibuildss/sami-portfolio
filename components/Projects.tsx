@@ -14,11 +14,12 @@ export default function Projects() {
     <section id="projekt" className="section-padding px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <ScrollReveal>
-          <p className="section-label">Case studies</p>
-          <h2 className="section-heading mt-3">Utvalda projekt</h2>
+          <p className="section-label">Bevis i praktiken</p>
+          <h2 className="section-heading heading-gradient mt-3">Projekt jag byggt</h2>
           <p className="section-description mt-5 max-w-2xl">
-            Tre projekt som visar hur jag arbetar med funktion, design och
-            användarupplevelse.
+            Riktiga lösningar för riktiga behov – från hemsidor och
+            företagsverktyg till AI-drivna plattformar. Klicka in för att se
+            mer.
           </p>
         </ScrollReveal>
 
@@ -38,7 +39,7 @@ export default function Projects() {
           <div className="pt-4">
             <ScrollReveal>
               <h3 className="mb-5 text-sm font-semibold tracking-wider text-zinc-500 uppercase">
-                Fler appar
+                Fler exempel
               </h3>
             </ScrollReveal>
             <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">

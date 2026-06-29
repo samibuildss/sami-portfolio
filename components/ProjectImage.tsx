@@ -6,7 +6,7 @@ import type { Project } from "@/data/projects";
 
 type ProjectImageProps = {
   project: Project;
-  height?: "compact" | "sm" | "md" | "lg" | "xl";
+  height?: "compact" | "sm" | "md" | "lg" | "xl" | "flagship";
 };
 
 const IMAGE_SIZES = "(max-width: 768px) 100vw, 1200px";
@@ -17,6 +17,7 @@ const heightStyles = {
   md: "h-60 sm:h-72",
   lg: "h-72 sm:h-80 lg:h-[22rem]",
   xl: "h-72 sm:h-80 lg:h-[28rem]",
+  flagship: "h-72 sm:h-96 lg:h-[30rem]",
 };
 
 export default function ProjectImage({
@@ -45,13 +46,18 @@ export default function ProjectImage({
                 src={screenshot.src}
                 alt={screenshot.alt}
                 fill
-                priority={isCompact || height === "xl" || height === "lg"}
+                priority={
+                  isCompact ||
+                  height === "xl" ||
+                  height === "lg" ||
+                  height === "flagship"
+                }
                 sizes={isCompact ? IMAGE_SIZES : "(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 800px"}
                 quality={95}
-                className={`project-image-bright transition-transform duration-500 ease-out ${
+                className={`project-image-bright image-zoom ${
                   isCompact
-                    ? "object-cover object-top group-hover:scale-[1.03]"
-                    : "object-contain p-0.5 group-hover/image:scale-[1.03]"
+                    ? "object-cover object-top"
+                    : "object-contain p-0.5"
                 }`}
                 onError={() => setImageFailed(true)}
               />

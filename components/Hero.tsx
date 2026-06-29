@@ -9,37 +9,38 @@ export default function Hero() {
       </div>
 
       <div className="relative mx-auto max-w-6xl">
-        <p className="animate-fade-in hero-label">Portfolio 2026</p>
+        <p className="animate-fade-in hero-label">Sami Houtsonen</p>
 
-        <h1 className="animate-fade-in-up hero-title mt-5 max-w-[18ch]">
-          Jag bygger digitala produkter{" "}
-          <span className="block">som fungerar i praktiken.</span>
+        <h1 className="animate-fade-in-up hero-title heading-gradient mt-5 max-w-[16ch]">
+          Jag löser digitala problem{" "}
+          <span className="block">för företag som vill växa smartare.</span>
         </h1>
 
         <p
           className="animate-fade-in-up hero-subtitle mt-6 max-w-xl"
           style={{ animationDelay: "0.1s" }}
         >
-          Appar, webbaserade verktyg och moderna hemsidor med fokus på tydlig
-          design, funktion och användarvänlighet.
+          Hemsidor som ger förtroende, AI som sparar tid och digitala verktyg
+          som gör vardagen enklare. Jag tar er idé – och gör den till något ni
+          faktiskt kan använda.
         </p>
 
         <p
           className="animate-fade-in-up mt-5 text-sm font-medium tracking-wide text-zinc-500"
           style={{ animationDelay: "0.15s" }}
         >
-          Webbutveckling • Produktutveckling • Digitala lösninger
+          AI-lösningar · Hemsidor · Automatisering
         </p>
 
         <div
-          className="animate-fade-in-up mt-9 flex max-w-md flex-col gap-3 sm:max-w-none sm:flex-row sm:gap-4"
+          className="animate-fade-in-up mt-9 flex max-w-md flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:gap-4"
           style={{ animationDelay: "0.2s" }}
         >
-          <a href="#projekt" className="btn-primary">
-            Se projekt
+          <a href="#kontakt" className="btn-primary">
+            Boka ett möte
           </a>
-          <a href="#kontakt" className="btn-secondary">
-            Kontakta mig
+          <a href="#projekt" className="btn-secondary">
+            Se vad jag byggt
           </a>
         </div>
       </div>

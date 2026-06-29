@@ -13,19 +13,84 @@ type ProjectCardProps = {
   size?: "primary" | "featured";
 };
 
-function ProjectTags({ tags }: { tags: string[] }) {
-  const visibleTags = tags.slice(0, 4);
+function hasValidUrl(url?: string) {
+  return Boolean(url && url !== "#");
+}
+
+function TechTags({ tech, compact = false }: { tech: string[]; compact?: boolean }) {
+  const visible = compact ? tech.slice(0, 4) : tech;
 
   return (
-    <div className="flex flex-wrap gap-2">
-      {visibleTags.map((tag) => (
-        <span
-          key={tag}
-          className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-zinc-400"
-        >
-          {tag}
-        </span>
-      ))}
+    <div>
+      <p className="field-label">Teknik</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {visible.map((item) => (
+          <span key={item} className="tech-tag">
+            {item}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ProjectField({
+  label,
+  text,
+  clamp = false,
+}: {
+  label: string;
+  text: string;
+  clamp?: boolean;
+}) {
+  return (
+    <div className="max-w-prose">
+      <p className="field-label">{label}</p>
+      <p
+        className={`project-body mt-2 text-sm sm:text-base ${
+          clamp ? "line-clamp-2" : ""
+        }`}
+      >
+        {text}
+      </p>
+    </div>
+  );
+}
+
+function ProjectActions({
+  project,
+  onOpenProject,
+  compact = false,
+}: {
+  project: Project;
+  onOpenProject: () => void;
+  compact?: boolean;
+}) {
+  const demoIsLink = hasValidUrl(project.demoUrl);
+  const hasGithub = hasValidUrl(project.githubUrl);
+
+  return (
+    <div
+      className={`flex flex-col gap-2.5 sm:flex-row sm:flex-wrap ${
+        compact ? "" : "sm:gap-3"
+      }`}
+    >
+      <ProjectLinkButton
+        href={demoIsLink ? project.demoUrl : undefined}
+        label="Live Demo"
+        variant="primary"
+        onClick={demoIsLink ? undefined : onOpenProject}
+        prominent={!compact}
+        className={compact ? "!min-h-[44px] !py-2.5 text-sm" : ""}
+      />
+      {hasGithub && (
+        <ProjectLinkButton
+          href={project.githubUrl}
+          label="GitHub"
+          variant="github"
+          className={compact ? "!min-h-[44px] !py-2.5 text-sm" : ""}
+        />
+      )}
     </div>
   );
 }
@@ -40,73 +105,74 @@ function CaseStudyContent({
   size: "primary" | "featured";
 }) {
   const accent = project.accent ? accentStyles[project.accent] : accentStyles.indigo;
+  const isPrimary = size === "primary";
 
   return (
     <div className="relative flex flex-1 flex-col p-5 sm:p-7 lg:p-8">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        {project.projectType && (
-          <span className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-            {project.projectType}
-          </span>
+        {project.isFlagship && (
+          <span className="flagship-badge">Flaggskeppsprojekt</span>
         )}
-        <span className="hidden text-zinc-700 sm:inline" aria-hidden="true">
-          ·
-        </span>
-        <StatusBadge
-          status={project.status}
-          emphasized={size === "primary"}
-        />
+        {project.projectType && (
+          <span className="project-type-label">{project.projectType}</span>
+        )}
+        <StatusBadge status={project.status} emphasized={isPrimary} />
       </div>
 
       <h3
         className={`font-bold tracking-tight text-white ${
-          size === "primary"
-            ? "text-2xl sm:text-3xl lg:text-[2.25rem] lg:leading-tight"
+          isPrimary
+            ? "text-2xl sm:text-3xl lg:text-[2.35rem] lg:leading-tight"
             : "text-xl sm:text-2xl lg:text-[1.65rem] lg:leading-snug"
         }`}
       >
         {project.name}
       </h3>
 
-      {project.problem && (
-        <div className="mt-6 max-w-prose">
-          <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-            Utmaning
-          </p>
-          <p className="project-body mt-2 text-sm sm:text-base">
-            {project.problem}
-          </p>
+      <p className="project-body mt-4 text-sm sm:text-base">{project.description}</p>
+
+      {isPrimary && project.highlights && (
+        <div className="mt-5 flex flex-wrap gap-2">
+          {project.highlights.map((item) => (
+            <span key={item} className="highlight-tag">
+              {item}
+            </span>
+          ))}
         </div>
       )}
 
-      {project.solution && (
-        <div className="mt-5 max-w-prose">
-          <p className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-            Lösning
-          </p>
-          <p className="project-body mt-2 text-sm sm:text-base">
-            {project.solution}
-          </p>
-        </div>
+      {isPrimary && project.features && (
+        <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+          {project.features.map((feature) => (
+            <li
+              key={feature}
+              className="flex items-start gap-2 text-sm text-zinc-300"
+            >
+              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+              {feature}
+            </li>
+          ))}
+        </ul>
       )}
 
-      {project.role && (
-        <p className="mt-5 text-xs text-zinc-500">
-          Roll: {project.role}
-        </p>
-      )}
+      <div className={`space-y-5 ${isPrimary ? "mt-6" : "mt-5"}`}>
+        {project.problem && (
+          <ProjectField label="Problem" text={project.problem} />
+        )}
+        {project.solution && (
+          <ProjectField label="Lösning" text={project.solution} />
+        )}
+        {project.result && (
+          <ProjectField label="Resultat" text={project.result} />
+        )}
+      </div>
 
       <div className="mt-6">
-        <ProjectTags tags={project.tags} />
+        <TechTags tech={project.tech} />
       </div>
 
       <div className="mt-auto pt-7">
-        <ProjectLinkButton
-          label="Visa projekt"
-          variant="primary"
-          onClick={onOpenProject}
-          prominent
-        />
+        <ProjectActions project={project} onOpenProject={onOpenProject} />
       </div>
 
       <div
@@ -124,28 +190,35 @@ export function CaseStudyCard({
   const [modalOpen, setModalOpen] = useState(false);
   const hasGallery = Boolean(project.gallery?.length);
   const accent = project.accent ? accentStyles[project.accent] : accentStyles.indigo;
+  const isPrimary = size === "primary";
 
-  const borderClass =
-    size === "primary"
-      ? "border-emerald-500/20 shadow-lg shadow-emerald-500/[0.06] ring-1 ring-emerald-500/10"
-      : `border-white/[0.08] shadow-md shadow-black/20 ${accent.border} ${accent.glow}`;
+  const borderClass = isPrimary
+    ? "flagship-card border-emerald-500/25 shadow-xl shadow-emerald-500/[0.08] ring-1 ring-emerald-500/15"
+    : `border-white/[0.08] shadow-md shadow-black/20 ${accent.border} ${accent.glow}`;
 
   return (
     <>
       <article
         className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white/[0.04] card-hover ${borderClass}`}
       >
+        {isPrimary && (
+          <div
+            className="pointer-events-none absolute -inset-px rounded-2xl bg-gradient-to-br from-emerald-500/10 via-transparent to-indigo-500/10 opacity-80"
+            aria-hidden="true"
+          />
+        )}
+
         <div
           className={
-            size === "primary"
-              ? "grid flex-1 lg:grid-cols-[1.15fr_0.85fr]"
-              : "flex flex-1 flex-col"
+            isPrimary
+              ? "relative grid flex-1 lg:grid-cols-[1.2fr_0.8fr]"
+              : "relative flex flex-1 flex-col"
           }
         >
-          <div className={size === "primary" ? "p-3 sm:p-4 lg:p-5" : "p-3 sm:p-4"}>
+          <div className={isPrimary ? "p-3 sm:p-4 lg:p-5" : "p-3 sm:p-4"}>
             <ProjectImage
               project={project}
-              height={size === "primary" ? "xl" : "lg"}
+              height={isPrimary ? "flagship" : "lg"}
             />
           </div>
 
@@ -182,27 +255,38 @@ export function CompactProjectCard({ project }: { project: Project }) {
         </div>
 
         <div className="flex flex-1 flex-col px-4 pb-5 sm:px-5">
-          <StatusBadge status={project.status} />
+          <div className="flex flex-wrap items-center gap-2">
+            {project.projectType && (
+              <span className="project-type-label">{project.projectType}</span>
+            )}
+            <StatusBadge status={project.status} />
+          </div>
 
-          {project.projectType && (
-            <p className="mt-2 text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-              {project.projectType}
-            </p>
-          )}
-
-          <h3 className="mt-2 text-base font-bold tracking-tight text-white sm:text-lg">
+          <h3 className="mt-3 text-base font-bold tracking-tight text-white sm:text-lg">
             {project.name}
           </h3>
 
-          <p className="project-body mt-2 line-clamp-3 flex-1 text-sm">
-            {project.description}
-          </p>
+          <div className="mt-4 space-y-3">
+            {project.problem && (
+              <ProjectField label="Problem" text={project.problem} clamp />
+            )}
+            {project.solution && (
+              <ProjectField label="Lösning" text={project.solution} clamp />
+            )}
+            {project.result && (
+              <ProjectField label="Resultat" text={project.result} clamp />
+            )}
+          </div>
+
+          <div className="mt-4">
+            <TechTags tech={project.tech} compact />
+          </div>
 
           <div className="mt-auto pt-5">
-            <ProjectLinkButton
-              label="Visa app"
-              variant="secondary"
-              onClick={() => setModalOpen(true)}
+            <ProjectActions
+              project={project}
+              onOpenProject={() => setModalOpen(true)}
+              compact
             />
           </div>
         </div>

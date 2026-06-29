@@ -14,10 +14,10 @@ const geistMono = Geist_Mono({
 });
 
 const siteUrl = getSiteUrl();
-const siteTitle = "Sami Houtsonen – Portfolio";
+const siteTitle = "Sami Houtsonen – AI, webb & automatisering";
 const siteDescription =
-  "Portfolio med appar, digitala verktyg och moderna hemsidor skapade av Sami Houtsonen.";
-const ogImage = "/projects/football/dashboard.png";
+  "Jag hjälper företag lösa digitala problem med AI, hemsidor och smarta verktyg – tydligt, enkelt och utan onödig teknikjargong.";
+const ogImage = "/projects/autocare/hero.png";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
         url: ogImage,
         width: 1601,
         height: 811,
-        alt: "AI Football Pro – dashboard med matcher och ligor",
+        alt: "Sami Houtsonen – AI, webb och automatisering för företag",
       },
     ],
   },

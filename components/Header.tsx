@@ -4,9 +4,10 @@ import { useEffect, useState } from "react";
 
 const navLinks = [
   { href: "#om-mig", label: "Om mig" },
-  { href: "#projekt", label: "Projekt" },
-  { href: "#kompetenser", label: "Kompetenser" },
   { href: "#tjanster", label: "Tjänster" },
+  { href: "#resultat", label: "Resultat" },
+  { href: "#projekt", label: "Projekt" },
+  { href: "#kompetenser", label: "Problem jag löser" },
   { href: "#kontakt", label: "Kontakt" },
 ];
 
@@ -31,8 +32,8 @@ export default function Header() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "border-b border-white/5 bg-[#08080c]/80 backdrop-blur-xl"
-          : "bg-transparent"
+          ? "nav-scrolled border-b border-white/8 bg-[#08080c]/75 backdrop-blur-2xl shadow-lg shadow-black/20"
+          : "border-b border-transparent bg-[#08080c]/40 backdrop-blur-md"
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8">
@@ -50,6 +51,9 @@ export default function Header() {
               {link.label}
             </a>
           ))}
+          <a href="#kontakt" className="btn-primary !px-4 !py-2 text-sm">
+            Boka möte
+          </a>
         </nav>
 
         <button
@@ -96,6 +100,13 @@ export default function Header() {
                 {link.label}
               </a>
             ))}
+            <a
+              href="#kontakt"
+              className="btn-primary mt-2 w-fit"
+              onClick={() => setMenuOpen(false)}
+            >
+              Boka möte
+            </a>
           </div>
         </nav>
       )}

@@ -1,5 +1,13 @@
 import type { ProjectStatus } from "@/data/projects";
 
+export const statusLabels: Record<ProjectStatus, string> = {
+  "Aktiv utveckling": "Under utveckling",
+  "Färdig prototyp": "Demo",
+  "Färdig demo": "Demo",
+  Demo: "Demo",
+  Publicerad: "Live",
+};
+
 const statusStyles: Record<ProjectStatus, string> = {
   "Aktiv utveckling":
     "border-emerald-500/30 bg-emerald-500/12 text-emerald-300",
@@ -37,7 +45,7 @@ export default function StatusBadge({
     <span
       className={`inline-flex rounded-md border px-2.5 py-1 text-xs font-semibold tracking-wide ${styles}`}
     >
-      {status}
+      {statusLabels[status]}
     </span>
   );
 }

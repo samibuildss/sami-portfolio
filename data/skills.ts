@@ -5,32 +5,30 @@ export type SkillCategory = {
 
 export const skillCategories: SkillCategory[] = [
   {
-    title: "Produkter",
+    title: "Synlighet & förtroende",
     items: [
-      "Webbappar",
-      "Digitala verktyg",
-      "Företagshemsidor",
-      "Responsiva gränssnitt",
+      "Hemsida som känns proffsig",
+      "Tydlig presentation av tjänster",
+      "Enkel kontakt och bokning",
+      "Mobilanpassat för era kunder",
     ],
   },
   {
-    title: "Funktioner",
+    title: "Tid & effektivitet",
     items: [
-      "API-integrationer",
-      "Formulär",
-      "PDF-export",
-      "Lokal datalagring",
-      "Röstfunktioner",
+      "Mindre manuellt adminarbete",
+      "Snabbare offerter och dokument",
+      "AI som stöd i vardagen",
+      "Automatiserade rutiner",
     ],
   },
   {
-    title: "Arbetssätt",
+    title: "Idéer till verklighet",
     items: [
-      "Problemlösning",
-      "Produktutveckling",
-      "Testning",
-      "Iteration",
-      "Användarfokus",
+      "Från skiss till färdig lösning",
+      "Verktyg anpassade efter er verksamhet",
+      "Stegvis utveckling med feedback",
+      "Något ni kan växa med",
     ],
   },
 ];
