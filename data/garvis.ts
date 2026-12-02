@@ -26,4 +26,28 @@ export const garvis = {
     width: 1024,
     height: 576,
   },
+  readMore: {
+    intro:
+      "GARVIS ska bli en arbetspartner jag kan lämna uppdrag till när jag är upptagen med jobb, studier eller annat – och få tillbaka struktur, status och resultat istället för att allt bara ligger som lösa tankar.",
+    whatItShouldDo: {
+      title: "Vad jag vill att den ska kunna göra",
+      items: [
+        "Ta emot uppdrag i en kö och hålla reda på vad som väntar, pågår och är klart.",
+        "Sammanställa rapporter och påminna när något behöver ditt godkännande innan nästa steg.",
+        "Hjälpa till med vardagsflöden kring filer, mejl och kvitton – steg för steg, med tydlig historik.",
+        "Kunna samarbeta med några fokuserade hjälpagenter för olika typer av uppgifter, med GARVIS som samordnare.",
+        "På sikt kunna prata både via text och röst, beroende på situation.",
+      ],
+    },
+    howIImagineUsingIt: {
+      title: "Så tänker jag använda den",
+      items: [
+        "Skicka ett kort uppdrag på kvällen och läsa en sammanfattning när jag har tid.",
+        "Godkänna eller avvisa förslag från mobilen utan att behöva sitta vid datorn hela tiden.",
+        "Låta upprepande saker köas och genomföras i bakgrunden medan jag fokuserar på det som kräver mig.",
+      ],
+    },
+    disclaimer:
+      "Det här beskriver riktning och ambition – inte en färdig produkt. Mycket är prototyper och tester idag.",
+  },
 };

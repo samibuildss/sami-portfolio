@@ -106,6 +106,8 @@ export default function Header() {
             ))}
             <a
               href={contactLinks.sayHi}
+              target="_blank"
+              rel="noopener noreferrer"
               className="btn-primary mt-1 w-fit"
               onClick={() => setMenuOpen(false)}
             >

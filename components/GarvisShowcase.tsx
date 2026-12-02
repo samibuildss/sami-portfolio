@@ -1,4 +1,5 @@
 import { garvis } from "@/data/garvis";
+import GarvisReadMoreButton from "./GarvisReadMoreButton";
 import GarvisVisual from "./GarvisVisual";
 import ScrollReveal from "./ScrollReveal";
 import StatusBadge from "./StatusBadge";
@@ -31,6 +32,7 @@ export default function GarvisShowcase() {
               </p>
 
               <p className="mt-4 text-sm text-zinc-400">{garvis.motivation}</p>
+              <GarvisReadMoreButton />
             </div>
           </div>
 

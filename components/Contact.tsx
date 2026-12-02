@@ -16,7 +16,12 @@ export default function Contact() {
 
           <ul className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <li>
-              <a href={contactLinks.sayHi} className="btn-primary sm:!w-auto">
+              <a
+                href={contactLinks.sayHi}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary sm:!w-auto"
+              >
                 Mejla mig
               </a>
             </li>
@@ -49,6 +54,8 @@ export default function Contact() {
           <p className="mt-6 text-sm text-zinc-500">
             <a
               href={contactLinks.general}
+              target="_blank"
+              rel="noopener noreferrer"
               className="font-medium text-zinc-400 underline-offset-2 hover:text-zinc-300 hover:underline"
             >
               {contactLinks.email}
