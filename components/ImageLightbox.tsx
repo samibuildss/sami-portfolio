@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { ProjectScreenshot } from "@/data/projects";
 import { useIsClient } from "@/lib/use-is-client";
@@ -20,6 +20,8 @@ export default function ImageLightbox({
   onChangeIndex,
 }: ImageLightboxProps) {
   const isClient = useIsClient();
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
   const screenshot = gallery[activeIndex];
   const total = gallery.length;
   const hasPrev = activeIndex > 0;
@@ -56,6 +58,18 @@ export default function ImageLightbox({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleKeyDown]);
 
+  useEffect(() => {
+    restoreFocusRef.current = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeButtonRef.current?.focus();
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      restoreFocusRef.current?.focus();
+    };
+  }, [activeIndex]);
+
   if (!screenshot || !isClient) return null;
 
   return createPortal(
@@ -67,9 +81,10 @@ export default function ImageLightbox({
       onClick={onClose}
     >
       <button
+        ref={closeButtonRef}
         type="button"
         onClick={onClose}
-        className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
+        className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-300 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70"
         aria-label="Stäng förstorad bild"
       >
         <svg
@@ -95,7 +110,7 @@ export default function ImageLightbox({
             event.stopPropagation();
             goPrev();
           }}
-          className="lightbox-nav lightbox-nav--prev"
+          className="lightbox-nav lightbox-nav--prev focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70"
           aria-label="Föregående bild"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
@@ -111,7 +126,7 @@ export default function ImageLightbox({
             event.stopPropagation();
             goNext();
           }}
-          className="lightbox-nav lightbox-nav--next"
+          className="lightbox-nav lightbox-nav--next focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70"
           aria-label="Nästa bild"
         >
           <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">

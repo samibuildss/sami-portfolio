@@ -40,9 +40,9 @@ export const metadata: Metadata = {
     images: [
       {
         url: ogImage,
-        width: 3438,
-        height: 1391,
-        alt: "Sami Houtsonen – portfolio med AI-projekt",
+        width: 1280,
+        height: 820,
+        alt: "Bild till PDF – exempelbilder konverterade till en PDF",
       },
     ],
   },

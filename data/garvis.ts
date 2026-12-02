@@ -18,4 +18,13 @@ export const garvis = {
     "Samordning, uppföljning och kontroll över arbetet.",
     "Kommunikation med text och på sikt röst.",
   ],
+  screenshot: {
+    src: "/projects/garvis/overview.png",
+    cardSrc: "/projects/garvis/overview-card.png",
+    alt: "JARVIS – översikt med uppdrag som väntar på beslut, kö och schemalagd start (demodata)",
+    caption:
+      "Skärmbild från JARVIS-gränssnittet. Utvecklas vidare som GARVIS.",
+    width: 1280,
+    height: 900,
+  },
 };

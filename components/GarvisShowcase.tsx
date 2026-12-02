@@ -1,4 +1,5 @@
 import { garvis } from "@/data/garvis";
+import GarvisVisual from "./GarvisVisual";
 import ScrollReveal from "./ScrollReveal";
 import StatusBadge from "./StatusBadge";
 
@@ -15,14 +16,7 @@ export default function GarvisShowcase() {
           </header>
 
           <div className="grid lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-            <div
-              className="garvis-visual hidden min-h-[200px] items-center justify-center border-b border-white/8 px-6 py-10 lg:flex lg:border-r lg:border-b-0 lg:py-12"
-              aria-hidden="true"
-            >
-              <p className="font-mono text-6xl font-bold tracking-tight text-white/95 lg:text-7xl">
-                {garvis.name}
-              </p>
-            </div>
+            <GarvisVisual />
 
             <div className="readable-copy p-6 sm:p-8">
               <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:sr-only">
