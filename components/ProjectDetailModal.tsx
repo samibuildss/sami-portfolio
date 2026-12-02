@@ -137,7 +137,7 @@ export default function ProjectDetailModal({
                   </ul>
                 )}
 
-                {project.tech.length > 0 && (
+                {project.tech && project.tech.length > 0 && (
                   <div className="mt-4 flex flex-wrap gap-2">
                     {project.tech.map((item) => (
                       <span key={item} className="tech-tag">
@@ -151,7 +151,7 @@ export default function ProjectDetailModal({
               <button
                 type="button"
                 onClick={handleClose}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#14141c] text-zinc-400 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+                className="modal-close flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#14141c] text-zinc-400 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
                 aria-label="Stäng projektdetaljer"
               >
                 <svg

@@ -1,6 +1,6 @@
-# Sami Houtsonen – Portfolio
+# Sami Houtsonen – Portfolio (samidev.se)
 
-Personlig portfoliosida byggd med Next.js. Visar utvalda projekt, tjänster och kontaktvägar.
+Personlig portfolio byggd med Next.js. Fokus på egna AI-projekt, GARVIS och samarbete med andra byggare.
 
 ## Lokal utveckling
 
@@ -9,8 +9,12 @@ npm install
 npm run dev
 ```
 
-Öppna [http://localhost:3000](http://localhost:3000).
+Valfritt: sätt `NEXT_PUBLIC_SITE_URL=https://samidev.se` för korrekt metadata vid build.
 
 ## Deploy
+
+```bash
+npm run build
+```
 
 Projektet kan deployas på Vercel eller annan plattform som stödjer Next.js.

@@ -1,64 +1,81 @@
 import ScrollReveal from "./ScrollReveal";
 
-const values = [
-  {
-    title: "Jag lyssnar först",
-    description:
-      "Innan jag föreslår något vill jag förstå ert problem, era kunder och vad ni vill uppnå.",
-  },
-  {
-    title: "Enkelt slutar smart",
-    description:
-      "Bästa lösningen är den folk faktiskt använder – tydlig, snabb och utan onödig krångel.",
-  },
-  {
-    title: "Resultat ni kan visa",
-    description:
-      "Ni ska kunna känna stolthet när ni visar hemsidan, verktyget eller lösningen för kunder och kollegor.",
-  },
+const contribute = [
+  "Testning på Windows och Android.",
+  "Att dokumentera fel och förbättringsförslag.",
+  "Mindre utvecklingsuppgifter med Cursor.",
+  "Egna idéer och erfarenheter från mina projekt.",
+];
+
+const growthAreas = [
+  "Hur AI-assistenter och agenter byggs och samordnas.",
+  "Integrationer och automatisering.",
+  "Felsökning, testning och kodförståelse.",
+  "Vägen från prototyp till en användbar produkt.",
 ];
 
 export default function About() {
   return (
-    <section id="om-mig" className="section-padding px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
+    <section id="om-mig" className="section-padding scroll-mt-header px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl">
         <ScrollReveal>
-          <p className="section-label">Vem jag är</p>
-          <h2 className="section-heading heading-gradient mt-3">
-            Problemlösare inom AI, webb och automatisering
-          </h2>
-        </ScrollReveal>
-
-        <ScrollReveal delay={80}>
-          <div className="about-intro glass-card mt-8 p-6 sm:p-8 lg:p-10">
-            <p className="text-lg font-semibold text-white sm:text-xl">
-              Hej, jag heter Sami Houtsonen.
+          <p className="section-label">Om mig</p>
+          <h2 className="section-heading mt-3 text-white">Vem jag är</h2>
+          <div className="mt-6 space-y-4 text-base leading-relaxed text-zinc-300">
+            <p>
+              Jag jobbar på sjukhus och studerar. På fritiden bygger jag egna
+              projekt – främst kring AI-assistenter, agenter och automatisering.
             </p>
-            <p className="project-body mt-4 text-base leading-relaxed sm:text-lg">
-              Jag utvecklar AI-lösningar, moderna hemsidor och automatiseringar
-              som hjälper företag att spara tid, få fler kunder och arbeta
-              smartare.
+            <p>
+              Jag söker kontakt med andra som bygger och är öppen för mindre
+              samarbeten där vi kan lära av varandra.
             </p>
-            <p className="project-body mt-4 text-base leading-relaxed sm:text-lg">
-              Jag bygger lösningar som faktiskt används – inte bara ser bra ut.
+            <p>
+              Jag tar gärna initiativ och lär mig genom att bygga, testa och
+              förbättra. Nu vill jag bidra i fler gemensamma projekt och
+              utvecklas tillsammans med andra.
             </p>
           </div>
         </ScrollReveal>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-3 sm:gap-5">
-          {values.map((item, index) => (
-            <ScrollReveal key={item.title} delay={120 + index * 60}>
-              <article className="glass-card group h-full p-5 card-hover sm:p-6">
-                <div className="mb-4 h-1 w-10 rounded-full bg-indigo-500/70 transition-all duration-300 group-hover:w-14 group-hover:bg-indigo-400" />
-                <h3 className="text-base font-bold text-white sm:text-lg">
-                  {item.title}
-                </h3>
-                <p className="project-body mt-2 text-sm leading-relaxed">
-                  {item.description}
-                </p>
-              </article>
-            </ScrollReveal>
-          ))}
+        <div className="mt-10 grid gap-5 sm:grid-cols-2">
+          <ScrollReveal delay={60}>
+            <article className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 sm:p-6">
+              <h3 className="text-base font-semibold text-white">
+                Vad jag kan bidra med
+              </h3>
+              <ul className="mt-4 space-y-2">
+                {contribute.map((item) => (
+                  <li
+                    key={item}
+                    className="flex gap-2 text-sm leading-relaxed text-zinc-300"
+                  >
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </ScrollReveal>
+
+          <ScrollReveal delay={100}>
+            <article className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 sm:p-6">
+              <h3 className="text-base font-semibold text-white">
+                Vad jag vill utvecklas inom
+              </h3>
+              <ul className="mt-4 space-y-2">
+                {growthAreas.map((item) => (
+                  <li
+                    key={item}
+                    className="flex gap-2 text-sm leading-relaxed text-zinc-300"
+                  >
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </ScrollReveal>
         </div>
       </div>
     </section>

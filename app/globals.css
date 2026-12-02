@@ -28,14 +28,24 @@ body {
 }
 
 .section-padding {
-  padding-top: 4rem;
-  padding-bottom: 4rem;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
 }
 
 @media (min-width: 1024px) {
   .section-padding {
-    padding-top: 5.5rem;
-    padding-bottom: 5.5rem;
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+  }
+}
+
+.scroll-mt-header {
+  scroll-margin-top: 4.75rem;
+}
+
+@media (min-width: 768px) {
+  .scroll-mt-header {
+    scroll-margin-top: 5.25rem;
   }
 }
 
@@ -88,6 +98,27 @@ body {
   .section-description {
     font-size: 1.0625rem;
   }
+}
+
+@media (min-width: 1024px) {
+  .readable-copy {
+    max-width: 65ch;
+  }
+
+  .hero-subtitle {
+    font-size: 1.25rem;
+    line-height: 1.75;
+  }
+
+  .project-body {
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+}
+
+.modal-close:focus-visible {
+  outline: 2px solid rgb(165 180 252);
+  outline-offset: 2px;
 }
 
 .project-body {
@@ -609,10 +640,44 @@ body {
 
 .reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(16px);
   transition:
-    opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity 0.55s ease-out,
+    transform 0.55s ease-out;
+}
+
+.garvis-showcase {
+  background: linear-gradient(
+    160deg,
+    rgb(255 255 255 / 0.05) 0%,
+    rgb(99 102 241 / 0.09) 40%,
+    rgb(255 255 255 / 0.02) 100%
+  );
+  box-shadow:
+    0 10px 36px rgb(0 0 0 / 0.28),
+    0 0 0 1px rgb(99 102 241 / 0.12),
+    0 0 56px rgb(99 102 241 / 0.1);
+}
+
+.garvis-visual {
+  background: radial-gradient(
+    ellipse 120% 80% at 20% 20%,
+    rgb(99 102 241 / 0.22),
+    rgb(8 8 12 / 0.2) 55%,
+    transparent 100%
+  );
+}
+
+.nav-link:focus-visible {
+  outline: 2px solid rgb(129 140 248);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible {
+  outline: 2px solid rgb(165 180 252);
+  outline-offset: 3px;
 }
 
 .reveal-visible {

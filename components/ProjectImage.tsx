@@ -6,12 +6,13 @@ import type { Project } from "@/data/projects";
 
 type ProjectImageProps = {
   project: Project;
-  height?: "compact" | "sm" | "md" | "lg" | "xl" | "flagship";
+  height?: "card" | "compact" | "sm" | "md" | "lg" | "xl" | "flagship";
 };
 
 const IMAGE_SIZES = "(max-width: 768px) 100vw, 1200px";
 
 const heightStyles = {
+  card: "aspect-[16/10] w-full",
   compact: "h-56 sm:h-[260px]",
   sm: "h-44 sm:h-48",
   md: "h-60 sm:h-72",
@@ -26,7 +27,7 @@ export default function ProjectImage({
 }: ProjectImageProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const screenshot = project.coverImage ?? project.gallery?.[0];
-  const isCompact = height === "compact";
+  const isCompact = height === "compact" || height === "card";
 
   const frameClassName = isCompact
     ? "relative h-full w-full overflow-hidden rounded-xl border border-white/10 bg-[#0c0c10] shadow-md shadow-black/20 transition-all duration-300 group-hover:border-white/20 group-hover:shadow-lg group-hover:shadow-black/30"

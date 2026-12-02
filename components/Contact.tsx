@@ -1,41 +1,59 @@
 import { contactLinks } from "@/lib/contact";
+import { isVerifiedSocialLink, socialLinks } from "@/lib/social";
 import ScrollReveal from "./ScrollReveal";
 
 export default function Contact() {
   return (
-    <section id="kontakt" className="section-padding px-4 sm:px-6 lg:px-8">
+    <section id="kontakt" className="section-padding scroll-mt-header px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
         <ScrollReveal>
-          <div className="contact-card rounded-2xl p-8 text-center sm:p-10 lg:p-12">
-            <p className="section-label">Nästa steg</p>
-            <h2 className="section-heading heading-gradient mx-auto mt-3 max-w-xl">
-              Låt oss prata om ert problem
-            </h2>
-            <p className="section-description mx-auto mt-5 max-w-lg">
-              Oavsett om ni vet exakt vad ni vill ha – eller bara känner att
-              något måste bli bättre – så räcker ett kort samtal för att komma
-              igång. Ingen förpliktelse.
+          <p className="section-label">Kontakt</p>
+          <h2 className="section-heading mt-3 text-white">Hör av dig</h2>
+            <p className="section-description readable-copy mt-4">
+              Har du ett projekt på gång eller vill du bolla en idé? Skicka gärna
+              ett mejl och berätta.
             </p>
 
-            <div className="mt-8 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
-              <a href={contactLinks.meeting} className="btn-primary">
-                Boka ett möte
+          <ul className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <li>
+              <a href={contactLinks.sayHi} className="btn-primary sm:!w-auto">
+                Mejla mig
               </a>
-              <a href={contactLinks.quote} className="btn-secondary">
-                Be om offert
-              </a>
-            </div>
+            </li>
+            {isVerifiedSocialLink(socialLinks.github) && (
+              <li>
+                <a
+                  href={socialLinks.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary sm:!w-auto"
+                >
+                  GitHub
+                </a>
+              </li>
+            )}
+            {isVerifiedSocialLink(socialLinks.linkedin) && (
+              <li>
+                <a
+                  href={socialLinks.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-secondary sm:!w-auto"
+                >
+                  LinkedIn
+                </a>
+              </li>
+            )}
+          </ul>
 
-            <p className="mt-6 text-sm text-zinc-500">
-              Eller maila direkt:{" "}
-              <a
-                href={contactLinks.general}
-                className="font-medium text-zinc-400 transition-colors hover:text-zinc-300"
-              >
-                {contactLinks.email}
-              </a>
-            </p>
-          </div>
+          <p className="mt-6 text-sm text-zinc-500">
+            <a
+              href={contactLinks.general}
+              className="font-medium text-zinc-400 underline-offset-2 hover:text-zinc-300 hover:underline"
+            >
+              {contactLinks.email}
+            </a>
+          </p>
         </ScrollReveal>
       </div>
     </section>
