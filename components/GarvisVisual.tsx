@@ -6,12 +6,12 @@ import { garvis } from "@/data/garvis";
 import ImageLightbox from "./ImageLightbox";
 import type { ProjectScreenshot } from "@/data/projects";
 
-const fullShot: ProjectScreenshot = {
-  src: garvis.screenshot.src,
-  alt: garvis.screenshot.alt,
-  title: "Översikt",
-  width: garvis.screenshot.width,
-  height: garvis.screenshot.height,
+const conceptShot: ProjectScreenshot = {
+  src: garvis.conceptImage.src,
+  alt: garvis.conceptImage.alt,
+  title: garvis.conceptImage.title,
+  width: garvis.conceptImage.width,
+  height: garvis.conceptImage.height,
   displayMode: "overview",
 };
 
@@ -24,27 +24,28 @@ export default function GarvisVisual() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="group relative block aspect-[16/11] w-full cursor-zoom-in overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0e]"
-          aria-label="Förstora skärmbild av JARVIS-gränssnittet"
+          className="group relative block aspect-video w-full cursor-zoom-in overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0e]"
+          aria-label="Förstora GARVIS-konceptbilden"
         >
           <Image
-            src={garvis.screenshot.cardSrc}
-            alt={garvis.screenshot.alt}
+            src={garvis.conceptImage.src}
+            alt={garvis.conceptImage.alt}
             fill
             sizes="(max-width: 1024px) 100vw, 42vw"
             quality={92}
-            className="object-contain object-top p-2 transition-transform duration-300 group-hover:scale-[1.02] sm:p-3"
+            priority
+            className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
           />
         </button>
         <figcaption className="border-t border-white/8 px-4 py-2 text-center text-[11px] leading-snug text-zinc-500 sm:px-5 sm:text-xs">
-          {garvis.screenshot.caption}
+          {garvis.conceptImage.caption}
           <span className="mt-1 block text-zinc-600">Klicka för att förstora.</span>
         </figcaption>
       </figure>
 
       {open && (
         <ImageLightbox
-          gallery={[fullShot]}
+          gallery={[conceptShot]}
           activeIndex={0}
           onClose={() => setOpen(false)}
           onChangeIndex={() => undefined}
