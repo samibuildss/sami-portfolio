@@ -30,10 +30,8 @@ export default function Hero() {
           </h1>
 
           <p className="hero-subtitle readable-copy mt-5 text-zinc-300">
-            22 år, jobbar på sjukhus och studerar vid sidan om. På kvällarna
-            bygger jag med hjälp av AI – just nu GARVIS, en assistent som tar hand
-            om uppdrag när tiden inte räcker. Här finns också mindre verktyg som
-            redan gör nytta.
+            Här samlar jag mina projekt inom AI och digitala verktyg.
+            Huvudprojektet är GARVIS – en digital arbetspartner under utveckling.
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
