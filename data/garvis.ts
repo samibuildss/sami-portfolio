@@ -8,15 +8,15 @@ export const garvis = {
   motivation:
     "Idén kommer från ett eget behov: jag vill kunna driva mina projekt framåt även när tiden inte räcker till.",
   builtSoFar: [
-    "Uppdragskö och worker för att hantera uppgifter.",
-    "Godkännandeflöden, rapporter och mobilnotiser.",
-    "Utveckling och simulerade tester av mejl- och kvittoflöden.",
+    "En uppdragskö och en worker som tar hand om uppgifterna – grunden finns i prototypen.",
+    "Godkännandeflöden, rapporter och mobilnotiser – provat i prototypen.",
+    "Mejl- och kvittoflöden: bara utveckling och simulerade tester, inte i drift.",
   ],
   direction: [
-    "GARVIS som huvudagent.",
-    "Möjlighet att lägga till högst tre extra agenter för olika uppgifter.",
-    "Samordning, uppföljning och kontroll över arbetet.",
-    "Kommunikation med text och på sikt röst.",
+    "GARVIS som huvudagent – inte byggt än.",
+    "Möjlighet att lägga till högst tre extra agenter för olika uppgifter – planerat.",
+    "Samordning, uppföljning och kontroll över arbetet – planerat.",
+    "Kommunikation med text och på sikt röst – planerat.",
   ],
   conceptImage: {
     src: "/projects/garvis/concept.jpg",

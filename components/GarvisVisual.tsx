@@ -31,7 +31,7 @@ export default function GarvisVisual() {
             alt={garvis.conceptImage.alt}
             fill
             sizes="(max-width: 1024px) 100vw, 42vw"
-            quality={92}
+            quality={90}
             priority
             className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
           />

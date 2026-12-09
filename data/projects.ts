@@ -22,7 +22,6 @@ export type Project = {
   projectType?: string;
   longDescription?: string;
   features?: string[];
-  tech?: string[];
   status: ProjectStatus;
   demoUrl: string;
   githubUrl?: string;
@@ -47,7 +46,6 @@ export const projects: Project[] = [
       "Sortera bilderna före export",
       "Exportera alla bilder till en PDF",
     ],
-    tech: ["TypeScript", "Skrivbordsapp"],
     status: "Eget verktyg",
     demoUrl: "#",
     tier: "featured",
@@ -97,7 +95,6 @@ export const projects: Project[] = [
       "Summering och moms som räknas ut",
       "Export till PDF",
     ],
-    tech: ["React", "Next.js", "TypeScript"],
     status: "Demo",
     demoUrl: "#",
     tier: "featured",
@@ -147,7 +144,6 @@ export const projects: Project[] = [
       "Boknings- och kontaktformulär",
       "Layout som fungerar på mobil",
     ],
-    tech: ["React", "Next.js", "TypeScript"],
     status: "Webbdesign-demo",
     demoUrl: "#",
     tier: "featured",
@@ -192,7 +188,6 @@ export const projects: Project[] = [
     longDescription:
       "En prototyp där jag testade översikt över inkomster, utgifter och sparmål. Den är gjord för att lära mig gränssnitt och struktur – inte som en färdig ekonomitjänst.",
     features: ["Månadsöversikt", "Budget per kategori", "Sparmål"],
-    tech: ["React", "TypeScript"],
     status: "Demo",
     demoUrl: "#",
     tier: "featured",
@@ -234,7 +229,6 @@ export const projects: Project[] = [
       "Analysvyer",
       "Experiment med AI-stöd i gränssnittet",
     ],
-    tech: ["React", "Next.js", "TypeScript"],
     status: "Pausat",
     demoUrl: "#",
     tier: "archived",

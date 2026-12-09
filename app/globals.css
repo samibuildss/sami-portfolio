@@ -424,17 +424,6 @@ body {
   color: rgb(113 113 122);
 }
 
-.tech-tag {
-  display: inline-flex;
-  border-radius: 0.5rem;
-  border: 1px solid rgb(99 102 241 / 0.2);
-  background: rgb(99 102 241 / 0.08);
-  padding: 0.25rem 0.625rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: rgb(165 180 252);
-}
-
 .highlight-tag {
   display: inline-flex;
   border-radius: 999px;
@@ -682,6 +671,22 @@ html.js .reveal {
 html.js .reveal-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* If the client bundle never runs, CSS alone shows the content after a short
+   wait. This covers the case where the inline script set `js` but hydration
+   failed, so no observer ever marks the element. */
+@keyframes reveal-fallback {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reveal:not(.reveal-visible) {
+    animation: reveal-fallback 0.5s ease-out 2.5s forwards;
+  }
 }
 
 .garvis-showcase {

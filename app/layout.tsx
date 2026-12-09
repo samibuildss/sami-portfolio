@@ -58,6 +58,7 @@ export default function RootLayout({
   return (
     <html
       lang="sv"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full overflow-x-hidden antialiased`}
     >
       <head>

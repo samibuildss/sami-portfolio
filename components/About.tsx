@@ -3,7 +3,7 @@ import ScrollReveal from "./ScrollReveal";
 const contribute = [
   "Testning på Windows och Android.",
   "Att dokumentera fel och förbättringsförslag.",
-  "Mindre utvecklingsuppgifter med Cursor.",
+  "Mindre utvecklingsuppgifter med hjälp av AI.",
   "Egna idéer och erfarenheter från mina projekt.",
 ];
 

@@ -31,8 +31,8 @@ export default function Hero() {
 
           <p className="hero-subtitle readable-copy mt-5 text-zinc-300">
             22 år, jobbar på sjukhus och studerar vid sidan om. På kvällarna
-            bygger jag med Cursor – just nu GARVIS, en assistent som tar hand om
-            uppdrag när tiden inte räcker. Här finns också mindre verktyg som
+            bygger jag med hjälp av AI – just nu GARVIS, en assistent som tar hand
+            om uppdrag när tiden inte räcker. Här finns också mindre verktyg som
             redan gör nytta.
           </p>
 

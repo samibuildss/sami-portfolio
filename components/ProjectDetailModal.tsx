@@ -182,16 +182,6 @@ export default function ProjectDetailModal({
               </div>
             )}
 
-            {project.tech && project.tech.length > 0 && (
-              <div className="mt-5 flex flex-wrap gap-2">
-                {project.tech.map((item) => (
-                  <span key={item} className="tech-tag">
-                    {item}
-                  </span>
-                ))}
-              </div>
-            )}
-
             {gallery.length > 0 && (
               <div className="mt-6">
                 <ProjectScreenshotGallery
