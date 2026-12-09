@@ -1,5 +1,8 @@
 const email = "samihoutsonen@gmail.com";
 
+const defaultSubject = "Hej från samidev.se";
+const defaultBody = "Hej Sami!\n\n";
+
 function gmailCompose(options?: { subject?: string; body?: string }) {
   const params = new URLSearchParams({
     view: "cm",
@@ -11,11 +14,17 @@ function gmailCompose(options?: { subject?: string; body?: string }) {
   return `https://mail.google.com/mail/?${params.toString()}`;
 }
 
+function mailto(options?: { subject?: string; body?: string }) {
+  const params = new URLSearchParams();
+  if (options?.subject) params.set("subject", options.subject);
+  if (options?.body) params.set("body", options.body);
+  const query = params.toString();
+  return `mailto:${email}${query ? `?${query}` : ""}`;
+}
+
 export const contactLinks = {
   email,
   general: gmailCompose(),
-  sayHi: gmailCompose({
-    subject: "Hej från samidev.se",
-    body: "Hej Sami!\n\n",
-  }),
+  sayHi: gmailCompose({ subject: defaultSubject, body: defaultBody }),
+  mailto: mailto({ subject: defaultSubject, body: defaultBody }),
 };

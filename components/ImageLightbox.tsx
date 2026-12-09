@@ -1,10 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import type { ProjectScreenshot } from "@/data/projects";
 import { useIsClient } from "@/lib/use-is-client";
-import OriginalScreenshot from "./OriginalScreenshot";
 
 type ImageLightboxProps = {
   gallery: ProjectScreenshot[];
@@ -20,6 +20,7 @@ export default function ImageLightbox({
   onChangeIndex,
 }: ImageLightboxProps) {
   const isClient = useIsClient();
+  const shellRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const screenshot = gallery[activeIndex];
@@ -38,6 +39,7 @@ export default function ImageLightbox({
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         onClose();
         return;
       }
@@ -49,115 +51,172 @@ export default function ImageLightbox({
         event.preventDefault();
         goNext();
       }
+      if (event.key !== "Tab") return;
+
+      const focusable = shellRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable || focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     },
     [goNext, goPrev, onClose],
   );
 
+  // Keep the latest handler in a ref, so the focus and scroll setup runs once
+  // and does not steal focus when the user changes image.
+  const keyHandlerRef = useRef(handleKeyDown);
+
   useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    keyHandlerRef.current = handleKeyDown;
   }, [handleKeyDown]);
 
   useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => keyHandlerRef.current(event);
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
+    const previousPadding = document.body.style.paddingRight;
+
     document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
     closeButtonRef.current?.focus();
 
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPadding;
+      window.removeEventListener("keydown", onKeyDown);
       restoreFocusRef.current?.focus();
     };
-  }, [activeIndex]);
+  }, []);
 
   if (!screenshot || !isClient) return null;
 
   return createPortal(
     <div
       className="lightbox-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${screenshot.title} – förstorad bild`}
       onClick={onClose}
+      role="presentation"
     >
-      <button
-        ref={closeButtonRef}
-        type="button"
-        onClick={onClose}
-        className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-zinc-300 transition-colors hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70"
-        aria-label="Stäng förstorad bild"
-      >
-        <svg
-          className="h-5 w-5"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M6 18L18 6M6 6l12 12"
-          />
-        </svg>
-      </button>
-
-      {hasPrev && (
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            goPrev();
-          }}
-          className="lightbox-nav lightbox-nav--prev focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70"
-          aria-label="Föregående bild"
-        >
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-      )}
-
-      {hasNext && (
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            goNext();
-          }}
-          className="lightbox-nav lightbox-nav--next focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/70"
-          aria-label="Nästa bild"
-        >
-          <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5} aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      )}
-
       <div
-        className="flex w-full max-w-[1400px] flex-col items-center px-3"
+        ref={shellRef}
+        className="lightbox-shell"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${screenshot.title} – förstorad bild`}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="lightbox-frame">
-          <OriginalScreenshot
+        <div className="lightbox-bar">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-white sm:text-base">
+              {screenshot.title}
+            </p>
+            <p className="text-xs text-zinc-500">
+              {activeIndex + 1} / {total}
+              <span className="hidden sm:inline">
+                {" "}
+                · klicka utanför bilden för att stänga
+              </span>
+            </p>
+          </div>
+
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
+            aria-label="Stäng förstorad bild"
+          >
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div className="lightbox-stage">
+          <Image
             key={screenshot.src}
-            screenshot={screenshot}
-            loading="eager"
-            className="lightbox-frame__image"
+            src={screenshot.src}
+            alt={screenshot.alt}
+            width={screenshot.width}
+            height={screenshot.height}
+            sizes="(max-width: 640px) 96vw, 1400px"
+            quality={95}
+            priority
+            className="lightbox-image"
           />
         </div>
 
-        <div className="mt-4 flex items-center gap-3">
-          <p className="text-sm font-medium text-zinc-300 sm:text-base">
-            {screenshot.title}
-          </p>
-          {total > 1 && (
-            <span className="rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-zinc-400">
-              {activeIndex + 1} / {total}
-            </span>
-          )}
-        </div>
+        {total > 1 && (
+          <div className="lightbox-footer">
+            <button
+              type="button"
+              onClick={goPrev}
+              disabled={!hasPrev}
+              className="lightbox-nav"
+              aria-label="Föregående bild"
+            >
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M15 19l-7-7 7-7"
+                />
+              </svg>
+              Föregående
+            </button>
+
+            <button
+              type="button"
+              onClick={goNext}
+              disabled={!hasNext}
+              className="lightbox-nav"
+              aria-label="Nästa bild"
+            >
+              Nästa
+              <svg
+                className="h-4 w-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M9 5l7 7-7 7"
+                />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
     </div>,
     document.body,

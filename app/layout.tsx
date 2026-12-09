@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
@@ -14,10 +14,9 @@ const geistMono = Geist_Mono({
 });
 
 const siteUrl = getSiteUrl();
-const siteTitle = "Sami Houtsonen – AI-projekt & samarbete";
+const siteTitle = "Sami Houtsonen – AI-verktyg och egna projekt";
 const siteDescription =
-  "Personlig portfolio: egna AI-projekt, GARVIS, verktyg jag bygger med Cursor – och kontakt för dig som också bygger.";
-const ogImage = "/projects/apps/pdf-main.png";
+  "Portfolio för Sami Houtsonen: GARVIS (AI-assistent under utveckling), egna verktyg som Bild till PDF och demos av webbappar. Öppen för samarbete.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -26,32 +25,29 @@ export const metadata: Metadata = {
   },
   title: siteTitle,
   description: siteDescription,
+  applicationName: "samidev.se",
+  authors: [{ name: "Sami Houtsonen", url: siteUrl }],
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
-    apple: [{ url: "/icon.svg", type: "image/svg+xml" }],
   },
   openGraph: {
     title: siteTitle,
     description: siteDescription,
     url: siteUrl,
-    siteName: siteTitle,
+    siteName: "samidev.se",
     locale: "sv_SE",
     type: "website",
-    images: [
-      {
-        url: ogImage,
-        width: 1280,
-        height: 820,
-        alt: "Bild till PDF – exempelbilder konverterade till en PDF",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
-    images: [ogImage],
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#08080c",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -64,6 +60,15 @@ export default function RootLayout({
       lang="sv"
       className={`${geistSans.variable} ${geistMono.variable} h-full overflow-x-hidden antialiased`}
     >
+      <head>
+        {/* Marks that scripts run, so scroll animations never hide content when
+            JavaScript fails to load. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "document.documentElement.classList.add('js')",
+          }}
+        />
+      </head>
       <body className="min-h-full overflow-x-hidden bg-[#08080c] text-zinc-100">
         {children}
       </body>

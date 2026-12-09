@@ -9,8 +9,11 @@ import Projects from "@/components/Projects";
 export default function Home() {
   return (
     <>
+      <a href="#innehall" className="skip-link">
+        Hoppa till innehållet
+      </a>
       <Header />
-      <main>
+      <main id="innehall">
         <Hero />
         <Projects />
         <About />

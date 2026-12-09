@@ -5,7 +5,7 @@ export const statusLabels: Record<ProjectStatus, string> = {
   Demo: "Demo",
   "Webbdesign-demo": "Webbdesign-demo",
   Pausat: "Pausat",
-  Publicerad: "Eget verktyg",
+  "Eget verktyg": "Eget verktyg",
 };
 
 const statusStyles: Record<ProjectStatus, string> = {
@@ -15,7 +15,7 @@ const statusStyles: Record<ProjectStatus, string> = {
   "Webbdesign-demo":
     "border-amber-500/30 bg-amber-500/12 text-amber-300",
   Pausat: "border-zinc-500/30 bg-zinc-500/12 text-zinc-300",
-  Publicerad: "border-indigo-500/30 bg-indigo-500/12 text-indigo-300",
+  "Eget verktyg": "border-indigo-500/30 bg-indigo-500/12 text-indigo-300",
 };
 
 const emphasizedStyles: Record<ProjectStatus, string> = {
@@ -25,7 +25,7 @@ const emphasizedStyles: Record<ProjectStatus, string> = {
   "Webbdesign-demo":
     "border-amber-400/45 bg-amber-500/18 text-amber-200",
   Pausat: "border-zinc-400/40 bg-zinc-500/15 text-zinc-200",
-  Publicerad: "border-indigo-400/45 bg-indigo-500/18 text-indigo-200",
+  "Eget verktyg": "border-indigo-400/45 bg-indigo-500/18 text-indigo-200",
 };
 
 type StatusBadgeProps = {

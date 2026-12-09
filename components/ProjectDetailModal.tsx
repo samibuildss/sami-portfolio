@@ -14,6 +14,9 @@ type ProjectDetailModalProps = {
   onClose: () => void;
 };
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export default function ProjectDetailModal({
   project,
   isOpen,
@@ -21,145 +24,128 @@ export default function ProjectDetailModal({
 }: ProjectDetailModalProps) {
   const isClient = useIsClient();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [galleryFocusIndex, setGalleryFocusIndex] = useState(0);
-  const galleryRefs = useRef<(HTMLElement | null)[]>([]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const lightboxOpenRef = useRef(false);
+
+  useEffect(() => {
+    lightboxOpenRef.current = lightboxIndex !== null;
+  }, [lightboxIndex]);
 
   const handleClose = useCallback(() => {
     setLightboxIndex(null);
-    setGalleryFocusIndex(0);
     onClose();
   }, [onClose]);
 
   const gallery = project.gallery ?? [];
 
-  const scrollToGalleryItem = useCallback((index: number) => {
-    galleryRefs.current[index]?.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-  }, []);
+  useEffect(() => {
+    if (!isOpen) return;
 
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (lightboxIndex !== null) return;
+    restoreFocusRef.current = document.activeElement as HTMLElement | null;
+
+    const previousOverflow = document.body.style.overflow;
+    const previousPadding = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    closeButtonRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      // The lightbox has its own Escape and arrow handling.
+      if (lightboxOpenRef.current) return;
 
       if (event.key === "Escape") {
+        event.preventDefault();
         handleClose();
         return;
       }
 
-      if (gallery.length < 2) return;
+      if (event.key !== "Tab") return;
 
-      if (event.key === "ArrowLeft") {
+      const nodes = panelRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE);
+      if (!nodes || nodes.length === 0) return;
+
+      const focusable = Array.from(nodes).filter(
+        (element) => element.offsetParent !== null,
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
-        const nextIndex = Math.max(0, galleryFocusIndex - 1);
-        setGalleryFocusIndex(nextIndex);
-        scrollToGalleryItem(nextIndex);
-      }
-
-      if (event.key === "ArrowRight") {
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
-        const nextIndex = Math.min(gallery.length - 1, galleryFocusIndex + 1);
-        setGalleryFocusIndex(nextIndex);
-        scrollToGalleryItem(nextIndex);
+        first.focus();
       }
-    },
-    [gallery.length, galleryFocusIndex, handleClose, lightboxIndex, scrollToGalleryItem],
-  );
+    };
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", onKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.paddingRight = previousPadding;
+      window.removeEventListener("keydown", onKeyDown);
+      restoreFocusRef.current?.focus();
     };
-  }, [isOpen, handleKeyDown]);
+  }, [handleClose, isOpen]);
 
   if (!isOpen || !isClient) {
     return null;
   }
 
-  const setGalleryRef = (index: number) => (element: HTMLElement | null) => {
-    galleryRefs.current[index] = element;
-  };
-
   return createPortal(
     <>
-      <div
-        className="modal-overlay"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="project-detail-title"
-        onClick={handleClose}
-      >
-        <div className="modal-panel" onClick={(event) => event.stopPropagation()}>
+      <div className="modal-overlay" onClick={handleClose} role="presentation">
+        <div
+          ref={panelRef}
+          className="modal-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="project-detail-title"
+          onClick={(event) => event.stopPropagation()}
+        >
           <header className="modal-header">
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0 flex-1">
-                <div className="mb-3 flex flex-wrap items-center gap-2">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={project.status} />
                   {project.projectType && (
-                    <>
-                      <span className="text-zinc-700" aria-hidden="true">
-                        ·
-                      </span>
-                      <span className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
-                        {project.projectType}
-                      </span>
-                    </>
+                    <span className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+                      {project.projectType}
+                    </span>
                   )}
                 </div>
                 <h2
                   id="project-detail-title"
-                  className="text-xl font-bold tracking-tight text-white sm:text-2xl lg:text-[1.75rem]"
+                  className="mt-2.5 text-xl font-bold tracking-tight text-white sm:text-2xl"
                 >
                   {project.name}
                 </h2>
-                <p className="project-body mt-3 max-w-3xl text-sm leading-relaxed sm:text-base">
-                  {project.longDescription ?? project.description}
-                </p>
-
-                {project.features && project.features.length > 0 && (
-                  <ul className="mt-4 flex flex-wrap gap-2">
-                    {project.features.map((feature) => (
-                      <li
-                        key={feature}
-                        className="rounded-md border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-medium text-zinc-300 sm:text-sm"
-                      >
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-
-                {project.tech && project.tech.length > 0 && (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {project.tech.map((item) => (
-                      <span key={item} className="tech-tag">
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </div>
 
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={handleClose}
-                className="modal-close flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#14141c] text-zinc-400 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
-                aria-label="Stäng projektdetaljer"
+                className="modal-close flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#14141c] text-zinc-400 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+                aria-label="Stäng projektvyn"
               >
                 <svg
                   className="h-5 w-5"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
-                  strokeWidth={1.5}
+                  strokeWidth={1.75}
                   aria-hidden="true"
                 >
                   <path
@@ -173,12 +159,46 @@ export default function ProjectDetailModal({
           </header>
 
           <div className="modal-body">
+            <p className="project-body max-w-2xl text-sm sm:text-base">
+              {project.longDescription ?? project.description}
+            </p>
+
+            {project.features && project.features.length > 0 && (
+              <div className="mt-5">
+                <h3 className="text-xs font-semibold tracking-[0.08em] text-zinc-500 uppercase">
+                  Det här gör den
+                </h3>
+                <ul className="mt-2.5 space-y-1.5">
+                  {project.features.map((feature) => (
+                    <li
+                      key={feature}
+                      className="flex gap-2 text-sm leading-relaxed text-zinc-300"
+                    >
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {project.tech && project.tech.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {project.tech.map((item) => (
+                  <span key={item} className="tech-tag">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            )}
+
             {gallery.length > 0 && (
-              <ProjectScreenshotGallery
-                gallery={gallery}
-                setItemRef={setGalleryRef}
-                onImageClick={setLightboxIndex}
-              />
+              <div className="mt-6">
+                <ProjectScreenshotGallery
+                  gallery={gallery}
+                  onImageClick={setLightboxIndex}
+                />
+              </div>
             )}
           </div>
         </div>

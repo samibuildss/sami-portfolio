@@ -5,14 +5,18 @@ import ScrollReveal from "./ScrollReveal";
 
 export default function Projects() {
   return (
-    <section id="projekt" className="section-padding scroll-mt-header px-4 sm:px-6 lg:px-8">
+    <section
+      id="projekt"
+      className="section-padding scroll-mt-header px-4 sm:px-6 lg:px-8"
+    >
       <div className="mx-auto max-w-6xl">
         <ScrollReveal>
           <p className="section-label">Projekt</p>
           <h2 className="section-heading mt-3 text-white">Det jag bygger</h2>
           <p className="section-description mt-4 max-w-2xl">
-            GARVIS är mitt fokus just nu. Här är också några andra verktyg jag
-            byggt längs vägen.
+            GARVIS är huvudprojektet och fortfarande under utveckling. Under det
+            ligger mindre verktyg och demos – varje kort visar vad det gör och
+            vad som fungerar idag.
           </p>
         </ScrollReveal>
 
@@ -22,8 +26,12 @@ export default function Projects() {
           <div>
             <ScrollReveal>
               <h3 className="text-base font-semibold text-white">
-                Övriga utvalda projekt
+                Fler projekt
               </h3>
+              <p className="mt-1 text-sm text-zinc-500">
+                Egna verktyg och demos. Klicka på ett kort för att se bilder och
+                detaljer.
+              </p>
             </ScrollReveal>
             <div className="mt-5 grid items-stretch gap-5 sm:grid-cols-2">
               {featuredProjects.map((project, index) => (

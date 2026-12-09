@@ -26,6 +26,8 @@ export function ProjectCard({
   const demoIsLink = hasLiveLink(project.demoUrl);
   const canOpenDetails = hasGallery || demoIsLink;
 
+  const openDetails = () => setModalOpen(true);
+
   return (
     <>
       <article
@@ -35,8 +37,16 @@ export function ProjectCard({
             : "border-white/[0.08]"
         }`}
       >
-        <div className="p-3">
+        <div className="relative p-3">
           <ProjectImage project={project} height="card" />
+          {canOpenDetails && (
+            <button
+              type="button"
+              onClick={openDetails}
+              aria-label={`Öppna ${project.name}`}
+              className="absolute inset-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080c]"
+            />
+          )}
         </div>
 
         <div className="flex flex-1 flex-col px-4 pb-5 pt-1 sm:px-5">
@@ -53,23 +63,23 @@ export function ProjectCard({
           </p>
 
           {canOpenDetails && (
-          <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-            <ProjectLinkButton
-              href={demoIsLink ? project.demoUrl : undefined}
-              label={primaryActionLabel(project)}
-              variant="primary"
-              onClick={demoIsLink ? undefined : () => setModalOpen(true)}
-              className="!min-h-[44px] !py-2.5 text-sm"
-            />
-            {project.githubUrl && hasLiveLink(project.githubUrl) && (
+            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <ProjectLinkButton
-                href={project.githubUrl}
-                label="GitHub"
-                variant="github"
+                href={demoIsLink ? project.demoUrl : undefined}
+                label={primaryActionLabel(project)}
+                variant="primary"
+                onClick={demoIsLink ? undefined : openDetails}
                 className="!min-h-[44px] !py-2.5 text-sm"
               />
-            )}
-          </div>
+              {project.githubUrl && hasLiveLink(project.githubUrl) && (
+                <ProjectLinkButton
+                  href={project.githubUrl}
+                  label="GitHub"
+                  variant="github"
+                  className="!min-h-[44px] !py-2.5 text-sm"
+                />
+              )}
+            </div>
           )}
         </div>
       </article>

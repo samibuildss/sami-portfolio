@@ -20,6 +20,11 @@ export default function ScrollReveal({
     const element = ref.current;
     if (!element) return;
 
+    if (typeof IntersectionObserver === "undefined") {
+      element.classList.add("reveal-visible");
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -31,7 +36,14 @@ export default function ScrollReveal({
     );
 
     observer.observe(element);
-    return () => observer.disconnect();
+
+    // A short safety net: if the observer never fires, show the content.
+    const fallback = window.setTimeout(() => setVisible(true), 2500);
+
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(fallback);
+    };
   }, []);
 
   return (

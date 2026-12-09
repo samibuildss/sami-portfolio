@@ -17,6 +17,32 @@
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid rgb(165 180 252);
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 10002;
+  border-radius: 0.625rem;
+  border: 1px solid rgb(129 140 248 / 0.5);
+  background: #14141c;
+  padding: 0.625rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: white;
+  transform: translateY(-150%);
+  transition: transform 0.2s ease;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
 }
 
 body {
@@ -638,12 +664,24 @@ body {
   filter: brightness(1.06);
 }
 
+/* Content is visible by default. The small inline script in the layout adds
+   the `js` class, so a failed script never leaves the page blank. */
 .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+html.js .reveal {
   opacity: 0;
   transform: translateY(16px);
   transition:
-    opacity 0.55s ease-out,
-    transform 0.55s ease-out;
+    opacity 0.5s ease-out,
+    transform 0.5s ease-out;
+}
+
+html.js .reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .garvis-showcase {
@@ -680,9 +718,44 @@ body {
   outline-offset: 3px;
 }
 
-.reveal-visible {
-  opacity: 1;
-  transform: translateY(0);
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html.js .reveal,
+  html.js .reveal-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .animate-fade-in,
+  .animate-fade-in-up,
+  .modal-overlay,
+  .lightbox-overlay {
+    animation: none;
+  }
+
+  .card-hover:hover,
+  .btn-primary:hover,
+  .btn-project:hover,
+  .btn-github:hover,
+  .btn-secondary:hover,
+  .footer-social:hover,
+  .group:hover .image-zoom {
+    transform: none;
+  }
+
+  .image-zoom,
+  .card-hover,
+  .btn-primary,
+  .btn-project,
+  .btn-github,
+  .btn-secondary,
+  .footer-social {
+    transition-duration: 0.01ms;
+  }
 }
 
 .modal-overlay {
@@ -692,29 +765,43 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100vw;
+  width: 100%;
   height: 100dvh;
-  padding: 16px;
-  background: rgba(0, 0, 0, 0.84);
+  padding: 0;
+  background: rgba(0, 0, 0, 0.86);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  animation: fade-in 0.18s ease-out both;
 }
 
+/* Full-screen sheet on phones: the close button always stays on screen. */
 .modal-panel {
   position: relative;
   z-index: 10000;
   display: flex;
-  width: min(92vw, 1400px);
-  max-height: 90vh;
-  max-height: 90dvh;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
   flex-direction: column;
   overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid rgb(255 255 255 / 0.08);
+  border: 0;
+  border-radius: 0;
   background: linear-gradient(180deg, #10111a 0%, #0a0a12 100%);
-  box-shadow:
-    0 32px 64px rgb(0 0 0 / 0.55),
-    0 0 0 1px rgb(255 255 255 / 0.04);
+  box-shadow: 0 32px 64px rgb(0 0 0 / 0.55);
+}
+
+@media (min-width: 640px) {
+  .modal-overlay {
+    padding: 1.5rem;
+  }
+
+  .modal-panel {
+    width: min(100%, 1040px);
+    height: auto;
+    max-height: min(88dvh, 900px);
+    border-radius: 20px;
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
 }
 
 .modal-header {
@@ -766,109 +853,101 @@ body {
   }
 }
 
-.modal-gallery__label {
-  margin-bottom: 1.25rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgb(113 113 122);
-}
-
-.modal-gallery__stack {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-@media (min-width: 640px) {
-  .modal-gallery__stack {
-    gap: 1.5rem;
-  }
-}
-
-.screenshot-card {
+/* One scroll area only: the modal body. Images fit inside a fixed stage and
+   keep their proportions, so no nested scrollbars appear. */
+.gallery-stage {
   position: relative;
-  overflow: hidden;
-  border-radius: 18px;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  background: #080810;
-  padding: 16px;
-}
-
-.screenshot-card__top {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
-}
-
-.screenshot-card__counter {
-  border-radius: 0.375rem;
-  border: 1px solid rgb(255 255 255 / 0.1);
-  background: rgb(255 255 255 / 0.04);
-  padding: 0.25rem 0.625rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: rgb(161 161 170);
-}
-
-.screenshot-card__image {
-  display: block;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  max-width: 100%;
-  height: auto;
-  margin: 0 auto;
-  object-fit: contain;
-  object-position: center;
+  height: clamp(210px, 42vh, 420px);
+  padding: 0.5rem;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background:
+    radial-gradient(
+      ellipse 90% 70% at 50% 0%,
+      rgb(99 102 241 / 0.1),
+      transparent 70%
+    ),
+    #06060a;
 }
 
-.screenshot-card--overview {
+.gallery-stage__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  max-width: 1400px;
-  margin-right: auto;
-  margin-left: auto;
-  padding: 8px 10px 12px;
-}
-
-.screenshot-card--overview .screenshot-card__top {
-  margin-bottom: 8px;
-}
-
-.screenshot-card__image--overview {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  object-position: center;
-}
-
-.screenshot-card__scroll {
-  max-height: 70vh;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.14) transparent;
-}
-
-.screenshot-card__scroll::-webkit-scrollbar {
-  width: 6px;
-}
-
-.screenshot-card__scroll::-webkit-scrollbar-track {
+  height: 100%;
+  padding: 0;
+  border: 0;
   background: transparent;
+  cursor: zoom-in;
 }
 
-.screenshot-card__scroll::-webkit-scrollbar-thumb {
+.gallery-stage__button:focus-visible {
+  outline: 2px solid rgb(165 180 252);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.gallery-stage__image {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.gallery-stage__zoom {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(8 8 12 / 0.85);
+  padding: 0.375rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgb(228 228 231);
+  pointer-events: none;
 }
 
-.screenshot-card__caption {
-  margin-top: 12px;
-  text-align: center;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: rgb(161 161 170);
+.gallery-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.gallery-thumb {
+  position: relative;
+  height: 3.25rem;
+  width: 5.25rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: #0c0c10;
+  opacity: 0.55;
+  transition:
+    opacity 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.gallery-thumb:hover {
+  opacity: 0.85;
+}
+
+.gallery-thumb[aria-pressed="true"] {
+  opacity: 1;
+  border-color: rgb(129 140 248 / 0.8);
+  box-shadow: 0 0 0 1px rgb(129 140 248 / 0.45);
 }
 
 .lightbox-overlay {
@@ -878,62 +957,88 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100vw;
+  width: 100%;
   height: 100dvh;
-  padding: 1rem;
-  background: rgba(0, 0, 0, 0.94);
+  padding: clamp(0.5rem, 2vw, 1.5rem);
+  background: rgba(0, 0, 0, 0.95);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
+  animation: fade-in 0.18s ease-out both;
 }
 
-.lightbox-frame {
+.lightbox-shell {
+  display: flex;
   width: 100%;
-  overflow: hidden;
-  border-radius: 18px;
+  max-width: 1400px;
+  height: 100%;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.lightbox-bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lightbox-stage {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox-image {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 10px;
   border: 1px solid rgb(255 255 255 / 0.1);
   background: #080810;
-  padding: 16px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6);
 }
 
-.lightbox-frame__image {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
-  max-height: calc(100dvh - 10rem);
-  margin: 0 auto;
-  object-fit: contain;
+.lightbox-footer {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
 }
 
 .lightbox-nav {
-  position: absolute;
-  top: 50%;
-  z-index: 10;
-  display: flex;
-  height: 2.75rem;
-  width: 2.75rem;
+  display: inline-flex;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
-  border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  background: rgb(255 255 255 / 0.06);
+  gap: 0.375rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.05);
+  padding: 0 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
   color: rgb(228 228 231);
-  transform: translateY(-50%);
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .lightbox-nav:hover {
-  border-color: rgb(255 255 255 / 0.22);
+  border-color: rgb(255 255 255 / 0.24);
   background: rgb(255 255 255 / 0.1);
   color: white;
 }
 
-.lightbox-nav--prev {
-  left: 1rem;
-}
-
-.lightbox-nav--next {
-  right: 1rem;
+.lightbox-nav:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
 }
 
 @keyframes fade-in {

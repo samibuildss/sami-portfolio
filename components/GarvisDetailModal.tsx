@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { garvis } from "@/data/garvis";
 import { useIsClient } from "@/lib/use-is-client";
@@ -11,76 +11,117 @@ type GarvisDetailModalProps = {
   onClose: () => void;
 };
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export default function GarvisDetailModal({
   isOpen,
   onClose,
 }: GarvisDetailModalProps) {
   const isClient = useIsClient();
   const { readMore } = garvis;
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
 
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    },
-    [onClose],
-  );
+  const handleClose = useCallback(() => onClose(), [onClose]);
 
   useEffect(() => {
     if (!isOpen) return;
 
+    restoreFocusRef.current = document.activeElement as HTMLElement | null;
+
     const previousOverflow = document.body.style.overflow;
+    const previousPadding = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
     document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", handleKeyDown);
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    closeButtonRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        handleClose();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const nodes = panelRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE);
+      if (!nodes || nodes.length === 0) return;
+
+      const focusable = Array.from(nodes).filter(
+        (element) => element.offsetParent !== null,
+      );
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
+      document.body.style.paddingRight = previousPadding;
+      window.removeEventListener("keydown", onKeyDown);
+      restoreFocusRef.current?.focus();
     };
-  }, [handleKeyDown, isOpen]);
+  }, [handleClose, isOpen]);
 
   if (!isOpen || !isClient) return null;
 
   return createPortal(
-    <div
-      className="modal-overlay"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="garvis-detail-title"
-      onClick={onClose}
-    >
-      <div className="modal-panel" onClick={(event) => event.stopPropagation()}>
+    <div className="modal-overlay" onClick={handleClose} role="presentation">
+      <div
+        ref={panelRef}
+        className="modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="garvis-detail-title"
+        onClick={(event) => event.stopPropagation()}
+      >
         <header className="modal-header">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0 flex-1">
-              <div className="mb-3">
-                <StatusBadge status={garvis.status} emphasized />
-              </div>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <StatusBadge status={garvis.status} emphasized />
               <h2
                 id="garvis-detail-title"
-                className="text-xl font-bold tracking-tight text-white sm:text-2xl"
+                className="mt-2.5 text-xl font-bold tracking-tight text-white sm:text-2xl"
               >
                 {garvis.name}
               </h2>
-              <p className="mt-2 text-sm font-medium text-indigo-200/90 sm:text-base">
+              <p className="mt-1 text-sm font-medium text-indigo-200/90">
                 {garvis.subtitle}
-              </p>
-              <p className="project-body mt-4 text-sm leading-relaxed sm:text-base">
-                {readMore.intro}
               </p>
             </div>
 
             <button
+              ref={closeButtonRef}
               type="button"
-              onClick={onClose}
-              className="modal-close flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#14141c] text-zinc-400 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
-              aria-label="Stäng"
+              onClick={handleClose}
+              className="modal-close flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#14141c] text-zinc-400 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+              aria-label="Stäng GARVIS-information"
             >
               <svg
                 className="h-5 w-5"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
-                strokeWidth={1.5}
+                strokeWidth={1.75}
                 aria-hidden="true"
               >
                 <path
@@ -94,6 +135,9 @@ export default function GarvisDetailModal({
         </header>
 
         <div className="modal-body">
+          <p className="project-body max-w-2xl text-sm leading-relaxed sm:text-base">
+            {readMore.intro}
+          </p>
           <GarvisDetailBody readMore={readMore} />
         </div>
       </div>
@@ -110,7 +154,7 @@ function GarvisDetailBody({
   const sections = [readMore.whatItShouldDo, readMore.howIImagineUsingIt];
 
   return (
-    <div className="space-y-8 pb-2">
+    <div className="mt-7 space-y-7 pb-2">
       {sections.map((section) => (
         <section key={section.title}>
           <h3 className="text-sm font-semibold text-white">{section.title}</h3>

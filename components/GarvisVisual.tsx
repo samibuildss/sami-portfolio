@@ -12,7 +12,6 @@ const conceptShot: ProjectScreenshot = {
   title: garvis.conceptImage.title,
   width: garvis.conceptImage.width,
   height: garvis.conceptImage.height,
-  displayMode: "overview",
 };
 
 export default function GarvisVisual() {

@@ -57,7 +57,7 @@ export default function ProjectImage({
                 quality={95}
                 className={`project-image-bright image-zoom ${
                   isCompact
-                    ? "object-cover object-top"
+                    ? "object-contain object-center p-1"
                     : "object-contain p-0.5"
                 }`}
                 onError={() => setImageFailed(true)}

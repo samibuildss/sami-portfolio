@@ -3,7 +3,7 @@ export type ProjectStatus =
   | "Demo"
   | "Webbdesign-demo"
   | "Pausat"
-  | "Publicerad";
+  | "Eget verktyg";
 
 export type ProjectTier = "featured" | "archived";
 
@@ -13,7 +13,6 @@ export type ProjectScreenshot = {
   title: string;
   width: number;
   height: number;
-  displayMode?: "overview" | "scroll";
 };
 
 export type Project = {
@@ -39,19 +38,18 @@ export const projects: Project[] = [
     id: "image-to-pdf-converter",
     name: "Bild till PDF",
     description:
-      "Ett praktiskt verktyg för att samla bilder i en PDF. Det här är ett av projekten jag själv har haft mest användning av.",
-    projectType: "Desktopverktyg",
+      "Kvitton och skärmdumpar hamnar huller om buller. Verktyget samlar dem i en sorterad PDF – det projekt jag själv använt mest.",
+    projectType: "Skrivbordsverktyg",
     longDescription:
-      "Jag byggde verktyget för att snabbt samla kvitton, skärmdumpar och andra bilder till en PDF utan att hoppa mellan flera program. Bilderna kan sorteras innan export.",
+      "Jag byggde verktyget för att slippa hoppa mellan program när bilder skulle bli en PDF. Lägg till bilderna, sortera dem i den ordning du vill ha dem och exportera allt till en fil. Det är ett eget verktyg, inte en tjänst med kunder.",
     features: [
-      "Lägga till och sortera bilder",
-      "Exportera till en samlad PDF",
-      "Enkel arbetsyta för vardagsanvändning",
+      "Lägga till bilder i valfri ordning",
+      "Sortera bilderna före export",
+      "Exportera alla bilder till en PDF",
     ],
-    tech: ["TypeScript", "Desktop"],
-    status: "Publicerad",
+    tech: ["TypeScript", "Skrivbordsapp"],
+    status: "Eget verktyg",
     demoUrl: "#",
-    externalLabel: "Läs om projektet",
     tier: "featured",
     gradient: "from-rose-600/25 via-red-500/10 to-zinc-600/25",
     coverImage: {
@@ -68,7 +66,6 @@ export const projects: Project[] = [
         title: "Konvertering",
         width: 1280,
         height: 820,
-        displayMode: "overview",
       },
       {
         src: "/projects/apps/pdf-export-preview.png",
@@ -76,7 +73,6 @@ export const projects: Project[] = [
         title: "Exporterad PDF",
         width: 1191,
         height: 1684,
-        displayMode: "scroll",
       },
       {
         src: "/projects/apps/pdf-about.png",
@@ -84,7 +80,6 @@ export const projects: Project[] = [
         title: "Om appen",
         width: 1280,
         height: 820,
-        displayMode: "overview",
       },
     ],
   },
@@ -92,14 +87,14 @@ export const projects: Project[] = [
     id: "smart-offertgenerator",
     name: "Smart Offertgenerator",
     description:
-      "Demo av ett verktyg för offertunderlag med summering, moms och export till PDF.",
+      "Ett offertverktyg där du fyller i kund och rader, får summa med moms och kan exportera till PDF.",
     projectType: "Webbdemo",
     longDescription:
-      "Projektet visar hur jag tänker kring formulär, beräkning och PDF-export i ett mindre företagsverktyg. Det är en demo – inte en färdig produkt i drift.",
+      "Jag byggde demon för att testa formulär, beräkning och PDF-export i ett litet företagsverktyg. Den visar hur flödet kan se ut – den är inte satt i drift och har inga riktiga användare.",
     features: [
       "Företags- och kunduppgifter",
-      "Offertrader med pris",
-      "Automatisk summering och moms",
+      "Offertrader med pris och antal",
+      "Summering och moms som räknas ut",
       "Export till PDF",
     ],
     tech: ["React", "Next.js", "TypeScript"],
@@ -108,11 +103,11 @@ export const projects: Project[] = [
     tier: "featured",
     gradient: "from-indigo-600/40 via-violet-500/20 to-purple-600/30",
     coverImage: {
-      src: "/projects/offertgenerator/overview-card.png",
+      src: "/projects/offertgenerator/overview.png",
       alt: "Smart Offertgenerator – offertgenerator och företagsöversikt",
       title: "Översikt",
       width: 1594,
-      height: 583,
+      height: 810,
     },
     gallery: [
       {
@@ -132,7 +127,7 @@ export const projects: Project[] = [
       {
         src: "/projects/offertgenerator/summary-pdf.png",
         alt: "Smart Offertgenerator – summering och PDF",
-        title: "Summering & PDF",
+        title: "Summering och PDF",
         width: 1596,
         height: 814,
       },
@@ -142,15 +137,15 @@ export const projects: Project[] = [
     id: "bilverkstad-hemsida",
     name: "Västervik Auto Care",
     description:
-      "Webbdesign-demo som visar hur en modern hemsida för en bilverkstad kan se ut.",
+      "Webbdesign-demo: hur en bilverkstads hemsida kan visa tjänster och ta emot bokningar.",
     projectType: "Webbdesign-demo",
     longDescription:
-      "Det här är ett demonstrationsprojekt – inte en hemsida byggd för en riktig verkstadskund. Jag ville experimentera med struktur, tjänstepresentation och kontaktflöden för ett lokalt företag.",
+      "Ett demonstrationsprojekt – inte en hemsida byggd för en riktig verkstad. Jag ville testa struktur, hur man presenterar tjänster och hur ett bokningsflöde kan kännas för ett lokalt företag.",
     features: [
       "Startsida med tydlig struktur",
-      "Tjänstesidor",
+      "Sidor för tjänster",
       "Boknings- och kontaktformulär",
-      "Mobilanpassad layout",
+      "Layout som fungerar på mobil",
     ],
     tech: ["React", "Next.js", "TypeScript"],
     status: "Webbdesign-demo",
@@ -192,26 +187,22 @@ export const projects: Project[] = [
     id: "smart-budget-tracker",
     name: "Smart Budget Tracker",
     description:
-      "Demo för budget, månadsöversikt och sparmål i en enkel app.",
+      "Demo av en budgetapp med månadsöversikt, budget per kategori och sparmål.",
     projectType: "Webbdemo",
     longDescription:
-      "En prototyp där jag testat översikt över inkomster, utgifter och sparmål. Projektet är till för att lära mig gränssnitt och struktur – inte som färdig ekonomitjänst.",
-    features: [
-      "Månadsöversikt",
-      "Budget per kategori",
-      "Sparmål",
-    ],
+      "En prototyp där jag testade översikt över inkomster, utgifter och sparmål. Den är gjord för att lära mig gränssnitt och struktur – inte som en färdig ekonomitjänst.",
+    features: ["Månadsöversikt", "Budget per kategori", "Sparmål"],
     tech: ["React", "TypeScript"],
     status: "Demo",
     demoUrl: "#",
     tier: "featured",
     gradient: "from-blue-600/30 via-cyan-500/15 to-indigo-600/25",
     coverImage: {
-      src: "/projects/apps/budget-card.png",
+      src: "/projects/apps/budget-main.png",
       alt: "Smart Budget Tracker – månadsöversikt och rubriker",
       title: "Översikt",
       width: 2157,
-      height: 685,
+      height: 1106,
     },
     gallery: [
       {
@@ -220,15 +211,13 @@ export const projects: Project[] = [
         title: "Översikt",
         width: 2157,
         height: 1106,
-        displayMode: "overview",
       },
       {
         src: "/projects/apps/budget-full.png",
         alt: "Smart Budget Tracker – budget och sparmål",
-        title: "Budget & sparmål",
+        title: "Budget och sparmål",
         width: 1083,
         height: 1099,
-        displayMode: "scroll",
       },
     ],
   },
@@ -236,10 +225,10 @@ export const projects: Project[] = [
     id: "ai-football-pro",
     name: "AI Football Pro",
     description:
-      "Ett tidigare projekt för matchöversikt och AI-stödd analys av fotboll.",
+      "Tidigare projekt med matchöversikt, ligor och ett försök att lägga AI-stöd i analysvyn.",
     projectType: "Tidigare projekt",
     longDescription:
-      "Jag byggde en prototyp som samlade matchdata och analys på ett ställe. Projektet är pausat och jag driver det inte som aktiv tjänst.",
+      "Jag byggde en prototyp som samlade matchdata och analys på ett ställe. Projektet är pausat och jag driver det inte som en aktiv tjänst.",
     features: [
       "Matchöversikt och ligor",
       "Analysvyer",
