@@ -10,7 +10,8 @@ export const garvis = {
   builtSoFar: [
     "En uppdragskö och en worker som tar hand om uppgifterna – grunden finns i prototypen.",
     "Godkännandeflöden, rapporter och mobilnotiser – provat i prototypen.",
-    "Mejl- och kvittoflöden: bara utveckling och simulerade tester, inte i drift.",
+    "Kvittouppdrag har jag provat lokalt på min egen dator.",
+    "Mejlsändning har jag bara simulerat. Inget mejl har skickats på riktigt.",
   ],
   direction: [
     "GARVIS som huvudagent – inte byggt än.",

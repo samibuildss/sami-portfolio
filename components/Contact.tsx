@@ -14,7 +14,7 @@ export default function Contact() {
           <h2 className="section-heading mt-3 text-white">Hör av dig</h2>
           <p className="section-description readable-copy mt-4">
             Har du ett projekt på gång, eller vill du bolla en idé? Skicka ett
-            mejl och berätta vad du bygger – jag svarar när jag har tid.
+            mejl. Berätta gärna vad du bygger, så hör jag av mig.
           </p>
 
           <ul className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
