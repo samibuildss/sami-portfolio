@@ -1,4 +1,5 @@
 import { garvis } from "@/data/garvis";
+import { contactLinks } from "@/lib/contact";
 import GarvisFlow from "./GarvisFlow";
 import GarvisReadMoreButton from "./GarvisReadMoreButton";
 import GarvisVisual from "./GarvisVisual";
@@ -92,9 +93,21 @@ export default function GarvisShowcase() {
 
           <GarvisFlow />
 
-          <p className="readable-copy border-t border-white/8 px-5 py-4 text-sm leading-relaxed text-zinc-300 sm:px-7">
-            {garvis.closing}
-          </p>
+          <div className="readable-copy border-t border-white/8 px-5 py-4 sm:px-7">
+            <p className="text-sm leading-relaxed text-zinc-300">
+              {garvis.closing}
+            </p>
+            <div className="mt-4">
+              <a
+                href={contactLinks.garvis}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary !min-h-[46px] !py-2.5 text-sm sm:!w-auto"
+              >
+                Prata GARVIS och samarbete
+              </a>
+            </div>
+          </div>
         </article>
       </ScrollReveal>
     </div>

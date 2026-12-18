@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { garvis } from "@/data/garvis";
+import { contactLinks } from "@/lib/contact";
 import { useIsClient } from "@/lib/use-is-client";
 import StatusBadge from "./StatusBadge";
 
@@ -174,6 +175,16 @@ function GarvisDetailBody({
       <p className="rounded-xl border border-white/8 bg-white/[0.03] px-4 py-3 text-xs leading-relaxed text-zinc-500 sm:text-sm">
         {readMore.disclaimer}
       </p>
+      <div>
+        <a
+          href={contactLinks.garvis}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn-primary sm:!w-auto"
+        >
+          Prata GARVIS och samarbete
+        </a>
+      </div>
     </div>
   );
 }

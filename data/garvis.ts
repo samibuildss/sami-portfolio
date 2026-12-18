@@ -31,10 +31,10 @@ export const garvis = {
       {
         label: "Uppdrag",
         caption:
-          "Du skriver ett uppdrag i vanliga ord. JARVIS tolkar det och föreslår en uppgift.",
+          "Du skriver ett uppdrag i vanliga ord. GARVIS tolkar det och föreslår en uppgift.",
         image: {
           src: "/projects/garvis/flow-uppdrag.png",
-          alt: "JARVIS: ett skrivet uppdrag tolkas till förslaget att sortera PDF-filer och skriva ett mejlutkast",
+          alt: "GARVIS: ett skrivet uppdrag tolkas till förslaget att sortera PDF-filer och skriva ett mejlutkast",
           title: "Uppdrag",
           width: 390,
           height: 644,
@@ -46,7 +46,7 @@ export const garvis = {
           "Planen visar filer, datum och månadsmapp. Inget flyttas förrän du godkänner.",
         image: {
           src: "/projects/garvis/flow-granskning.png",
-          alt: "JARVIS: förhandsvisning av PDF-planen med tre valda filer och månadsmappen Dokument",
+          alt: "GARVIS: förhandsvisning av PDF-planen med tre valda filer och månadsmappen Dokument",
           title: "Granskning och godkännande",
           width: 390,
           height: 222,
@@ -58,7 +58,7 @@ export const garvis = {
           "Filerna flyttas till månadsmappar och rapporten visar vad som hände. Överhoppade filer redovisas.",
         image: {
           src: "/projects/garvis/flow-resultat.png",
-          alt: "JARVIS: besked om att utkastet är klart utan att något skickats och att tre filer är flyttade",
+          alt: "GARVIS: besked om att utkastet är klart utan att något skickats och att tre filer är flyttade",
           title: "Resultat",
           width: 390,
           height: 426,
@@ -70,7 +70,7 @@ export const garvis = {
           "Ett utkast skrivs med siffror från det beräknade resultatet. Det ligger kvar för granskning och skickas inte.",
         image: {
           src: "/projects/garvis/flow-utkast.png",
-          alt: "JARVIS: formulär för mejlutkast med ämnet PDF-sorteringen är klar och texten som säger att inget mejl skickas",
+          alt: "GARVIS: formulär för mejlutkast med ämnet PDF-sorteringen är klar och texten som säger att inget mejl skickas",
           title: "Mejlutkast",
           width: 390,
           height: 572,

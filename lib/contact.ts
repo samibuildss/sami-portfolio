@@ -26,5 +26,9 @@ export const contactLinks = {
   email,
   general: gmailCompose(),
   sayHi: gmailCompose({ subject: defaultSubject, body: defaultBody }),
+  garvis: gmailCompose({
+    subject: "Hej från samidev.se – GARVIS och samarbete",
+    body: "Hej Sami!\n\nJag vill gärna prata om GARVIS och samarbete.\n\n",
+  }),
   mailto: mailto({ subject: defaultSubject, body: defaultBody }),
 };

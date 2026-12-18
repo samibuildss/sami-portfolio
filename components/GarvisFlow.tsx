@@ -67,6 +67,7 @@ export default function GarvisFlow() {
 
       <p className="mt-4 text-xs leading-relaxed text-zinc-500">
         Skärmbilder från ett lokalt provat flöde med syntetiska testfiler.
+        Prototypens arbetsnamn är JARVIS, så det namnet syns i gränssnittet.
         Klicka på en bild för att förstora. Konceptbilden ovan visar riktningen,
         inte ett färdigt produktgränssnitt.
       </p>

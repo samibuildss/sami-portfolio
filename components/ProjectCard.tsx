@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import type { Project } from "@/data/projects";
 import { hasLiveLink } from "@/lib/project-links";
+import { projectHref, useProjectDialog } from "@/lib/project-dialog";
 import ProjectDetailModal from "./ProjectDetailModal";
 import ProjectImage from "./ProjectImage";
 import ProjectLinkButton from "./ProjectLinkButton";
@@ -21,12 +21,14 @@ export function ProjectCard({
   project: Project;
   emphasized?: boolean;
 }) {
-  const [modalOpen, setModalOpen] = useState(false);
+  const { open: modalOpen, openDialog, closeDialog } = useProjectDialog(
+    project.id,
+  );
   const hasGallery = Boolean(project.gallery?.length);
   const demoIsLink = hasLiveLink(project.demoUrl);
   const canOpenDetails = hasGallery || demoIsLink;
 
-  const openDetails = () => setModalOpen(true);
+  const openDetails = openDialog;
 
   return (
     <>
@@ -76,7 +78,9 @@ export function ProjectCard({
           {canOpenDetails && (
             <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
               <ProjectLinkButton
-                href={demoIsLink ? project.demoUrl : undefined}
+                href={
+                  demoIsLink ? project.demoUrl : projectHref(project.id)
+                }
                 label={primaryActionLabel(project)}
                 variant="primary"
                 onClick={demoIsLink ? undefined : openDetails}
@@ -99,7 +103,7 @@ export function ProjectCard({
         <ProjectDetailModal
           project={project}
           isOpen={modalOpen}
-          onClose={() => setModalOpen(false)}
+          onClose={closeDialog}
         />
       )}
     </>

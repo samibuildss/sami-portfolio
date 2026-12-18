@@ -1,21 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { projectHref, useProjectDialog } from "@/lib/project-dialog";
 import GarvisDetailModal from "./GarvisDetailModal";
 import ProjectLinkButton from "./ProjectLinkButton";
 
 export default function GarvisReadMoreButton() {
-  const [open, setOpen] = useState(false);
+  const { open, openDialog, closeDialog } = useProjectDialog("garvis");
 
   return (
     <>
       <ProjectLinkButton
+        href={projectHref("garvis")}
         label="Läs mer"
         variant="secondary"
-        onClick={() => setOpen(true)}
+        onClick={openDialog}
         className="mt-5"
       />
-      <GarvisDetailModal isOpen={open} onClose={() => setOpen(false)} />
+      <GarvisDetailModal isOpen={open} onClose={closeDialog} />
     </>
   );
 }
