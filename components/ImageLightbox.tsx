@@ -86,13 +86,13 @@ export default function ImageLightbox({
     keyHandlerRef.current = handleKeyDown;
   }, [handleKeyDown]);
 
-  // When zoomed, start in the middle of the image, where the content often is.
+  // When zoomed, start at the top left so the heading and beginning are shown.
   useEffect(() => {
     if (!zoomed) return;
     const stage = stageRef.current;
     if (!stage) return;
-    stage.scrollLeft = Math.max(0, (stage.scrollWidth - stage.clientWidth) / 2);
-    stage.scrollTop = Math.max(0, (stage.scrollHeight - stage.clientHeight) / 2);
+    stage.scrollLeft = 0;
+    stage.scrollTop = 0;
   }, [zoomed, activeIndex]);
 
   useEffect(() => {
@@ -188,7 +188,7 @@ export default function ImageLightbox({
           ref={stageRef}
           className={`lightbox-stage${
             zoomed ? " lightbox-stage--zoomed" : ""
-          }${screenshot.dark ? " lightbox-stage--dark" : ""}`}
+          }`}
         >
           <Image
             key={screenshot.src}

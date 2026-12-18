@@ -14,8 +14,6 @@ export type ProjectScreenshot = {
   title: string;
   width: number;
   height: number;
-  /** Dark source screenshot that needs a brighter display to stay readable. */
-  dark?: boolean;
   /** Where the card crop should anchor so headings stay visible. */
   coverPosition?: string;
 };
@@ -125,7 +123,6 @@ export const projects: Project[] = [
       title: "Översikt",
       width: 1594,
       height: 810,
-      dark: true,
       coverPosition: "left top",
     },
     gallery: [
@@ -135,7 +132,6 @@ export const projects: Project[] = [
         title: "Översikt",
         width: 1594,
         height: 810,
-        dark: true,
       },
       {
         src: "/projects/offertgenerator/offer-details.png",
@@ -143,7 +139,6 @@ export const projects: Project[] = [
         title: "Offertdetaljer",
         width: 1596,
         height: 813,
-        dark: true,
       },
       {
         src: "/projects/offertgenerator/summary-pdf.png",
@@ -151,7 +146,6 @@ export const projects: Project[] = [
         title: "Summering och PDF",
         width: 1596,
         height: 814,
-        dark: true,
       },
     ],
   },
@@ -199,7 +193,6 @@ export const projects: Project[] = [
         title: "Tjänster",
         width: 1599,
         height: 812,
-        dark: true,
       },
       {
         src: "/projects/autocare/booking.png",
@@ -207,7 +200,6 @@ export const projects: Project[] = [
         title: "Bokning",
         width: 1600,
         height: 813,
-        dark: true,
       },
     ],
   },
@@ -236,7 +228,6 @@ export const projects: Project[] = [
       title: "Översikt",
       width: 2157,
       height: 1106,
-      dark: true,
       coverPosition: "left top",
     },
     gallery: [
@@ -246,7 +237,6 @@ export const projects: Project[] = [
         title: "Översikt",
         width: 2157,
         height: 1106,
-        dark: true,
       },
       {
         src: "/projects/apps/budget-full.png",
@@ -254,7 +244,6 @@ export const projects: Project[] = [
         title: "Budget och sparmål",
         width: 1083,
         height: 1099,
-        dark: true,
       },
     ],
   },
@@ -284,7 +273,6 @@ export const projects: Project[] = [
       title: "Dashboard",
       width: 1601,
       height: 811,
-      dark: true,
       coverPosition: "left top",
     },
     gallery: [
@@ -294,7 +282,6 @@ export const projects: Project[] = [
         title: "Dashboard",
         width: 1601,
         height: 811,
-        dark: true,
       },
       {
         src: "/projects/football/aiproffs.png",
@@ -302,7 +289,6 @@ export const projects: Project[] = [
         title: "Analys",
         width: 1599,
         height: 811,
-        dark: true,
       },
       {
         src: "/projects/football/analysnny.png",
@@ -310,7 +296,6 @@ export const projects: Project[] = [
         title: "Matchanalys",
         width: 1600,
         height: 812,
-        dark: true,
       },
     ],
   },

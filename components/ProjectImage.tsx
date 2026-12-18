@@ -56,8 +56,8 @@ export default function ProjectImage({
                 sizes={isCompact ? IMAGE_SIZES : "(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 800px"}
                 quality={95}
                 className={`project-image-bright image-zoom ${
-                  screenshot.dark ? "project-image-dark" : ""
-                } ${isCompact ? "object-cover" : "object-contain p-0.5"}`}
+                  isCompact ? "object-cover" : "object-contain p-0.5"
+                }`}
                 style={
                   isCompact && screenshot.coverPosition
                     ? { objectPosition: screenshot.coverPosition }
