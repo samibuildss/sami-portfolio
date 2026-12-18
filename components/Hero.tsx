@@ -26,16 +26,15 @@ export default function Hero() {
           <p className="hero-label">Egna projekt · AI, agenter och automatisering</p>
 
           <h1 className="hero-title mt-4 max-w-[22ch] text-white">
-            Jag bygger AI-projekt och söker seriösa samarbeten.
+            Jag bygger AI-projekt och söker samarbeten.
           </h1>
 
           <p className="hero-subtitle readable-copy mt-5 text-zinc-300">
             Jag heter Sami Houtsonen och bygger egna projekt inom AI, agenter
             och automatisering. Huvudprojektet är GARVIS – en digital
-            arbetspartner under utveckling. Jag vill hitta andra som bygger för
-            att utbyta erfarenheter, testa idéer och utveckla projekt
-            tillsammans. Jag är också öppen för mindre, tydligt avgränsade
-            uppdrag som passar projekten jag visar här.
+            arbetspartner under utveckling. Jag söker andra som bygger för att
+            utbyta erfarenheter, testa idéer och utveckla projekt tillsammans,
+            och tar gärna mindre, tydligt avgränsade uppdrag.
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">

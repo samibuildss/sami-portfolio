@@ -3,14 +3,15 @@ export const garvis = {
   name: "GARVIS",
   status: "Under utveckling" as const,
   subtitle: "En digital arbetspartner för tiden när jag är upptagen.",
-  summary:
-    "GARVIS är mitt huvudprojekt: en digital arbetspartner som ska kunna ta emot uppdrag, arbeta vidare när användaren är upptagen och rapportera tillbaka. Prototypen har uppdragskö, godkännandeflöden, rapporter och mobilnotiser.",
+  problem:
+    "När tiden inte räcker till blir idéer och uppgifter liggande som lösa tankar.",
+  solution:
+    "En digital arbetspartner som tar emot uppdrag, arbetar vidare när du är upptagen och rapporterar tillbaka.",
   motivation:
     "Idén kommer från ett eget behov: jag vill kunna driva mina projekt framåt även när tiden inte räcker till.",
   builtSoFar: [
     "En uppdragskö som håller ordning på vad som väntar, pågår och är klart.",
     "Godkännandeflöden, rapporter och mobilnotiser – provat i prototypen.",
-    "Ett lokalt provat flöde där ett uppdrag sorterar PDF-filer efter månad och skapar ett mejlutkast om resultatet.",
     "Filer flyttas först efter godkännande, och en genomförd flytt kan återställas.",
     "Mejlsändning är bara simulerad. Inget mejl har skickats på riktigt.",
   ],
@@ -23,14 +24,14 @@ export const garvis = {
   closing:
     "Jag är intresserad av kontakt med andra som bygger AI-assistenter och agenter, särskilt kring samordning, godkännandeflöden och uppföljning.",
   pdfFlow: {
-    title: "Ett lokalt provat flöde: PDF och mejlutkast",
+    title: "PDF och mejlutkast i fyra steg",
     intro:
-      "I ett lokalt provat uppdrag skriver du ett uppdrag, granskar planen och godkänner. Sedan flyttas PDF-filerna till månadsmappar och ett mejlutkast skapas om resultatet. Inget mejl skickas.",
+      "Du skriver ett uppdrag, granskar planen och godkänner. Sedan flyttas PDF-filerna till månadsmappar och ett mejlutkast skapas. Inget mejl skickas.",
     steps: [
       {
         label: "Uppdrag",
         caption:
-          "Du skriver ett uppdrag i vanliga ord. JARVIS tolkar det och föreslår vilken uppgift som passar.",
+          "Du skriver ett uppdrag i vanliga ord. JARVIS tolkar det och föreslår en uppgift.",
         image: {
           src: "/projects/garvis/flow-uppdrag.png",
           alt: "JARVIS: ett skrivet uppdrag tolkas till förslaget att sortera PDF-filer och skriva ett mejlutkast",
@@ -81,7 +82,7 @@ export const garvis = {
     src: "/projects/garvis/concept.jpg",
     alt: "GARVIS – konceptbild för digital arbetspartner under utveckling",
     title: "Konceptbild",
-    caption: "Konceptbild – inte färdigt produktgränssnitt.",
+    caption: "Konceptbild – visar riktningen, inte ett färdigt produktgränssnitt.",
     width: 1024,
     height: 576,
   },

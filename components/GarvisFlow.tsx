@@ -13,9 +13,9 @@ export default function GarvisFlow() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <div className="border-t border-white/8 p-5 sm:p-7">
+    <div id="garvis-flode" className="border-t border-white/8 p-5 sm:p-7">
       <p className="text-xs font-semibold tracking-[0.14em] text-indigo-300 uppercase">
-        Lokalt provat flöde
+        Demo · lokalt provat flöde
       </p>
       <h3 className="mt-2 text-lg font-bold tracking-tight text-white sm:text-xl">
         {flow.title}
@@ -24,12 +24,12 @@ export default function GarvisFlow() {
         {flow.intro}
       </p>
       <p className="mt-3 text-xs font-medium text-zinc-400 sm:text-sm">
-        Uppdrag <span aria-hidden="true">→</span> Granskning och godkännande{" "}
-        <span aria-hidden="true">→</span> Resultat{" "}
+        Flödet: Uppdrag <span aria-hidden="true">→</span> Granskning och
+        godkännande <span aria-hidden="true">→</span> Resultat{" "}
         <span aria-hidden="true">→</span> Mejlutkast
       </p>
 
-      <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:items-start">
         {flow.steps.map((step, index) => (
           <li key={step.label}>
             <article className="flex h-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0c0c10]">
@@ -46,12 +46,12 @@ export default function GarvisFlow() {
                   height={step.image.height}
                   sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 270px"
                   quality={92}
-                  className="aspect-[3/4] h-auto w-full object-contain object-top"
+                  className="h-auto w-full"
                 />
               </button>
               <div className="flex flex-1 flex-col p-4">
                 <p className="text-[11px] font-semibold tracking-[0.12em] text-indigo-300 uppercase">
-                  Steg {index + 1}
+                  Steg {index + 1} av {flow.steps.length}
                 </p>
                 <h4 className="mt-1 text-sm font-semibold text-white sm:text-base">
                   {step.label}

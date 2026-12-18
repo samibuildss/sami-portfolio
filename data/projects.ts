@@ -20,6 +20,9 @@ export type Project = {
   id: string;
   name: string;
   description: string;
+  problem: string;
+  solution: string;
+  statusNote: string;
   projectType?: string;
   longDescription?: string;
   features?: string[];
@@ -39,6 +42,10 @@ export const projects: Project[] = [
     name: "Bild till PDF",
     description:
       "Kvitton och skärmdumpar hamnar lätt huller om buller. Bild till PDF samlar valda bilder i en sorterad PDF med förhandsvisning och exportinställningar.",
+    problem: "Kvitton och skärmdumpar hamnar lätt huller om buller.",
+    solution:
+      "Verktyget samlar valda bilder i en sorterad PDF med förhandsvisning och exportinställningar.",
+    statusNote: "Eget verktyg som jag använder själv – inte en tjänst med kunder.",
     projectType: "Skrivbordsverktyg",
     longDescription:
       "Jag byggde verktyget för att slippa hoppa mellan program när bilder skulle bli en PDF. Lägg till bilderna, sortera dem i den ordning du vill ha dem och exportera allt till en fil. Förhandsvisningen visar resultatet och exportinställningarna går att se innan exporten. Det är ett eget verktyg, inte en tjänst med kunder.",
@@ -88,6 +95,12 @@ export const projects: Project[] = [
     name: "Smart Offertgenerator",
     description:
       "En demo av ett offertverktyg där kunduppgifter och offertrader fylls i, totalsumman räknas ut med moms och resultatet kan exporteras till PDF. Den är inte kopplad till ett riktigt företag.",
+    problem:
+      "En offert ska samla kunduppgifter, rader och moms i ett tydligt dokument.",
+    solution:
+      "En demo där du fyller i rader, får summan uträknad och exporterar till PDF.",
+    statusNote:
+      "Demo – inte kopplad till ett riktigt företag och utan riktiga användare.",
     projectType: "Webbdemo",
     longDescription:
       "En demo av ett offertverktyg där kunduppgifter och offertrader fylls i, totalsumman räknas ut med moms och resultatet kan exporteras till PDF. Den är inte kopplad till ett riktigt företag och har inga riktiga användare.",
@@ -137,6 +150,11 @@ export const projects: Project[] = [
     name: "Västervik Auto Care",
     description:
       "En demo av hur en bilverkstads hemsida kan presentera tjänster och ett bokningsflöde. Projektet innehåller startsida, tjänstesidor, formulär och mobilanpassning, men är inte byggt för en riktig verkstad.",
+    problem:
+      "En bilverkstad behöver visa tjänster och ta emot bokningar på ett enkelt sätt.",
+    solution:
+      "En demo av startsida, tjänstesidor och bokningsformulär med mobilanpassning.",
+    statusNote: "Webbdesign-demo – inte byggd för en riktig verkstad.",
     projectType: "Webbdesign-demo",
     longDescription:
       "En demo av hur en bilverkstads hemsida kan presentera tjänster och ett bokningsflöde. Projektet innehåller startsida, tjänstesidor, formulär och mobilanpassning, men är inte byggt för en riktig verkstad.",
@@ -186,6 +204,12 @@ export const projects: Project[] = [
     name: "Smart Budget Tracker",
     description:
       "En demo av en budgetapp med månadsöversikt, budget per kategori och sparmål.",
+    problem:
+      "Det kan vara svårt att få överblick över månadens utgifter och sparmål.",
+    solution:
+      "En demo av budgetapp med månadsöversikt, budget per kategori och sparmål.",
+    statusNote:
+      "Demo för att testa gränssnitt och struktur – inte en färdig ekonomitjänst.",
     projectType: "Webbdemo",
     longDescription:
       "En demo av en budgetapp med månadsöversikt, budget per kategori och sparmål. Den är ett demonstrationsprojekt för att testa gränssnitt och struktur – inte en färdig ekonomitjänst.",
@@ -223,6 +247,10 @@ export const projects: Project[] = [
     name: "AI Football Pro",
     description:
       "Ett tidigare och nu pausat projekt med matchöversikt, ligor och ett försök att lägga AI-stöd i analysvyn.",
+    problem: "Matchdata och analys låg på olika ställen.",
+    solution:
+      "En prototyp som samlade matchöversikt, ligor och analys på ett ställe.",
+    statusNote: "Pausat tidigare projekt – drivs inte som en aktiv tjänst.",
     longDescription:
       "Ett tidigare och nu pausat projekt med matchöversikt, ligor och ett försök att lägga AI-stöd i analysvyn. Jag byggde en prototyp som samlade matchdata och analys på ett ställe. Projektet är pausat och jag driver det inte som en aktiv tjänst.",
     features: [

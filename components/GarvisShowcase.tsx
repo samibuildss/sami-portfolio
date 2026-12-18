@@ -28,9 +28,20 @@ export default function GarvisShowcase() {
                 {garvis.subtitle}
               </p>
 
-              <p className="project-body mt-4 text-sm leading-relaxed sm:text-[0.95rem]">
-                {garvis.summary}
-              </p>
+              <dl className="mt-5 space-y-4">
+                <div>
+                  <dt className="field-label">Problem</dt>
+                  <dd className="project-body mt-1 text-sm leading-relaxed sm:text-[0.95rem]">
+                    {garvis.problem}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="field-label">Lösning</dt>
+                  <dd className="project-body mt-1 text-sm leading-relaxed sm:text-[0.95rem]">
+                    {garvis.solution}
+                  </dd>
+                </div>
+              </dl>
 
               <p className="mt-4 text-sm text-zinc-400">{garvis.motivation}</p>
               <GarvisReadMoreButton />
@@ -40,10 +51,10 @@ export default function GarvisShowcase() {
           <div className="grid gap-0 border-t border-white/8 md:grid-cols-2">
             <div className="border-b border-white/8 p-5 sm:p-7 md:border-r md:border-b-0">
               <h3 className="text-sm font-semibold text-white">
-                Så långt har jag kommit
+                Fungerande prototyp
               </h3>
               <p className="mt-1 text-xs text-zinc-500">
-                Detta finns i prototypen i dag. Inget är satt i drift.
+                Finns i prototypen i dag. Inget är satt i drift.
               </p>
               <ul className="mt-3 space-y-2">
                 {garvis.builtSoFar.map((item) => (
@@ -59,10 +70,10 @@ export default function GarvisShowcase() {
             </div>
             <div className="p-5 sm:p-7">
               <h3 className="text-sm font-semibold text-white">
-                Riktningen framåt
+                Planerat – inte byggt än
               </h3>
               <p className="mt-1 text-xs text-zinc-500">
-                Inte byggt än. Detta är planer och utforskning.
+                Riktning och utforskning. Inget av detta finns i dag.
               </p>
               <ul className="mt-3 space-y-2">
                 {garvis.direction.map((item) => (

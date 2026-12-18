@@ -58,8 +58,19 @@ export function ProjectCard({
             {project.name}
           </h3>
 
-          <p className="project-body mt-2 flex-1 text-sm leading-relaxed">
-            {project.description}
+          <dl className="mt-3 flex-1 space-y-3 text-sm leading-relaxed">
+            <div>
+              <dt className="field-label">Problem</dt>
+              <dd className="mt-0.5 text-zinc-300">{project.problem}</dd>
+            </div>
+            <div>
+              <dt className="field-label">Lösning</dt>
+              <dd className="mt-0.5 text-zinc-300">{project.solution}</dd>
+            </div>
+          </dl>
+
+          <p className="mt-3 text-xs leading-relaxed text-zinc-500">
+            {project.statusNote}
           </p>
 
           {canOpenDetails && (

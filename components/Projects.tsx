@@ -15,8 +15,8 @@ export default function Projects() {
           <h2 className="section-heading mt-3 text-white">Det jag bygger</h2>
           <p className="section-description mt-4 max-w-2xl">
             GARVIS är huvudprojektet och fortfarande under utveckling. Under det
-            ligger mindre verktyg och demos – varje kort visar vad det gör och
-            vad som fungerar idag.
+            ligger mindre verktyg och demos. Varje kort visar problem, lösning
+            och aktuell status.
           </p>
         </ScrollReveal>
 

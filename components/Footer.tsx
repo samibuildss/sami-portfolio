@@ -29,7 +29,7 @@ function FooterLinks() {
     <ul className="flex flex-wrap items-center justify-center gap-4 text-sm">
       <li>
         <a
-          href={contactLinks.general}
+          href={contactLinks.sayHi}
           target="_blank"
           rel="noopener noreferrer"
           className="text-zinc-400 underline-offset-2 hover:text-zinc-300 hover:underline"

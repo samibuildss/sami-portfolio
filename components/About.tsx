@@ -33,7 +33,7 @@ export default function About() {
           <ScrollReveal delay={60}>
             <article className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 sm:p-6">
               <h3 className="text-base font-semibold text-white">
-                Vad jag kan bidra med
+                Så kan jag bidra
               </h3>
               <ul className="mt-4 space-y-2">
                 {contribute.map((item) => (

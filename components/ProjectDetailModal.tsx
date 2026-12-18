@@ -163,6 +163,11 @@ export default function ProjectDetailModal({
               {project.longDescription ?? project.description}
             </p>
 
+            <p className="mt-3 max-w-2xl rounded-xl border border-white/8 bg-white/[0.03] px-4 py-3 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+              <span className="font-semibold text-zinc-300">Status: </span>
+              {project.statusNote}
+            </p>
+
             {project.features && project.features.length > 0 && (
               <div className="mt-5">
                 <h3 className="text-xs font-semibold tracking-[0.08em] text-zinc-500 uppercase">
