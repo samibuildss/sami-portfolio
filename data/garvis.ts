@@ -18,8 +18,8 @@ export const garvis = {
   direction: [
     "GARVIS som huvudagent – inte byggt än.",
     "Möjlighet att lägga till högst tre extra agenter för olika uppgifter – planerat.",
-    "Samordning, uppföljning och kontroll över arbetet – planerat.",
-    "Kommunikation med text och på sikt röst – planerat.",
+    "Samordning och uppföljning mellan flera agenter – planerat.",
+    "Röststyrning – planerat.",
   ],
   closing:
     "Jag är intresserad av kontakt med andra som bygger AI-assistenter och agenter, särskilt kring samordning, godkännandeflöden och uppföljning.",

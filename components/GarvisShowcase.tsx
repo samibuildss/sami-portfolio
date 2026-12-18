@@ -54,7 +54,8 @@ export default function GarvisShowcase() {
                 Fungerande prototyp
               </h3>
               <p className="mt-1 text-xs text-zinc-500">
-                Finns i prototypen i dag. Inget är satt i drift.
+                Lokalt testad prototyp under utveckling. Ännu inte lanserad
+                som en publik tjänst.
               </p>
               <ul className="mt-3 space-y-2">
                 {garvis.builtSoFar.map((item) => (
