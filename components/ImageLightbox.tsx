@@ -49,6 +49,24 @@ export default function ImageLightbox({
         onClose();
         return;
       }
+      if (zoomed) {
+        const stage = stageRef.current;
+        if (stage) {
+          const page = Math.max(120, Math.round(stage.clientHeight * 0.85));
+          let nextTop: number | null = null;
+          if (event.key === "ArrowDown") nextTop = stage.scrollTop + 64;
+          else if (event.key === "ArrowUp") nextTop = stage.scrollTop - 64;
+          else if (event.key === "PageDown") nextTop = stage.scrollTop + page;
+          else if (event.key === "PageUp") nextTop = stage.scrollTop - page;
+          else if (event.key === "Home") nextTop = 0;
+          else if (event.key === "End") nextTop = stage.scrollHeight;
+          if (nextTop !== null) {
+            event.preventDefault();
+            stage.scrollTop = nextTop;
+            return;
+          }
+        }
+      }
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         goPrev();
@@ -75,7 +93,7 @@ export default function ImageLightbox({
         first.focus();
       }
     },
-    [goNext, goPrev, onClose],
+    [goNext, goPrev, onClose, zoomed],
   );
 
   // Keep the latest handler in a ref, so the focus and scroll setup runs once
@@ -189,6 +207,11 @@ export default function ImageLightbox({
           className={`lightbox-stage${
             zoomed ? " lightbox-stage--zoomed" : ""
           }`}
+          tabIndex={zoomed ? 0 : undefined}
+          role={zoomed ? "region" : undefined}
+          aria-label={
+            zoomed ? "Förstorad bild – scrolla för att se hela bilden" : undefined
+          }
         >
           <Image
             key={screenshot.src}

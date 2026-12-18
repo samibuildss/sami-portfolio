@@ -995,6 +995,12 @@ html.js .reveal-visible {
   scrollbar-color: rgb(255 255 255 / 0.18) transparent;
 }
 
+.lightbox-stage--zoomed:focus-visible {
+  outline: 2px solid rgb(165 180 252);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+
 .lightbox-image {
   display: block;
   width: 100%;
