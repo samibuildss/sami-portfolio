@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="border-t border-white/5 px-6 py-8 lg:px-8">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-5 sm:flex-row sm:justify-between">
         <p className="text-center text-sm text-zinc-500 sm:text-left">
-          Egna projekt inom AI och automatisering.
+          Egna projekt inom AI, agenter och automatisering.
         </p>
 
         <FooterLinks />

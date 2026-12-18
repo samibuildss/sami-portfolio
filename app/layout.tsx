@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 const siteUrl = getSiteUrl();
 const siteTitle = "Sami Houtsonen – AI-verktyg och egna projekt";
 const siteDescription =
-  "Portfolio för Sami Houtsonen: GARVIS (AI-assistent under utveckling), egna verktyg som Bild till PDF och demos av webbappar. Öppen för samarbete.";
+  "Portfolio för Sami Houtsonen: egna AI-projekt, GARVIS under utveckling och mindre verktyg. Öppen för seriösa samarbeten och tydligt avgränsade uppdrag.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

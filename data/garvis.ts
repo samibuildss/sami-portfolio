@@ -4,14 +4,15 @@ export const garvis = {
   status: "Under utveckling" as const,
   subtitle: "En digital arbetspartner för tiden när jag är upptagen.",
   summary:
-    "GARVIS är mitt nuvarande fokus: en AI-assistent som ska ta emot uppdrag, hålla ordning och återkomma med resultat medan jag jobbar eller studerar. Jag utforskar också flöden för mejl, kvitton och dokument.",
+    "GARVIS är mitt huvudprojekt: en digital arbetspartner som ska kunna ta emot uppdrag, arbeta vidare när användaren är upptagen och rapportera tillbaka. Prototypen har uppdragskö, godkännandeflöden, rapporter och mobilnotiser.",
   motivation:
     "Idén kommer från ett eget behov: jag vill kunna driva mina projekt framåt även när tiden inte räcker till.",
   builtSoFar: [
-    "En uppdragskö och en worker som tar hand om uppgifterna – grunden finns i prototypen.",
+    "En uppdragskö som håller ordning på vad som väntar, pågår och är klart.",
     "Godkännandeflöden, rapporter och mobilnotiser – provat i prototypen.",
-    "Kvittouppdrag har jag provat lokalt på min egen dator.",
-    "Mejlsändning har jag bara simulerat. Inget mejl har skickats på riktigt.",
+    "Ett lokalt provat flöde där ett uppdrag sorterar PDF-filer efter månad och skapar ett mejlutkast om resultatet.",
+    "Filer flyttas först efter godkännande, och en genomförd flytt kan återställas.",
+    "Mejlsändning är bara simulerad. Inget mejl har skickats på riktigt.",
   ],
   direction: [
     "GARVIS som huvudagent – inte byggt än.",
@@ -19,6 +20,63 @@ export const garvis = {
     "Samordning, uppföljning och kontroll över arbetet – planerat.",
     "Kommunikation med text och på sikt röst – planerat.",
   ],
+  closing:
+    "Jag är intresserad av kontakt med andra som bygger AI-assistenter och agenter, särskilt kring samordning, godkännandeflöden och uppföljning.",
+  pdfFlow: {
+    title: "Ett lokalt provat flöde: PDF och mejlutkast",
+    intro:
+      "I ett lokalt provat uppdrag skriver du ett uppdrag, granskar planen och godkänner. Sedan flyttas PDF-filerna till månadsmappar och ett mejlutkast skapas om resultatet. Inget mejl skickas.",
+    steps: [
+      {
+        label: "Uppdrag",
+        caption:
+          "Du skriver ett uppdrag i vanliga ord. JARVIS tolkar det och föreslår vilken uppgift som passar.",
+        image: {
+          src: "/projects/garvis/flow-uppdrag.png",
+          alt: "JARVIS: ett skrivet uppdrag tolkas till förslaget att sortera PDF-filer och skriva ett mejlutkast",
+          title: "Uppdrag",
+          width: 390,
+          height: 644,
+        },
+      },
+      {
+        label: "Granskning och godkännande",
+        caption:
+          "Planen visar filer, datum och månadsmapp. Inget flyttas förrän du godkänner.",
+        image: {
+          src: "/projects/garvis/flow-granskning.png",
+          alt: "JARVIS: förhandsvisning av PDF-planen med tre valda filer och månadsmappen Dokument",
+          title: "Granskning och godkännande",
+          width: 390,
+          height: 222,
+        },
+      },
+      {
+        label: "Resultat",
+        caption:
+          "Filerna flyttas till månadsmappar och rapporten visar vad som hände. Överhoppade filer redovisas.",
+        image: {
+          src: "/projects/garvis/flow-resultat.png",
+          alt: "JARVIS: besked om att utkastet är klart utan att något skickats och att tre filer är flyttade",
+          title: "Resultat",
+          width: 390,
+          height: 426,
+        },
+      },
+      {
+        label: "Mejlutkast",
+        caption:
+          "Ett utkast skrivs med siffror från det beräknade resultatet. Det ligger kvar för granskning och skickas inte.",
+        image: {
+          src: "/projects/garvis/flow-utkast.png",
+          alt: "JARVIS: formulär för mejlutkast med ämnet PDF-sorteringen är klar och texten som säger att inget mejl skickas",
+          title: "Mejlutkast",
+          width: 390,
+          height: 572,
+        },
+      },
+    ],
+  },
   conceptImage: {
     src: "/projects/garvis/concept.jpg",
     alt: "GARVIS – konceptbild för digital arbetspartner under utveckling",

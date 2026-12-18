@@ -58,7 +58,7 @@ export function ProjectCard({
             {project.name}
           </h3>
 
-          <p className="project-body mt-2 line-clamp-4 flex-1 text-sm leading-relaxed">
+          <p className="project-body mt-2 flex-1 text-sm leading-relaxed">
             {project.description}
           </p>
 

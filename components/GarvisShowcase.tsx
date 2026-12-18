@@ -1,4 +1,5 @@
 import { garvis } from "@/data/garvis";
+import GarvisFlow from "./GarvisFlow";
 import GarvisReadMoreButton from "./GarvisReadMoreButton";
 import GarvisVisual from "./GarvisVisual";
 import ScrollReveal from "./ScrollReveal";
@@ -76,6 +77,12 @@ export default function GarvisShowcase() {
               </ul>
             </div>
           </div>
+
+          <GarvisFlow />
+
+          <p className="readable-copy border-t border-white/8 px-5 py-4 text-sm leading-relaxed text-zinc-300 sm:px-7">
+            {garvis.closing}
+          </p>
         </article>
       </ScrollReveal>
     </div>

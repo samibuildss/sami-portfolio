@@ -1,7 +1,7 @@
 const currentWork = [
   {
     name: "GARVIS",
-    detail: "AI-assistent, under utveckling",
+    detail: "Huvudprojekt, under utveckling",
     href: "#garvis",
   },
   {
@@ -11,7 +11,7 @@ const currentWork = [
   },
   {
     name: "Samarbete",
-    detail: "Öppen för mindre projekt",
+    detail: "Seriösa samarbeten och mindre uppdrag",
     href: "#kontakt",
   },
 ];
@@ -23,23 +23,27 @@ export default function Hero() {
 
       <div className="relative mx-auto grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-14">
         <div>
-          <p className="hero-label">Egna projekt · AI och verktyg</p>
+          <p className="hero-label">Egna projekt · AI, agenter och automatisering</p>
 
-          <h1 className="hero-title mt-4 max-w-[19ch] text-white">
-            Jag bygger verktyg för problem jag själv stöter på.
+          <h1 className="hero-title mt-4 max-w-[22ch] text-white">
+            Jag bygger AI-projekt och söker seriösa samarbeten.
           </h1>
 
           <p className="hero-subtitle readable-copy mt-5 text-zinc-300">
-            Här samlar jag mina projekt inom AI och digitala verktyg.
-            Huvudprojektet är GARVIS – en digital arbetspartner under utveckling.
+            Jag heter Sami Houtsonen och bygger egna projekt inom AI, agenter
+            och automatisering. Huvudprojektet är GARVIS – en digital
+            arbetspartner under utveckling. Jag vill hitta andra som bygger för
+            att utbyta erfarenheter, testa idéer och utveckla projekt
+            tillsammans. Jag är också öppen för mindre, tydligt avgränsade
+            uppdrag som passar projekten jag visar här.
           </p>
 
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <a href="#projekt" className="btn-primary">
-              Se projekten
+            <a href="#kontakt" className="btn-primary">
+              Hör av dig om ett samarbete
             </a>
-            <a href="#kontakt" className="btn-secondary">
-              Hör av dig
+            <a href="#projekt" className="btn-secondary">
+              Se mina projekt
             </a>
           </div>
         </div>

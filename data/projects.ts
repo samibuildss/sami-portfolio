@@ -3,6 +3,7 @@ export type ProjectStatus =
   | "Demo"
   | "Webbdesign-demo"
   | "Pausat"
+  | "Pausat · Tidigare projekt"
   | "Eget verktyg";
 
 export type ProjectTier = "featured" | "archived";
@@ -37,13 +38,14 @@ export const projects: Project[] = [
     id: "image-to-pdf-converter",
     name: "Bild till PDF",
     description:
-      "Kvitton och skärmdumpar hamnar huller om buller. Verktyget samlar dem i en sorterad PDF – det projekt jag själv använt mest.",
+      "Kvitton och skärmdumpar hamnar lätt huller om buller. Bild till PDF samlar valda bilder i en sorterad PDF med förhandsvisning och exportinställningar.",
     projectType: "Skrivbordsverktyg",
     longDescription:
-      "Jag byggde verktyget för att slippa hoppa mellan program när bilder skulle bli en PDF. Lägg till bilderna, sortera dem i den ordning du vill ha dem och exportera allt till en fil. Det är ett eget verktyg, inte en tjänst med kunder.",
+      "Jag byggde verktyget för att slippa hoppa mellan program när bilder skulle bli en PDF. Lägg till bilderna, sortera dem i den ordning du vill ha dem och exportera allt till en fil. Förhandsvisningen visar resultatet och exportinställningarna går att se innan exporten. Det är ett eget verktyg, inte en tjänst med kunder.",
     features: [
       "Lägga till bilder i valfri ordning",
       "Sortera bilderna före export",
+      "Förhandsvisning och exportinställningar",
       "Exportera alla bilder till en PDF",
     ],
     status: "Eget verktyg",
@@ -85,10 +87,10 @@ export const projects: Project[] = [
     id: "smart-offertgenerator",
     name: "Smart Offertgenerator",
     description:
-      "Ett offertverktyg där du fyller i kund och rader, får summa med moms och kan exportera till PDF.",
+      "En demo av ett offertverktyg där kunduppgifter och offertrader fylls i, totalsumman räknas ut med moms och resultatet kan exporteras till PDF. Den är inte kopplad till ett riktigt företag.",
     projectType: "Webbdemo",
     longDescription:
-      "Jag byggde demon för att testa formulär, beräkning och PDF-export i ett litet företagsverktyg. Den visar hur flödet kan se ut – den är inte satt i drift och har inga riktiga användare.",
+      "En demo av ett offertverktyg där kunduppgifter och offertrader fylls i, totalsumman räknas ut med moms och resultatet kan exporteras till PDF. Den är inte kopplad till ett riktigt företag och har inga riktiga användare.",
     features: [
       "Företags- och kunduppgifter",
       "Offertrader med pris och antal",
@@ -134,15 +136,15 @@ export const projects: Project[] = [
     id: "bilverkstad-hemsida",
     name: "Västervik Auto Care",
     description:
-      "Webbdesign-demo: hur en bilverkstads hemsida kan visa tjänster och ta emot bokningar.",
+      "En demo av hur en bilverkstads hemsida kan presentera tjänster och ett bokningsflöde. Projektet innehåller startsida, tjänstesidor, formulär och mobilanpassning, men är inte byggt för en riktig verkstad.",
     projectType: "Webbdesign-demo",
     longDescription:
-      "Ett demonstrationsprojekt – inte en hemsida byggd för en riktig verkstad. Jag ville testa struktur, hur man presenterar tjänster och hur ett bokningsflöde kan kännas för ett lokalt företag.",
+      "En demo av hur en bilverkstads hemsida kan presentera tjänster och ett bokningsflöde. Projektet innehåller startsida, tjänstesidor, formulär och mobilanpassning, men är inte byggt för en riktig verkstad.",
     features: [
       "Startsida med tydlig struktur",
       "Sidor för tjänster",
-      "Boknings- och kontaktformulär",
-      "Layout som fungerar på mobil",
+      "Formulär för bokning och kontakt",
+      "Mobilanpassning",
     ],
     status: "Webbdesign-demo",
     demoUrl: "#",
@@ -183,10 +185,10 @@ export const projects: Project[] = [
     id: "smart-budget-tracker",
     name: "Smart Budget Tracker",
     description:
-      "Demo av en budgetapp med månadsöversikt, budget per kategori och sparmål.",
+      "En demo av en budgetapp med månadsöversikt, budget per kategori och sparmål.",
     projectType: "Webbdemo",
     longDescription:
-      "En prototyp där jag testade översikt över inkomster, utgifter och sparmål. Den är gjord för att lära mig gränssnitt och struktur – inte som en färdig ekonomitjänst.",
+      "En demo av en budgetapp med månadsöversikt, budget per kategori och sparmål. Den är ett demonstrationsprojekt för att testa gränssnitt och struktur – inte en färdig ekonomitjänst.",
     features: ["Månadsöversikt", "Budget per kategori", "Sparmål"],
     status: "Demo",
     demoUrl: "#",
@@ -220,16 +222,15 @@ export const projects: Project[] = [
     id: "ai-football-pro",
     name: "AI Football Pro",
     description:
-      "Tidigare projekt med matchöversikt, ligor och ett försök att lägga AI-stöd i analysvyn.",
-    projectType: "Tidigare projekt",
+      "Ett tidigare och nu pausat projekt med matchöversikt, ligor och ett försök att lägga AI-stöd i analysvyn.",
     longDescription:
-      "Jag byggde en prototyp som samlade matchdata och analys på ett ställe. Projektet är pausat och jag driver det inte som en aktiv tjänst.",
+      "Ett tidigare och nu pausat projekt med matchöversikt, ligor och ett försök att lägga AI-stöd i analysvyn. Jag byggde en prototyp som samlade matchdata och analys på ett ställe. Projektet är pausat och jag driver det inte som en aktiv tjänst.",
     features: [
       "Matchöversikt och ligor",
       "Analysvyer",
-      "Experiment med AI-stöd i gränssnittet",
+      "Försök att lägga AI-stöd i analysvyn",
     ],
-    status: "Pausat",
+    status: "Pausat · Tidigare projekt",
     demoUrl: "#",
     tier: "archived",
     gradient: "from-emerald-600/40 via-teal-500/20 to-indigo-600/40",

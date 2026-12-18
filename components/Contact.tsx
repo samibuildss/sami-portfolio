@@ -2,6 +2,12 @@ import { contactLinks } from "@/lib/contact";
 import { isVerifiedSocialLink, socialLinks } from "@/lib/social";
 import ScrollReveal from "./ScrollReveal";
 
+const firstStepQuestions = [
+  "Vad bygger du?",
+  "Vad vill du testa eller lösa?",
+  "Hur skulle ett första litet steg kunna se ut?",
+];
+
 export default function Contact() {
   return (
     <section
@@ -11,11 +17,28 @@ export default function Contact() {
       <div className="mx-auto max-w-3xl">
         <ScrollReveal>
           <p className="section-label">Kontakt</p>
-          <h2 className="section-heading mt-3 text-white">Hör av dig</h2>
-          <p className="section-description readable-copy mt-4">
-            Har du ett projekt på gång, eller vill du bolla en idé? Skicka ett
-            mejl. Berätta gärna vad du bygger, så hör jag av mig.
-          </p>
+          <h2 className="section-heading mt-3 text-white">
+            Bygger du också med AI?
+          </h2>
+
+          <div className="readable-copy mt-5 space-y-4 text-base leading-relaxed text-zinc-300">
+            <p>
+              Berätta gärna vad du bygger, var du står just nu och vad du
+              skulle vilja utforska tillsammans. Det kan handla om
+              erfarenhetsutbyte, ett gemensamt projekt eller ett mindre,
+              tydligt avgränsat uppdrag som liknar något jag visar här.
+            </p>
+            <p>Du behöver inte ha en färdig plan. Några meningar räcker:</p>
+          </div>
+
+          <ul className="mt-4 max-w-2xl space-y-2 text-base leading-relaxed text-zinc-300">
+            {firstStepQuestions.map((item) => (
+              <li key={item} className="flex gap-2">
+                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
+                {item}
+              </li>
+            ))}
+          </ul>
 
           <ul className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <li>
@@ -25,7 +48,7 @@ export default function Contact() {
                 rel="noopener noreferrer"
                 className="btn-primary sm:!w-auto"
               >
-                Mejla via Gmail
+                Mejla mig
               </a>
             </li>
             <li>
