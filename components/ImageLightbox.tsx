@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ProjectScreenshot } from "@/data/projects";
 import { useIsClient } from "@/lib/use-is-client";
@@ -21,19 +21,25 @@ export default function ImageLightbox({
 }: ImageLightboxProps) {
   const isClient = useIsClient();
   const shellRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
+  const [zoomed, setZoomed] = useState(false);
   const screenshot = gallery[activeIndex];
   const total = gallery.length;
   const hasPrev = activeIndex > 0;
   const hasNext = activeIndex < total - 1;
 
   const goPrev = useCallback(() => {
-    if (hasPrev) onChangeIndex(activeIndex - 1);
+    if (!hasPrev) return;
+    setZoomed(false);
+    onChangeIndex(activeIndex - 1);
   }, [activeIndex, hasPrev, onChangeIndex]);
 
   const goNext = useCallback(() => {
-    if (hasNext) onChangeIndex(activeIndex + 1);
+    if (!hasNext) return;
+    setZoomed(false);
+    onChangeIndex(activeIndex + 1);
   }, [activeIndex, hasNext, onChangeIndex]);
 
   const handleKeyDown = useCallback(
@@ -80,6 +86,15 @@ export default function ImageLightbox({
     keyHandlerRef.current = handleKeyDown;
   }, [handleKeyDown]);
 
+  // When zoomed, start in the middle of the image, where the content often is.
+  useEffect(() => {
+    if (!zoomed) return;
+    const stage = stageRef.current;
+    if (!stage) return;
+    stage.scrollLeft = Math.max(0, (stage.scrollWidth - stage.clientWidth) / 2);
+    stage.scrollTop = Math.max(0, (stage.scrollHeight - stage.clientHeight) / 2);
+  }, [zoomed, activeIndex]);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => keyHandlerRef.current(event);
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
@@ -123,36 +138,58 @@ export default function ImageLightbox({
               {activeIndex + 1} / {total}
               <span className="hidden sm:inline">
                 {" "}
-                · klicka utanför bilden för att stänga
+                ·{" "}
+                {zoomed
+                  ? "scrolla för att se hela bilden"
+                  : "klicka utanför bilden för att stänga"}
               </span>
             </p>
           </div>
 
-          <button
-            ref={closeButtonRef}
-            type="button"
-            onClick={onClose}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
-            aria-label="Stäng förstorad bild"
-          >
-            <svg
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={1.75}
-              aria-hidden="true"
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setZoomed((value) => !value)}
+              aria-pressed={zoomed}
+              aria-label={
+                zoomed ? "Anpassa bilden till skärmen" : "Zooma in bilden"
+              }
+              className="lightbox-zoom"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          </button>
+              {zoomed ? "Anpassa" : "Zooma in"}
+            </button>
+
+            <button
+              ref={closeButtonRef}
+              type="button"
+              onClick={onClose}
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
+              aria-label="Stäng förstorad bild"
+            >
+              <svg
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <div className="lightbox-stage">
+        <div
+          ref={stageRef}
+          className={`lightbox-stage${
+            zoomed ? " lightbox-stage--zoomed" : ""
+          }${screenshot.dark ? " lightbox-stage--dark" : ""}`}
+        >
           <Image
             key={screenshot.src}
             src={screenshot.src}

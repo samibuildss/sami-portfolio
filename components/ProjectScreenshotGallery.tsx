@@ -69,7 +69,9 @@ export default function ProjectScreenshotGallery({
             sizes={STAGE_SIZES}
             quality={90}
             priority={safeIndex === 0}
-            className="gallery-stage__image"
+            className={`gallery-stage__image${
+              active.dark ? " project-image-dark" : ""
+            }`}
           />
         </button>
       </div>
@@ -92,7 +94,9 @@ export default function ProjectScreenshotGallery({
                 height={104}
                 sizes="84px"
                 quality={75}
-                className="h-full w-full object-cover object-top"
+                className={`h-full w-full object-cover object-top${
+                  screenshot.dark ? " project-image-dark" : ""
+                }`}
               />
             </button>
           ))}

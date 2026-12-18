@@ -56,10 +56,13 @@ export default function ProjectImage({
                 sizes={isCompact ? IMAGE_SIZES : "(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 800px"}
                 quality={95}
                 className={`project-image-bright image-zoom ${
-                  isCompact
-                    ? "object-contain object-center p-1"
-                    : "object-contain p-0.5"
-                }`}
+                  screenshot.dark ? "project-image-dark" : ""
+                } ${isCompact ? "object-cover" : "object-contain p-0.5"}`}
+                style={
+                  isCompact && screenshot.coverPosition
+                    ? { objectPosition: screenshot.coverPosition }
+                    : undefined
+                }
                 onError={() => setImageFailed(true)}
               />
               {isCompact && (
