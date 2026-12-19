@@ -32,7 +32,7 @@ export default function About() {
 
         <div className="about-grid">
           <div className="about-heading-col">
-            <ScrollReveal>
+            <ScrollReveal className="reveal--left">
               <h2 className="about-heading">
                 Jag lär mig genom att <span className="about-mark">bygga</span>,
                 testa och förbättra.
@@ -65,7 +65,7 @@ export default function About() {
           </div>
 
           <div className="about-lists">
-            <ScrollReveal delay={60}>
+            <ScrollReveal className="reveal--right" delay={60}>
               <div className="about-list-block">
                 <h3 className="about-list-title">
                   <span>01</span>
@@ -84,7 +84,7 @@ export default function About() {
               </div>
             </ScrollReveal>
 
-            <ScrollReveal delay={100}>
+            <ScrollReveal className="reveal--right" delay={100}>
               <div className="about-list-block">
                 <h3 className="about-list-title">
                   <span>02</span>

@@ -27,7 +27,7 @@ export default function GarvisShowcase() {
           </div>
         </ScrollReveal>
 
-        <ScrollReveal delay={60}>
+        <ScrollReveal delay={60} className="reveal--scale">
           <div className="garvis-hero-grid">
             <div className="garvis-visual-wrap">
               <GarvisVisual />
@@ -53,11 +53,11 @@ export default function GarvisShowcase() {
           </div>
         </ScrollReveal>
 
-        <ScrollReveal delay={80}>
+        <ScrollReveal delay={80} className="reveal--up">
           <GarvisFlow />
         </ScrollReveal>
 
-        <ScrollReveal delay={100}>
+        <ScrollReveal className="reveal--left">
           <div className="garvis-status-grid">
             <section className="garvis-panel garvis-panel--now">
               <p className="garvis-panel__kicker">Prototyp · lokalt testad</p>
@@ -94,7 +94,9 @@ export default function GarvisShowcase() {
               </ul>
             </section>
           </div>
+        </ScrollReveal>
 
+        <ScrollReveal className="reveal--fade" delay={60}>
           <div className="garvis-limits">
             <p className="garvis-limits__label">Begränsningar</p>
             <ul>
@@ -113,7 +115,9 @@ export default function GarvisShowcase() {
               </li>
             </ul>
           </div>
+        </ScrollReveal>
 
+        <ScrollReveal className="reveal--up" delay={80}>
           <div className="garvis-closing">
             <p>{garvis.closing}</p>
             <a

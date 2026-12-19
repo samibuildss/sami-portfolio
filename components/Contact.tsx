@@ -46,7 +46,7 @@ export default function Contact() {
         </ScrollReveal>
 
         <div className="contact-grid">
-          <ScrollReveal>
+          <ScrollReveal className="reveal--left">
             <div className="contact-copy">
               <p>
                 Berätta vad du bygger, var du står och vad du vill testa
@@ -57,7 +57,7 @@ export default function Contact() {
             </div>
           </ScrollReveal>
 
-          <ScrollReveal delay={70}>
+          <ScrollReveal className="reveal--right" delay={70}>
             <div className="contact-actions">
               <ul className="contact-questions">
                 {firstStepQuestions.map((item, index) => (

@@ -35,7 +35,7 @@ export default function Projects() {
 
         <div className="projects-stack">
           {firstProject && (
-            <ScrollReveal>
+            <ScrollReveal className="reveal--left">
               <ProjectCard
                 project={firstProject}
                 number="02"
@@ -45,7 +45,7 @@ export default function Projects() {
           )}
 
           {secondProject && (
-            <ScrollReveal delay={40}>
+            <ScrollReveal className="reveal--right" delay={40}>
               <ProjectCard
                 project={secondProject}
                 number="03"
@@ -59,7 +59,7 @@ export default function Projects() {
           {(thirdProject || fourthProject) && (
             <div className="projects-duo">
               {thirdProject && (
-                <ScrollReveal className="h-full">
+                <ScrollReveal className="reveal--left h-full">
                   <ProjectCard
                     project={thirdProject}
                     number="04"
@@ -68,7 +68,7 @@ export default function Projects() {
                 </ScrollReveal>
               )}
               {fourthProject && (
-                <ScrollReveal delay={50} className="h-full">
+                <ScrollReveal className="reveal--right h-full" delay={50}>
                   <ProjectCard
                     project={fourthProject}
                     number="05"
@@ -81,13 +81,17 @@ export default function Projects() {
 
           {archivedProjects.length > 0 && (
             <>
-              <ScrollReveal>
+              <ScrollReveal className="reveal--fade">
                 <div className="projects-archive-head">
                   <h3>Tidigare projekt</h3>
                 </div>
               </ScrollReveal>
               {archivedProjects.map((project, index) => (
-                <ScrollReveal key={project.id} delay={index * 40}>
+                <ScrollReveal
+                  key={project.id}
+                  className="reveal--up"
+                  delay={index * 40}
+                >
                   <ProjectCard
                     project={project}
                     number={String(index + 6).padStart(2, "0")}

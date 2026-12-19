@@ -91,6 +91,7 @@ const items: SwitcherItem[] = [
 export default function HeroSwitcher() {
   const [activeId, setActiveId] = useState(items[0].id);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const tiltRef = useRef<HTMLDivElement>(null);
   const activeIndex = Math.max(
     0,
     items.findIndex((item) => item.id === activeId),
@@ -108,6 +109,91 @@ export default function HeroSwitcher() {
     sync();
     window.addEventListener("popstate", sync);
     return () => window.removeEventListener("popstate", sync);
+  }, []);
+
+  // Subtle pointer tilt for the preview on mouse and pen devices. Touch
+  // devices and reduced-motion users get the stable, un-tilted preview.
+  useEffect(() => {
+    const element = tiltRef.current;
+    if (!element) return;
+
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!finePointer.matches || reducedMotion.matches) return;
+
+    const clampTilt = (value: number) => Math.max(-1, Math.min(1, value));
+    let rafId = 0;
+    let running = false;
+    let currentX = 0;
+    let currentY = 0;
+    let targetX = 0;
+    let targetY = 0;
+
+    const applyTilt = () => {
+      element.style.transform = `perspective(900px) rotateX(${(-currentY * 3.4).toFixed(3)}deg) rotateY(${(currentX * 4.6).toFixed(3)}deg)`;
+    };
+
+    const tick = () => {
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+      const settled =
+        Math.abs(targetX - currentX) < 0.001 &&
+        Math.abs(targetY - currentY) < 0.001;
+
+      if (settled) {
+        currentX = targetX;
+        currentY = targetY;
+      }
+
+      if (settled && targetX === 0 && targetY === 0) {
+        element.style.transform = "";
+      } else {
+        applyTilt();
+      }
+
+      if (settled) {
+        running = false;
+        return;
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const kick = () => {
+      if (running) return;
+      running = true;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const rect = element.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      targetX = clampTilt(
+        ((event.clientX - rect.left) / rect.width) * 2 - 1,
+      );
+      targetY = clampTilt(
+        ((event.clientY - rect.top) / rect.height) * 2 - 1,
+      );
+      kick();
+    };
+
+    const resetTilt = () => {
+      targetX = 0;
+      targetY = 0;
+      kick();
+    };
+
+    element.addEventListener("pointermove", onPointerMove);
+    element.addEventListener("pointerleave", resetTilt);
+    window.addEventListener("blur", resetTilt);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      element.removeEventListener("pointermove", onPointerMove);
+      element.removeEventListener("pointerleave", resetTilt);
+      window.removeEventListener("blur", resetTilt);
+      element.style.transform = "";
+    };
   }, []);
 
   const handleTabKeyDown = (
@@ -151,7 +237,8 @@ export default function HeroSwitcher() {
   };
 
   return (
-    <div className="switcher-card">
+    <div className="switcher-tilt" ref={tiltRef}>
+      <div className="switcher-card">
         <div className="switcher-top">
           <p className="switcher-label">Välj projekt</p>
           <p className="switcher-count">
@@ -206,7 +293,7 @@ export default function HeroSwitcher() {
             />
           </div>
 
-          <div className="switcher-body">
+          <div key={active.id} className="switcher-body switcher-body--enter">
             <div className="switcher-title-row">
               <h2 className="switcher-title">{active.title}</h2>
               <StatusBadge status={active.status} onLight />
@@ -236,6 +323,7 @@ export default function HeroSwitcher() {
             </a>
           </div>
         </div>
+      </div>
     </div>
   );
 }

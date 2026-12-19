@@ -22,8 +22,6 @@ function ArrowIcon() {
 export default function Hero() {
   return (
     <section id="top" className="hero">
-      <div className="hero-grid-bg" aria-hidden="true" />
-
       <div className="hero-inner">
         <div className="hero-meta">
           <p className="hero-eyebrow">
