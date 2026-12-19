@@ -105,7 +105,7 @@ export default function GarvisDetailModal({
               >
                 {garvis.name}
               </h2>
-              <p className="mt-1 text-sm font-medium text-[#d7ff3f]/85">
+              <p className="mt-1 text-sm font-medium text-[#67e8f9]/90">
                 {garvis.subtitle}
               </p>
             </div>
@@ -165,7 +165,7 @@ function GarvisDetailBody({
                 key={item}
                 className="flex gap-2 text-sm leading-relaxed text-[#d3cec0]"
               >
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d7ff3f]" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#67e8f9]" />
                 {item}
               </li>
             ))}

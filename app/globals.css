@@ -8,8 +8,8 @@
   --cream-muted: #b9b4a4;
   --line: rgba(244, 240, 227, 0.14);
   --line-strong: rgba(244, 240, 227, 0.3);
-  --lime: #d7ff3f;
-  --lime-soft: #e4ff76;
+  --cyan: #67e8f9;
+  --cyan-soft: #a5f3fc;
   --ink: #10120c;
   --display: var(--font-bricolage), var(--font-geist-sans), system-ui, sans-serif;
   --sans: var(--font-geist-sans), system-ui, sans-serif;
@@ -20,7 +20,7 @@
 @theme inline {
   --color-background: var(--graphite);
   --color-foreground: var(--cream);
-  --color-accent: var(--lime);
+  --color-accent: var(--cyan);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-bricolage);
@@ -57,7 +57,7 @@ main {
 }
 
 ::selection {
-  background: var(--lime);
+  background: var(--cyan);
   color: var(--ink);
 }
 
@@ -67,7 +67,7 @@ button {
 }
 
 :where(a, button, summary, [tabindex]):focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--cyan);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -85,13 +85,13 @@ button {
   left: 0.75rem;
   z-index: 10002;
   border-radius: 0.7rem;
-  border: 1px solid var(--lime);
+  border: 1px solid var(--cyan);
   background: var(--ink);
   padding: 0.65rem 1rem;
   font-family: var(--mono);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
-  color: var(--lime);
+  color: var(--cyan);
   transform: translateY(-160%);
   transition: transform 0.18s ease;
 }
@@ -147,7 +147,7 @@ button {
 }
 
 .header-logo span {
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .header-nav {
@@ -172,7 +172,7 @@ button {
 
 .nav-link__num {
   font-size: 0.58rem;
-  color: rgba(215, 255, 63, 0.7);
+  color: rgba(103, 232, 249, 0.82);
 }
 
 .nav-link::after {
@@ -182,7 +182,7 @@ button {
   bottom: -0.4rem;
   width: 100%;
   height: 1px;
-  background: var(--lime);
+  background: var(--cyan);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 0.2s ease;
@@ -217,8 +217,8 @@ button {
 }
 
 .menu-toggle:hover {
-  border-color: var(--lime);
-  color: var(--lime);
+  border-color: var(--cyan);
+  color: var(--cyan);
 }
 
 .menu-toggle:active {
@@ -260,11 +260,11 @@ button {
   font-size: 0.62rem;
   font-weight: 500;
   letter-spacing: 0.08em;
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .mobile-nav__link:hover {
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .mobile-nav .btn-primary {
@@ -317,7 +317,7 @@ button {
   font-weight: 500;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .eyebrow__num {
@@ -407,19 +407,19 @@ button {
 
 .btn-primary,
 .btn-project {
-  background: var(--lime);
-  border-color: var(--lime);
+  background: var(--cyan);
+  border-color: var(--cyan);
   color: var(--ink);
 }
 
 .btn-primary:hover,
 .btn-project:hover {
-  background: var(--lime-soft);
-  border-color: var(--lime-soft);
+  background: var(--cyan-soft);
+  border-color: var(--cyan-soft);
   transform: translateY(-2px);
   box-shadow:
     0 14px 30px rgba(0, 0, 0, 0.34),
-    0 0 0 1px rgba(215, 255, 63, 0.25);
+    0 0 0 1px rgba(103, 232, 249, 0.32);
 }
 
 .btn-primary:hover svg,
@@ -545,7 +545,7 @@ button {
   font-weight: 500;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .hero-eyebrow__index {
@@ -594,7 +594,7 @@ button {
 }
 
 .hero-title__dot {
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .hero-copy {
@@ -791,7 +791,7 @@ button {
   padding: 0.95rem;
   color: var(--ink);
   box-shadow:
-    7px 7px 0 var(--lime),
+    7px 7px 0 var(--cyan),
     0 28px 70px rgba(0, 0, 0, 0.45);
   transition: border-color 0.2s ease, box-shadow 0.24s ease;
 }
@@ -803,7 +803,7 @@ button {
 @media (hover: hover) {
   .switcher-tilt:hover .switcher-card {
     box-shadow:
-      10px 10px 0 var(--lime),
+      10px 10px 0 var(--cyan),
       0 32px 80px rgba(0, 0, 0, 0.5);
   }
 }
@@ -874,7 +874,7 @@ button {
 .switcher-tab[aria-selected="true"] {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .switcher-tab:focus-visible {
@@ -999,8 +999,8 @@ button {
 }
 
 .switcher-link:hover {
-  background: #22281a;
-  color: var(--lime);
+  background: #14262d;
+  color: var(--cyan);
   transform: translateY(-1px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
 }
@@ -1019,7 +1019,7 @@ button {
     border-radius: 2rem;
     padding: 1.2rem;
     box-shadow:
-      12px 12px 0 var(--lime),
+      12px 12px 0 var(--cyan),
       0 32px 80px rgba(0, 0, 0, 0.48);
   }
 
@@ -1063,9 +1063,9 @@ button {
 }
 
 .status-badge--progress {
-  border-color: rgba(215, 255, 63, 0.4);
-  background: rgba(215, 255, 63, 0.1);
-  color: #d9ff5a;
+  border-color: rgba(103, 232, 249, 0.45);
+  background: rgba(103, 232, 249, 0.12);
+  color: #67e8f9;
 }
 
 .status-badge--demo {
@@ -1093,8 +1093,8 @@ button {
 }
 
 .status-badge--emph {
-  border-color: rgba(215, 255, 63, 0.65);
-  box-shadow: 0 0 0 3px rgba(215, 255, 63, 0.08);
+  border-color: rgba(103, 232, 249, 0.7);
+  box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.1);
 }
 
 .status-badge--light {
@@ -1104,7 +1104,7 @@ button {
 .status-badge--light.status-badge--progress {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .status-badge--light.status-badge--demo,
@@ -1124,7 +1124,7 @@ button {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   background:
-    radial-gradient(46% 42% at 92% 4%, rgba(215, 255, 63, 0.09), transparent 70%),
+    radial-gradient(46% 42% at 92% 4%, rgba(103, 232, 249, 0.11), transparent 70%),
     rgba(14, 16, 12, 0.72);
 }
 
@@ -1153,7 +1153,7 @@ button {
 }
 
 .garvis-title__dot {
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .garvis-title-aside {
@@ -1235,7 +1235,7 @@ button {
   font-size: 0.58rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .garvis-visual__click {
@@ -1272,7 +1272,7 @@ button {
   font-weight: 500;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .garvis-aside__block p:last-child {
@@ -1284,7 +1284,7 @@ button {
 
 .garvis-motivation {
   padding-left: 0.9rem;
-  border-left: 2px solid var(--lime);
+  border-left: 2px solid var(--cyan);
   color: var(--cream-muted);
   font-size: 0.88rem;
   line-height: 1.65;
@@ -1378,7 +1378,7 @@ button {
 }
 
 .garvis-flow__steps-line span[aria-hidden="true"] {
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .garvis-flow__grid {
@@ -1405,7 +1405,7 @@ button {
 }
 
 .garvis-step__card:hover {
-  border-color: rgba(215, 255, 63, 0.38);
+  border-color: rgba(103, 232, 249, 0.42);
 }
 
 .garvis-step__head {
@@ -1447,7 +1447,7 @@ button {
   align-items: center;
   justify-content: center;
   border-radius: 0.58rem;
-  background: var(--lime);
+  background: var(--cyan);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 0.66rem;
@@ -1549,8 +1549,8 @@ button {
 }
 
 .garvis-panel--now {
-  border-color: rgba(215, 255, 63, 0.32);
-  background: linear-gradient(180deg, rgba(215, 255, 63, 0.07), #11130e 46%);
+  border-color: rgba(103, 232, 249, 0.36);
+  background: linear-gradient(180deg, rgba(103, 232, 249, 0.08), #11130e 46%);
 }
 
 .garvis-panel--next {
@@ -1564,7 +1564,7 @@ button {
   font-size: 0.6rem;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .garvis-panel--next .garvis-panel__kicker {
@@ -1611,7 +1611,7 @@ button {
   flex-shrink: 0;
   margin-top: 0.5rem;
   border-radius: 50%;
-  background: var(--lime);
+  background: var(--cyan);
 }
 
 .garvis-panel--next .garvis-list li {
@@ -1639,7 +1639,7 @@ button {
   font-size: 0.6rem;
   letter-spacing: 0.11em;
   text-transform: uppercase;
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .garvis-limits ul {
@@ -1730,7 +1730,7 @@ button {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(44% 36% at 6% 2%, rgba(215, 255, 63, 0.055), transparent 70%),
+    radial-gradient(44% 36% at 6% 2%, rgba(103, 232, 249, 0.07), transparent 70%),
     rgba(11, 12, 10, 0.78);
 }
 
@@ -1756,7 +1756,7 @@ button {
 }
 
 .projects-heading__dot {
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .projects-intro {
@@ -1869,18 +1869,18 @@ button {
 @media (hover: hover) {
   .project-card:hover {
     transform: translateY(-6px);
-    border-color: rgba(215, 255, 63, 0.42);
+    border-color: rgba(103, 232, 249, 0.48);
     box-shadow:
       0 30px 70px rgba(0, 0, 0, 0.42),
-      0 0 0 1px rgba(215, 255, 63, 0.12);
+      0 0 0 1px rgba(103, 232, 249, 0.16);
   }
 }
 
 .project-card:focus-within {
   transform: translateY(-4px);
-  border-color: var(--lime);
+  border-color: var(--cyan);
   box-shadow:
-    0 0 0 2px rgba(215, 255, 63, 0.35),
+    0 0 0 2px rgba(103, 232, 249, 0.4),
     0 24px 55px rgba(0, 0, 0, 0.36);
 }
 
@@ -1959,7 +1959,7 @@ button {
 }
 
 .project-card__media-btn:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--cyan);
   outline-offset: 3px;
   border-radius: 1.25rem;
 }
@@ -2027,7 +2027,7 @@ button {
   justify-content: center;
   padding: 0 0.55rem;
   border-radius: 0.55rem;
-  background: var(--lime);
+  background: var(--cyan);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 0.68rem;
@@ -2204,12 +2204,12 @@ button {
 .project-card--cream .btn-primary {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .project-card--cream .btn-primary:hover {
-  border-color: #21261b;
-  background: #21261b;
+  border-color: #14262d;
+  background: #14262d;
   color: var(--cream);
 }
 
@@ -2348,7 +2348,7 @@ button {
   overflow: hidden;
   border-top: 1px solid rgba(16, 18, 12, 0.15);
   background:
-    radial-gradient(38% 42% at 98% 0%, rgba(215, 255, 63, 0.52), transparent 68%),
+    radial-gradient(38% 42% at 98% 0%, rgba(103, 232, 249, 0.42), transparent 68%),
     var(--cream);
   color: var(--ink);
 }
@@ -2391,7 +2391,7 @@ button {
   z-index: -1;
   height: 0.38em;
   border-radius: 0.08em;
-  background: var(--lime);
+  background: var(--cyan);
   transform: rotate(-1.2deg);
 }
 
@@ -2473,7 +2473,7 @@ button {
   padding: 0.24rem 0.4rem;
   border-radius: 0.4rem;
   background: var(--ink);
-  color: var(--lime);
+  color: var(--cyan);
   font-size: 0.58rem;
   letter-spacing: 0.04em;
 }
@@ -2531,7 +2531,7 @@ button {
 
 .interest-list li:hover {
   border-color: var(--ink);
-  background: var(--lime);
+  background: var(--cyan);
 }
 
 .interest-list__num {
@@ -2584,7 +2584,7 @@ button {
   position: relative;
   overflow: hidden;
   border-top: 1px solid rgba(16, 18, 12, 0.2);
-  background: linear-gradient(160deg, #ddff55 0%, #d2f83f 55%, #c6ef33 100%);
+  background: linear-gradient(160deg, #8ceefb 0%, #67e8f9 55%, #4fd8ee 100%);
   color: var(--ink);
 }
 
@@ -2638,7 +2638,7 @@ button {
 }
 
 .contact-arrow path {
-  stroke: var(--lime);
+  stroke: var(--cyan);
 }
 
 .contact-grid {
@@ -2700,12 +2700,12 @@ button {
 .contact-section .btn-primary {
   border-color: var(--ink);
   background: var(--ink);
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .contact-section .btn-primary:hover {
-  border-color: #22271b;
-  background: #22271b;
+  border-color: #14262d;
+  background: #14262d;
   color: var(--cream);
 }
 
@@ -2843,7 +2843,7 @@ button {
 }
 
 .footer-logo span {
-  color: var(--lime);
+  color: var(--cyan);
 }
 
 .footer-tagline {
@@ -2873,8 +2873,8 @@ button {
 }
 
 .footer-links a:hover {
-  border-color: var(--lime);
-  color: var(--lime);
+  border-color: var(--cyan);
+  color: var(--cyan);
 }
 
 .footer-bottom {
@@ -3072,13 +3072,13 @@ html.js .reveal.reveal-visible {
 }
 
 .modal-close:hover {
-  border-color: var(--lime);
-  background: rgba(215, 255, 63, 0.12);
-  color: var(--lime);
+  border-color: var(--cyan);
+  background: rgba(103, 232, 249, 0.14);
+  color: var(--cyan);
 }
 
 .modal-close:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--cyan);
   outline-offset: 2px;
 }
 
@@ -3137,7 +3137,7 @@ html.js .reveal.reveal-visible {
 }
 
 .gallery-stage__button:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--cyan);
   outline-offset: 4px;
   border-radius: 0.65rem;
 }
@@ -3199,8 +3199,8 @@ html.js .reveal.reveal-visible {
 }
 
 .gallery-thumb[aria-pressed="true"] {
-  border-color: var(--lime);
-  box-shadow: 0 0 0 1px rgba(215, 255, 63, 0.45);
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px rgba(103, 232, 249, 0.5);
   opacity: 1;
 }
 
@@ -3257,7 +3257,7 @@ html.js .reveal.reveal-visible {
 }
 
 .lightbox-stage--zoomed:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--cyan);
   outline-offset: -2px;
   border-radius: 0.5rem;
 }
@@ -3307,9 +3307,9 @@ html.js .reveal.reveal-visible {
 }
 
 .lightbox-zoom[aria-pressed="true"] {
-  border-color: var(--lime);
-  background: rgba(215, 255, 63, 0.16);
-  color: var(--lime);
+  border-color: var(--cyan);
+  background: rgba(103, 232, 249, 0.16);
+  color: var(--cyan);
 }
 
 .lightbox-footer {

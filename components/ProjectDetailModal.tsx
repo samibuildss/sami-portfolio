@@ -179,7 +179,7 @@ export default function ProjectDetailModal({
                       key={feature}
                       className="flex gap-2 text-sm leading-relaxed text-[#d3cec0]"
                     >
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d7ff3f]" />
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#67e8f9]" />
                       {feature}
                     </li>
                   ))}

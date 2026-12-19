@@ -20,44 +20,58 @@ type StreakSeed = {
   dir: 1 | -1;
 };
 
+type Rgb = { r: number; g: number; b: number };
+
 const TAU = Math.PI * 2;
+const CYAN: Rgb = { r: 103, g: 232, b: 249 };
+const CYAN_PALE: Rgb = { r: 206, g: 250, b: 254 };
+const WARM: Rgb = { r: 244, g: 240, b: 227 };
+
+const rgba = (color: Rgb, alpha: number) =>
+  `rgba(${color.r},${color.g},${color.b},${alpha.toFixed(3)})`;
 
 const PARTICLES_DESKTOP: ParticleSeed[] = [
   { x: -3.9, z: 0.15, speed: 0.026, phase: 0.2, size: 1.0, brightness: 0.85 },
-  { x: 2.7, z: 0.42, speed: 0.019, phase: 1.8, size: 0.78, brightness: 0.7 },
-  { x: -1.2, z: 0.68, speed: 0.023, phase: 3.1, size: 0.9, brightness: 0.8 },
-  { x: 4.3, z: 0.08, speed: 0.03, phase: 4.4, size: 0.72, brightness: 0.72 },
-  { x: 0.7, z: 0.56, speed: 0.017, phase: 5.3, size: 1.08, brightness: 0.9 },
-  { x: -4.8, z: 0.84, speed: 0.021, phase: 2.6, size: 0.66, brightness: 0.6 },
-  { x: 1.9, z: 0.28, speed: 0.025, phase: 0.9, size: 0.84, brightness: 0.78 },
-  { x: -2.6, z: 0.5, speed: 0.02, phase: 3.8, size: 0.7, brightness: 0.68 },
-  { x: 3.5, z: 0.74, speed: 0.024, phase: 5.8, size: 0.96, brightness: 0.84 },
-  { x: -0.4, z: 0.2, speed: 0.018, phase: 1.1, size: 0.62, brightness: 0.58 },
-  { x: -3.2, z: 0.36, speed: 0.028, phase: 4.9, size: 0.8, brightness: 0.74 },
-  { x: 5.1, z: 0.62, speed: 0.016, phase: 2.2, size: 0.75, brightness: 0.65 },
-  { x: 0.2, z: 0.88, speed: 0.022, phase: 0.6, size: 0.88, brightness: 0.82 },
+  { x: 2.7, z: 0.42, speed: 0.019, phase: 1.8, size: 0.9, brightness: 0.78 },
+  { x: -1.2, z: 0.68, speed: 0.023, phase: 3.1, size: 1.0, brightness: 0.85 },
+  { x: 4.3, z: 0.08, speed: 0.03, phase: 4.4, size: 0.82, brightness: 0.75 },
+  { x: 0.7, z: 0.56, speed: 0.017, phase: 5.3, size: 1.12, brightness: 0.92 },
+  { x: -4.8, z: 0.84, speed: 0.021, phase: 2.6, size: 0.78, brightness: 0.68 },
+  { x: 1.9, z: 0.28, speed: 0.025, phase: 0.9, size: 0.92, brightness: 0.8 },
+  { x: -2.6, z: 0.5, speed: 0.02, phase: 3.8, size: 0.82, brightness: 0.74 },
+  { x: 3.5, z: 0.74, speed: 0.024, phase: 5.8, size: 1.02, brightness: 0.88 },
+  { x: -0.4, z: 0.2, speed: 0.018, phase: 1.1, size: 0.76, brightness: 0.65 },
+  { x: -3.2, z: 0.36, speed: 0.028, phase: 4.9, size: 0.9, brightness: 0.78 },
+  { x: 5.1, z: 0.62, speed: 0.016, phase: 2.2, size: 0.86, brightness: 0.72 },
+  { x: 0.2, z: 0.88, speed: 0.022, phase: 0.6, size: 0.98, brightness: 0.86 },
+  { x: 5.5, z: 0.28, speed: 0.022, phase: 3.3, size: 0.84, brightness: 0.74 },
+  { x: -5.4, z: 0.58, speed: 0.019, phase: 1.4, size: 0.82, brightness: 0.7 },
 ];
 
 const PARTICLES_MOBILE: ParticleSeed[] = [
-  { x: -3.4, z: 0.2, speed: 0.024, phase: 0.5, size: 0.95, brightness: 0.85 },
-  { x: 2.8, z: 0.5, speed: 0.018, phase: 2.4, size: 0.8, brightness: 0.75 },
-  { x: -0.8, z: 0.7, speed: 0.022, phase: 4.1, size: 0.9, brightness: 0.82 },
-  { x: 4.0, z: 0.12, speed: 0.026, phase: 1.3, size: 0.72, brightness: 0.7 },
-  { x: -2.2, z: 0.38, speed: 0.02, phase: 3.4, size: 0.78, brightness: 0.72 },
-  { x: 1.1, z: 0.86, speed: 0.017, phase: 5.2, size: 0.84, brightness: 0.76 },
-  { x: -4.4, z: 0.6, speed: 0.021, phase: 2.9, size: 0.68, brightness: 0.62 },
+  { x: -3.4, z: 0.2, speed: 0.026, phase: 0.5, size: 1.05, brightness: 0.9 },
+  { x: 2.8, z: 0.5, speed: 0.02, phase: 2.4, size: 0.92, brightness: 0.8 },
+  { x: -0.8, z: 0.7, speed: 0.024, phase: 4.1, size: 1.0, brightness: 0.88 },
+  { x: 4.0, z: 0.12, speed: 0.028, phase: 1.3, size: 0.85, brightness: 0.78 },
+  { x: -2.2, z: 0.38, speed: 0.022, phase: 3.4, size: 0.9, brightness: 0.78 },
+  { x: 1.1, z: 0.86, speed: 0.019, phase: 5.2, size: 0.96, brightness: 0.82 },
+  { x: -4.4, z: 0.6, speed: 0.023, phase: 2.9, size: 0.82, brightness: 0.72 },
+  { x: 4.8, z: 0.72, speed: 0.021, phase: 1.9, size: 0.88, brightness: 0.76 },
+  { x: 0.4, z: 0.32, speed: 0.018, phase: 4.7, size: 0.84, brightness: 0.72 },
 ];
 
 const STREAKS_DESKTOP: StreakSeed[] = [
-  { axis: "x", lane: 3.2, speed: 0.027, offset: 0.12, length: 0.15, dir: 1 },
-  { axis: "x", lane: -3.4, speed: 0.021, offset: 0.58, length: 0.13, dir: -1 },
-  { axis: "z", lane: -2.0, speed: 0.025, offset: 0.34, length: 0.16, dir: -1 },
-  { axis: "z", lane: 4.2, speed: 0.019, offset: 0.78, length: 0.12, dir: -1 },
+  { axis: "x", lane: 3.2, speed: 0.03, offset: 0.1, length: 0.26, dir: 1 },
+  { axis: "x", lane: -3.4, speed: 0.025, offset: 0.5, length: 0.22, dir: -1 },
+  { axis: "x", lane: 1.6, speed: 0.022, offset: 0.78, length: 0.2, dir: 1 },
+  { axis: "z", lane: -2.0, speed: 0.027, offset: 0.32, length: 0.28, dir: -1 },
+  { axis: "z", lane: 4.3, speed: 0.021, offset: 0.66, length: 0.22, dir: -1 },
 ];
 
 const STREAKS_MOBILE: StreakSeed[] = [
-  { axis: "x", lane: 3.0, speed: 0.024, offset: 0.16, length: 0.15, dir: 1 },
-  { axis: "z", lane: -2.2, speed: 0.022, offset: 0.56, length: 0.14, dir: -1 },
+  { axis: "x", lane: 3.0, speed: 0.027, offset: 0.14, length: 0.24, dir: 1 },
+  { axis: "z", lane: -2.2, speed: 0.024, offset: 0.52, length: 0.26, dir: -1 },
+  { axis: "x", lane: -2.6, speed: 0.022, offset: 0.76, length: 0.22, dir: 1 },
 ];
 
 function clamp(value: number, min: number, max: number) {
@@ -117,7 +131,7 @@ export default function WorkshopBackground() {
 
       if (pointer.x === 0 && pointer.y === 0) {
         pointer.x = pointer.tx = width * 0.68;
-        pointer.y = pointer.ty = height * 0.44;
+        pointer.y = pointer.ty = height * 0.46;
       }
 
       if (reduced) draw(0, true);
@@ -126,13 +140,13 @@ export default function WorkshopBackground() {
     const draw = (dt: number, staticMode: boolean) => {
       if (!width || !height) return;
 
-      const heroHeight = Math.max(height, 1);
+      const viewHeight = Math.max(height, 1);
       scrollY = staticMode
         ? targetScrollY
         : scrollY + (targetScrollY - scrollY) * (1 - Math.exp(-dt * 5));
 
-      const calm = clamp(1 - scrollY / (heroHeight * 0.9), 0.38, 1);
-      const parallax = Math.min(scrollY, heroHeight * 1.7) * 0.052;
+      const calm = clamp(1 - scrollY / (viewHeight * 0.9), 0.38, 1);
+      const parallax = Math.min(scrollY, viewHeight * 1.7) * 0.052;
       const waveTime = time + scrollY * 0.0007;
 
       // Auto-drift keeps the background alive on touch screens and when the
@@ -140,14 +154,14 @@ export default function WorkshopBackground() {
       if (!pointer.active || staticMode) {
         pointer.tx =
           width *
-          (0.67 +
-            0.1 * Math.sin(time * 0.17) +
-            0.035 * Math.sin(time * 0.07 + 1.3));
-        pointer.ty = height * (0.43 + 0.065 * Math.cos(time * 0.13));
+          (0.66 +
+            0.12 * Math.sin(time * 0.2) +
+            0.04 * Math.sin(time * 0.08 + 1.3));
+        pointer.ty = height * (0.46 + 0.08 * Math.cos(time * 0.15));
       }
 
       if (!staticMode) {
-        const follow = 1 - Math.exp(-dt * 3.4);
+        const follow = 1 - Math.exp(-dt * 4.2);
         pointer.x += (pointer.tx - pointer.x) * follow;
         pointer.y += (pointer.ty - pointer.y) * follow;
       } else {
@@ -157,19 +171,21 @@ export default function WorkshopBackground() {
 
       const pointerNX = clamp((pointer.x / width - 0.5) * 2, -1, 1);
       const pointerNY = clamp((pointer.y / height - 0.5) * 2, -1, 1);
-      const cx = width * 0.5 + (lowPower ? 0 : pointerNX * 20);
-      const horizon = height * 0.42 + parallax - (lowPower ? 0 : pointerNY * 6);
+      const cx = width * 0.5 + (lowPower ? 0 : pointerNX * 26);
+      const horizon = height * 0.42 + parallax - (lowPower ? 0 : pointerNY * 8);
       const focal = height * 0.95;
       const camDist = 2.2;
       const camH = 1.55;
-      const pointerStrength = (pointer.active ? 1 : 0.55) * calm;
-      const sigma = lowPower ? 125 : 170;
+      const pointerStrength = (pointer.active ? 1 : 0.62) * calm;
+      const sigma = lowPower ? 150 : 210;
       const sigma2 = sigma * sigma;
 
+      // Low-frequency waves with more height make the perspective surface roll
+      // in broad, slow shapes instead of small ripples.
       const waveAt = (x: number, z: number) =>
-        0.082 * Math.sin(x * 0.52 + z * 0.34 + waveTime * 0.32) +
-        0.048 * Math.sin(z * 0.58 - waveTime * 0.22 + x * 0.22) +
-        0.024 * Math.sin(x * 1.15 - z * 0.42 + waveTime * 0.48);
+        0.19 * Math.sin(x * 0.3 + z * 0.18 + waveTime * 0.3) +
+        0.11 * Math.sin(z * 0.36 - waveTime * 0.22 + x * 0.16 + 0.8) +
+        0.05 * Math.sin(x * 0.78 - z * 0.34 + waveTime * 0.44);
 
       const project = (x: number, z: number) => {
         const scale = focal / (z + camDist);
@@ -179,12 +195,12 @@ export default function WorkshopBackground() {
         const dx = sx - pointer.x;
         const dy = sy - pointer.y;
         const dist2 = dx * dx + dy * dy;
-        if (dist2 < sigma2 * 6) {
+        if (dist2 < sigma2 * 7) {
           const influence = Math.exp(-dist2 / (2 * sigma2)) * pointerStrength;
           sy +=
-            Math.sin(waveTime * 1.2 + sx * 0.014) * influence * 11 +
-            influence * 5;
-          sx += Math.cos(waveTime * 0.9 + sy * 0.012) * influence * 4.5;
+            Math.sin(waveTime * 1.25 + sx * 0.014) * influence * 18 +
+            influence * 8;
+          sx += Math.cos(waveTime * 0.95 + sy * 0.012) * influence * 8;
         }
 
         return { x: sx, y: sy, scale };
@@ -200,13 +216,13 @@ export default function WorkshopBackground() {
         const dx = mx - pointer.x;
         const dy = my - pointer.y;
         const near = Math.exp(-(dx * dx + dy * dy) / (2 * sigma2));
-        const alpha =
-          (0.085 + depth * 0.13 + near * 0.17) * calm;
+        const alpha = (0.15 + depth * 0.22 + near * 0.3) * calm;
 
-        // Blend from warm white far from the pointer to lime near it.
-        const r = Math.round(244 - 29 * near);
-        const g = Math.round(240 + 15 * near);
-        const b = Math.round(227 - 164 * near);
+        // Warm white grid far from the pointer, ice blue in its light pool.
+        const mix = near * (pointer.active ? 1 : 0.72);
+        const r = Math.round(WARM.r - (WARM.r - CYAN.r) * mix);
+        const g = Math.round(WARM.g - (WARM.g - CYAN.g) * mix);
+        const b = Math.round(WARM.b - (WARM.b - CYAN.b) * mix);
 
         ctx.strokeStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
         ctx.beginPath();
@@ -218,7 +234,84 @@ export default function WorkshopBackground() {
       ctx.clearRect(0, 0, width, height);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.lineWidth = 1;
+
+      // Large, slow light curtains shape the horizon behind the grid.
+      ctx.globalCompositeOperation = "lighter";
+      const ribbonCount = lowPower ? 2 : 3;
+      const ribbonStep = lowPower ? 18 : 22;
+      for (let r = 0; r < ribbonCount; r++) {
+        const base =
+          horizon +
+          height *
+            (lowPower ? 0.02 + r * 0.2 : -0.015 + r * 0.145);
+        const amp = height * (lowPower ? 0.075 + r * 0.02 : 0.088 + r * 0.022);
+        const freq = (lowPower ? 0.011 : 0.006) * (1 - r * 0.12);
+        const direction = r % 2 === 0 ? 1 : -1;
+        const phase = r * 1.8 + time * (0.1 + r * 0.03) * direction;
+        const thickness = height * (lowPower ? 0.2 : 0.24);
+
+        const points: Array<{ x: number; y: number }> = [];
+        for (let x = -ribbonStep; x <= width + ribbonStep; x += ribbonStep) {
+          const y =
+            base +
+            Math.sin(x * freq + phase) * amp +
+            Math.sin(x * freq * 0.52 - phase * 0.65 + r * 1.3) * amp * 0.5 +
+            Math.sin(x * freq * 1.9 + phase * 0.5 + r) * amp * 0.16;
+          points.push({ x, y });
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(points[0].x, base + thickness);
+        for (const point of points) ctx.lineTo(point.x, point.y);
+        ctx.lineTo(points[points.length - 1].x, base + thickness);
+        ctx.closePath();
+
+        const ribbonGradient = ctx.createLinearGradient(
+          0,
+          base - amp * 1.7,
+          0,
+          base + thickness,
+        );
+        const topAlpha = (0.16 - r * 0.02) * calm * (lowPower ? 1.05 : 1);
+        ribbonGradient.addColorStop(0, rgba(CYAN, topAlpha));
+        ribbonGradient.addColorStop(0.38, rgba(CYAN, topAlpha * 0.45));
+        ribbonGradient.addColorStop(1, rgba(CYAN, 0));
+        ctx.fillStyle = ribbonGradient;
+        ctx.fill();
+
+        const crest = (lineWidth: number, alpha: number) => {
+          ctx.beginPath();
+          points.forEach((point, index) => {
+            if (index === 0) ctx.moveTo(point.x, point.y);
+            else ctx.lineTo(point.x, point.y);
+          });
+          ctx.strokeStyle = rgba(CYAN_PALE, alpha);
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        };
+        crest(lowPower ? 6 : 9, (0.08 - r * 0.015) * calm);
+        crest(lowPower ? 1.25 : 1.5, (0.3 - r * 0.055) * calm);
+      }
+
+      // Soft light along the horizon ties the curtains and grid together.
+      const hazeRadius = Math.max(width * 0.5, 360);
+      const haze = ctx.createRadialGradient(
+        width * 0.64,
+        horizon,
+        0,
+        width * 0.64,
+        horizon,
+        hazeRadius,
+      );
+      haze.addColorStop(0, rgba(CYAN, 0.13 * calm));
+      haze.addColorStop(0.5, rgba(CYAN, 0.045 * calm));
+      haze.addColorStop(1, rgba(CYAN, 0));
+      ctx.fillStyle = haze;
+      ctx.fillRect(0, 0, width, height);
+
+      // Perspective grid.
+      ctx.globalCompositeOperation = "source-over";
+      ctx.lineWidth = lowPower ? 1 : 1.15;
 
       const columns = lowPower
         ? [-4.8, -3.6, -2.4, -1.2, 0, 1.2, 2.4, 3.6, 4.8]
@@ -231,8 +324,8 @@ export default function WorkshopBackground() {
           ];
       const zMin = 0.7;
       const zMax = 14;
-      const depthSamples = lowPower ? 12 : 22;
-      const xSamples = lowPower ? 12 : 22;
+      const depthSamples = lowPower ? 12 : 24;
+      const xSamples = lowPower ? 12 : 24;
 
       // Lines running into the depth of the grid.
       for (const x of columns) {
@@ -261,7 +354,7 @@ export default function WorkshopBackground() {
       // Light effects use additive blending for a soft glow.
       ctx.globalCompositeOperation = "lighter";
 
-      const glowRadius = lowPower ? 190 : 260;
+      const glowRadius = lowPower ? 210 : 320;
       const glow = ctx.createRadialGradient(
         pointer.x,
         pointer.y,
@@ -270,10 +363,10 @@ export default function WorkshopBackground() {
         pointer.y,
         glowRadius,
       );
-      const glowAlpha = (pointer.active ? 0.17 : 0.09) * calm;
-      glow.addColorStop(0, `rgba(215,255,63,${glowAlpha.toFixed(3)})`);
-      glow.addColorStop(0.42, `rgba(215,255,63,${(glowAlpha * 0.34).toFixed(3)})`);
-      glow.addColorStop(1, "rgba(215,255,63,0)");
+      const glowAlpha = (pointer.active ? 0.26 : 0.12) * calm;
+      glow.addColorStop(0, rgba(CYAN, glowAlpha));
+      glow.addColorStop(0.36, rgba(CYAN, glowAlpha * 0.45));
+      glow.addColorStop(1, rgba(CYAN, 0));
       ctx.fillStyle = glow;
       ctx.fillRect(
         pointer.x - glowRadius,
@@ -285,15 +378,16 @@ export default function WorkshopBackground() {
       // Slow light streaks that travel along the grid.
       const streakList = streaks();
       for (const streak of streakList) {
-        const progress = (time * streak.speed + streak.offset) % 1;
-        const headProgress =
-          streak.dir === 1 ? progress : 1 - progress;
+        const progress =
+          ((time * streak.speed + streak.offset) % 1 + 1) % 1;
+        const headProgress = streak.dir === 1 ? progress : 1 - progress;
         const tailProgress = clamp(
           headProgress - streak.dir * streak.length,
           0,
           1,
         );
-        const steps = lowPower ? 5 : 8;
+        const edgeFade = Math.pow(Math.sin(Math.PI * progress), 0.55);
+        const steps = lowPower ? 6 : 9;
         const points: Array<{ x: number; y: number }> = [];
         for (let i = 0; i <= steps; i++) {
           const f = i / steps;
@@ -306,27 +400,45 @@ export default function WorkshopBackground() {
         }
 
         for (let i = 0; i < points.length - 1; i++) {
-          const fade = Math.pow(1 - i / (points.length - 1), 1.55);
-          ctx.strokeStyle = `rgba(215,255,63,${(fade * 0.58 * calm).toFixed(3)})`;
-          ctx.lineWidth = 1.8;
+          const fade = Math.pow(1 - i / (points.length - 1), 1.35) * edgeFade;
+          const mx = (points[i].x + points[i + 1].x) * 0.5;
+          const my = (points[i].y + points[i + 1].y) * 0.5;
+          const dx = mx - pointer.x;
+          const dy = my - pointer.y;
+          const near = Math.exp(-(dx * dx + dy * dy) / (2 * sigma2));
+          const boost = 1 + near * 0.9;
+
           ctx.beginPath();
           ctx.moveTo(points[i].x, points[i].y);
           ctx.lineTo(points[i + 1].x, points[i + 1].y);
+          ctx.strokeStyle = rgba(CYAN, fade * 0.2 * calm * boost);
+          ctx.lineWidth = lowPower ? 5.5 : 8;
+          ctx.stroke();
+          ctx.strokeStyle = rgba(
+            CYAN_PALE,
+            fade * 0.82 * calm * Math.min(1.25, boost),
+          );
+          ctx.lineWidth = lowPower ? 1.9 : 2.3;
           ctx.stroke();
         }
 
         const head = points[0];
-        ctx.fillStyle = `rgba(215,255,63,${(0.16 * calm).toFixed(3)})`;
+        const headStrength = edgeFade * calm;
+        ctx.fillStyle = rgba(CYAN, 0.28 * headStrength);
         ctx.beginPath();
-        ctx.arc(head.x, head.y, lowPower ? 11 : 13, 0, TAU);
+        ctx.arc(head.x, head.y, lowPower ? 14 : 20, 0, TAU);
         ctx.fill();
-        ctx.fillStyle = `rgba(232,255,140,${(0.82 * calm).toFixed(3)})`;
+        ctx.fillStyle = rgba(CYAN_PALE, 0.55 * headStrength);
         ctx.beginPath();
-        ctx.arc(head.x, head.y, 2.1, 0, TAU);
+        ctx.arc(head.x, head.y, lowPower ? 4 : 4.8, 0, TAU);
+        ctx.fill();
+        ctx.fillStyle = rgba(WARM, 0.95 * headStrength);
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 2.2, 0, TAU);
         ctx.fill();
       }
 
-      // Discrete lime points drifting through the grid.
+      // Discrete ice-blue points drifting through the grid.
       for (const particle of particles()) {
         const cycle =
           ((particle.z + time * particle.speed) % 1 + 1) % 1;
@@ -340,29 +452,29 @@ export default function WorkshopBackground() {
 
         const dx = pointer.x - pt.x;
         const dy = pointer.y - pt.y;
-        const near = Math.exp(-(dx * dx + dy * dy) / (2 * 190 * 190));
+        const near = Math.exp(-(dx * dx + dy * dy) / (2 * sigma2));
         const shift = near * (pointer.active ? 0.075 : 0.04) * calm;
         const px = pt.x + dx * shift;
         const py = pt.y + dy * shift;
 
         const edgeFade = Math.sin(Math.PI * cycle);
         const alpha =
-          (0.28 + particle.brightness * 0.42 + near * 0.38) *
+          (0.42 + particle.brightness * 0.42 + near * 0.28) *
           edgeFade *
           calm *
-          (1 - (z / 14) * 0.28);
+          (1 - (z / 14) * 0.26);
         const radius = clamp(
-          pt.scale * 0.0072 * particle.size * (lowPower ? 0.9 : 1.2),
-          1.2,
-          3.4,
+          pt.scale * 0.0085 * particle.size * (lowPower ? 1.05 : 1.35),
+          1.3,
+          4.2,
         );
 
-        ctx.fillStyle = `rgba(215,255,63,${(alpha * 0.18).toFixed(3)})`;
+        ctx.fillStyle = rgba(CYAN, alpha * 0.24);
         ctx.beginPath();
-        ctx.arc(px, py, radius * 4.6, 0, TAU);
+        ctx.arc(px, py, radius * 4.8, 0, TAU);
         ctx.fill();
 
-        ctx.fillStyle = `rgba(226,255,120,${alpha.toFixed(3)})`;
+        ctx.fillStyle = rgba(CYAN_PALE, Math.min(1, alpha));
         ctx.beginPath();
         ctx.arc(px, py, radius, 0, TAU);
         ctx.fill();
