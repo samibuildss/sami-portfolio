@@ -38,7 +38,7 @@ function FooterLinks() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Mejla mig
+          Mejla via Gmail
         </a>
       </li>
       {isVerifiedSocialLink(socialLinks.github) && (

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { contactLinks } from "@/lib/contact";
 
 const navLinks = [
   { href: "#garvis", label: "GARVIS", index: "01" },
@@ -39,7 +38,11 @@ export default function Header() {
   }, [menuOpen]);
 
   return (
-    <header className={`site-header${scrolled ? " is-scrolled" : ""}`}>
+    <header
+      className={`site-header${scrolled ? " is-scrolled" : ""}${
+        menuOpen ? " is-menu-open" : ""
+      }`}
+    >
       <div className="header-inner">
         <Link href="/" className="header-logo" aria-label="Till startsidan">
           Sami Houtsonen<span aria-hidden="true">.</span>
@@ -54,13 +57,8 @@ export default function Header() {
               {link.label}
             </a>
           ))}
-          <a
-            href={contactLinks.sayHi}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-primary header-cta"
-          >
-            Mejla mig
+          <a href="#kontakt" className="btn-primary header-cta">
+            Kontakta mig
           </a>
         </nav>
 
@@ -113,13 +111,11 @@ export default function Header() {
             ))}
           </div>
           <a
-            href={contactLinks.sayHi}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="#kontakt"
             className="btn-primary"
             onClick={() => setMenuOpen(false)}
           >
-            Mejla mig
+            Kontakta mig
           </a>
         </nav>
       )}

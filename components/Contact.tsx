@@ -27,20 +27,28 @@ export default function Contact() {
             <span className="contact-heading__row">Vad ska vi</span>
             <span className="contact-heading__row">
               <span>bygga?</span>
-              <svg
-                className="contact-arrow"
-                viewBox="0 0 100 100"
-                aria-hidden="true"
+              <a
+                href={contactLinks.sayHi}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="contact-arrow-link"
+                aria-label="Mejla via Gmail om ett samarbete"
               >
-                <circle cx="50" cy="50" r="48" fill="currentColor" />
-                <path
-                  d="M30 50h36M51 34l16 16-16 16"
-                  fill="none"
-                  strokeWidth={8}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+                <svg
+                  className="contact-arrow"
+                  viewBox="0 0 100 100"
+                  aria-hidden="true"
+                >
+                  <circle cx="50" cy="50" r="48" fill="currentColor" />
+                  <path
+                    d="M30 50h36M51 34l16 16-16 16"
+                    fill="none"
+                    strokeWidth={8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </a>
             </span>
           </h2>
         </ScrollReveal>

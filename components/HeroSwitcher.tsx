@@ -41,7 +41,7 @@ const items: SwitcherItem[] = [
   {
     id: garvis.id,
     tab: "GARVIS",
-    actionLabel: "Öppna GARVIS",
+    actionLabel: "Läs om GARVIS",
     title: garvis.name,
     description: garvis.solution,
     status: garvis.status,
@@ -57,7 +57,7 @@ const items: SwitcherItem[] = [
   {
     id: pdfProject.id,
     tab: "Bild till PDF",
-    actionLabel: "Öppna Bild till PDF",
+    actionLabel: "Läs om Bild till PDF",
     title: pdfProject.name,
     description: pdfProject.solution,
     status: pdfProject.status,
@@ -73,7 +73,7 @@ const items: SwitcherItem[] = [
   {
     id: offertProject.id,
     tab: "Offertgeneratorn",
-    actionLabel: "Öppna Offertgeneratorn",
+    actionLabel: "Läs om Offertgeneratorn",
     title: offertProject.name,
     description: offertProject.solution,
     status: offertProject.status,
@@ -279,49 +279,68 @@ export default function HeroSwitcher() {
           id="switcher-panel"
           role="tabpanel"
           aria-labelledby={`switcher-tab-${active.id}`}
+          className="switcher-panel"
         >
-          <div className="switcher-frame">
-            <Image
-              key={active.id}
-              src={active.image.src}
-              alt={active.image.alt}
-              fill
-              priority
-              sizes="(max-width: 1024px) 92vw, 480px"
-              quality={90}
-              className={`switcher-media switcher-media--${active.fit}`}
-            />
-          </div>
+          {items.map((item, index) => {
+            const isActive = item.id === active.id;
 
-          <div key={active.id} className="switcher-body switcher-body--enter">
-            <div className="switcher-title-row">
-              <h2 className="switcher-title">{active.title}</h2>
-              <StatusBadge status={active.status} onLight />
-            </div>
-            <p className="switcher-desc">{active.description}</p>
-            <a
-              href={projectHref(active.id)}
-              onClick={handleOpen}
-              aria-haspopup="dialog"
-              className="switcher-link"
-            >
-              {active.actionLabel}
-              <svg
-                className="h-4 w-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.9}
-                aria-hidden="true"
+            return (
+              <div
+                key={item.id}
+                className={`switcher-slide${isActive ? " is-active" : ""}`}
+                aria-hidden={!isActive}
+                inert={!isActive}
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M5 12h14M13 6l6 6-6 6"
-                />
-              </svg>
-            </a>
-          </div>
+                <div className="switcher-frame">
+                  <Image
+                    src={item.image.src}
+                    alt={item.image.alt}
+                    fill
+                    priority={index === 0}
+                    loading={index === 0 ? undefined : "eager"}
+                    sizes="(max-width: 1024px) 92vw, 480px"
+                    quality={90}
+                    className={`switcher-media switcher-media--${item.fit}`}
+                  />
+                </div>
+
+                <div
+                  className={`switcher-body${
+                    isActive ? " switcher-body--enter" : ""
+                  }`}
+                >
+                  <div className="switcher-title-row">
+                    <h2 className="switcher-title">{item.title}</h2>
+                    <StatusBadge status={item.status} onLight />
+                  </div>
+                  <p className="switcher-desc">{item.description}</p>
+                  <a
+                    href={projectHref(item.id)}
+                    onClick={handleOpen}
+                    aria-haspopup="dialog"
+                    tabIndex={isActive ? 0 : -1}
+                    className="switcher-link"
+                  >
+                    {item.actionLabel}
+                    <svg
+                      className="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M5 12h14M13 6l6 6-6 6"
+                      />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

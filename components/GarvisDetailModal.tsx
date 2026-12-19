@@ -89,25 +89,22 @@ export default function GarvisDetailModal({
     <div className="modal-overlay" onClick={handleClose} role="presentation">
       <div
         ref={panelRef}
-        className="modal-panel"
+        className="modal-panel modal-panel--text"
         role="dialog"
         aria-modal="true"
         aria-labelledby="garvis-detail-title"
         onClick={(event) => event.stopPropagation()}
       >
         <header className="modal-header">
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <StatusBadge status={garvis.status} emphasized />
-              <h2
-                id="garvis-detail-title"
-                className="mt-2.5 text-xl font-bold tracking-tight text-[#f4f0e3] sm:text-2xl"
-              >
+          <div className="modal-header__row">
+            <div className="modal-header__text">
+              <div className="modal-meta">
+                <StatusBadge status={garvis.status} emphasized />
+              </div>
+              <h2 id="garvis-detail-title" className="modal-title">
                 {garvis.name}
               </h2>
-              <p className="mt-1 text-sm font-medium text-[#67e8f9]/90">
-                {garvis.subtitle}
-              </p>
+              <p className="modal-subtitle">{garvis.subtitle}</p>
             </div>
 
             <button
@@ -135,10 +132,8 @@ export default function GarvisDetailModal({
           </div>
         </header>
 
-        <div className="modal-body">
-          <p className="project-body max-w-2xl text-sm leading-relaxed sm:text-base">
-            {readMore.intro}
-          </p>
+        <div className="modal-body modal-body--text">
+          <p className="project-body garvis-modal__intro">{readMore.intro}</p>
           <GarvisDetailBody readMore={readMore} />
         </div>
       </div>
@@ -155,35 +150,39 @@ function GarvisDetailBody({
   const sections = [readMore.whatItShouldDo, readMore.howIImagineUsingIt];
 
   return (
-    <div className="mt-7 space-y-7 pb-2">
+    <div className="garvis-modal__sections">
       {sections.map((section) => (
         <section key={section.title}>
-          <h3 className="text-sm font-semibold text-[#f4f0e3]">{section.title}</h3>
-          <ul className="mt-3 space-y-2.5">
+          <h3 className="garvis-modal__section-title">{section.title}</h3>
+          <ul className="garvis-modal__list">
             {section.items.map((item) => (
-              <li
-                key={item}
-                className="flex gap-2 text-sm leading-relaxed text-[#d3cec0]"
-              >
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#67e8f9]" />
+              <li key={item}>
+                <span className="project-modal__bullet" aria-hidden="true" />
                 {item}
               </li>
             ))}
           </ul>
         </section>
       ))}
-      <p className="rounded-xl border border-[#f4f0e3]/12 bg-[#f4f0e3]/[0.04] px-4 py-3 text-xs leading-relaxed text-[#b9b4a4] sm:text-sm">
-        {readMore.disclaimer}
-      </p>
-      <div>
-        <a
-          href={contactLinks.garvis}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-primary sm:!w-auto"
-        >
-          Prata GARVIS och samarbete
-        </a>
+      <p className="garvis-modal__disclaimer">{readMore.disclaimer}</p>
+      <div className="project-modal__cta garvis-modal__cta">
+        <p className="project-modal__cta-title">Vill du prata om GARVIS?</p>
+        <p className="project-modal__cta-copy">
+          Berätta vad du bygger eller vad du vill testa tillsammans.
+        </p>
+        <div className="project-modal__cta-actions">
+          <a
+            href={contactLinks.garvis}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary"
+          >
+            Mejla via Gmail
+          </a>
+          <a href={contactLinks.garvisMailto} className="btn-secondary">
+            Öppna i din mejlapp
+          </a>
+        </div>
       </div>
     </div>
   );

@@ -1,5 +1,16 @@
 import type { ProjectStatus } from "@/data/projects";
 
+export function distinctProjectType(
+  status: ProjectStatus,
+  projectType?: string,
+) {
+  const type = projectType?.trim();
+  if (!type) return null;
+  const normalize = (value: string) =>
+    value.toLocaleLowerCase("sv").replace(/[\s-]+/g, "");
+  return normalize(type) === normalize(status) ? null : type;
+}
+
 export const statusLabels: Record<ProjectStatus, string> = {
   "Under utveckling": "Under utveckling",
   Demo: "Demo",

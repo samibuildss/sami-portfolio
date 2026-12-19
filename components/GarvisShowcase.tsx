@@ -126,7 +126,7 @@ export default function GarvisShowcase() {
               rel="noopener noreferrer"
               className="btn-primary"
             >
-              Prata GARVIS och samarbete
+              Mejla om GARVIS via Gmail
               <svg
                 className="h-4 w-4"
                 viewBox="0 0 24 24"

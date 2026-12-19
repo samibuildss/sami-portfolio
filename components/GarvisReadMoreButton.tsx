@@ -21,7 +21,7 @@ export default function GarvisReadMoreButton() {
     <>
       <ProjectLinkButton
         href={projectHref("garvis")}
-        label="Läs mer"
+        label="Läs om GARVIS"
         variant="secondary"
         onClick={openDialog}
         className="mt-1"

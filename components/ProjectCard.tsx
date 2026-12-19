@@ -7,13 +7,13 @@ import { hasLiveLink } from "@/lib/project-links";
 import { projectHref, useProjectDialog } from "@/lib/project-dialog";
 import ProjectDetailModal from "./ProjectDetailModal";
 import ProjectLinkButton from "./ProjectLinkButton";
-import StatusBadge from "./StatusBadge";
+import StatusBadge, { distinctProjectType } from "./StatusBadge";
 
 type ProjectCardVariant = "feature" | "showcase" | "compact" | "archive";
 
 function primaryActionLabel(project: Project) {
   if (project.externalLabel) return project.externalLabel;
-  if (hasLiveLink(project.demoUrl)) return "Öppna";
+  if (hasLiveLink(project.demoUrl)) return "Öppna demo";
   return "Läs om projektet";
 }
 
@@ -87,6 +87,7 @@ export function ProjectCard({
   }, [openDialog, project.id]);
 
   const hasGallery = Boolean(project.gallery?.length);
+  const metaType = distinctProjectType(project.status, project.projectType);
   const demoIsLink = hasLiveLink(project.demoUrl);
   const canOpenDetails = hasGallery || demoIsLink;
   const isFeature = variant === "feature";
@@ -110,10 +111,8 @@ export function ProjectCard({
           {!isCompact && !isArchive && (
             <div className="project-card__media-bar">
               <span className="project-card__num-tag">{number}</span>
-              {project.projectType && (
-                <span className="project-card__media-type">
-                  {project.projectType}
-                </span>
+              {metaType && (
+                <span className="project-card__media-type">{metaType}</span>
               )}
             </div>
           )}
@@ -121,7 +120,7 @@ export function ProjectCard({
             <button
               type="button"
               onClick={openDialog}
-              aria-label={`Öppna ${project.name}`}
+              aria-label={`Läs om ${project.name}`}
               className="project-card__media-btn"
             >
               <ProjectCover project={project} sizes={COVER_SIZES[variant]} />

@@ -1,26 +1,27 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
 import type { ProjectScreenshot } from "@/data/projects";
 
 type ProjectScreenshotGalleryProps = {
   gallery: ProjectScreenshot[];
+  activeIndex: number;
+  onActiveIndexChange: (index: number) => void;
   onImageClick: (index: number) => void;
 };
 
 const STAGE_SIZES =
-  "(max-width: 640px) 92vw, (max-width: 1100px) 80vw, 900px";
+  "(max-width: 640px) 92vw, (max-width: 960px) 80vw, 640px";
 
 export default function ProjectScreenshotGallery({
   gallery,
+  activeIndex,
+  onActiveIndexChange,
   onImageClick,
 }: ProjectScreenshotGalleryProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-
   if (!gallery.length) return null;
 
-  const safeIndex = Math.min(activeIndex, gallery.length - 1);
+  const safeIndex = Math.min(Math.max(activeIndex, 0), gallery.length - 1);
   const active = gallery[safeIndex];
 
   return (
@@ -47,7 +48,7 @@ export default function ProjectScreenshotGallery({
             </svg>
             Förstora
           </span>
-          <span className="rounded-md border border-[#f4f0e3]/15 bg-[#f4f0e3]/[0.05] px-2 py-0.5 text-xs font-medium text-[#b9b4a4]">
+          <span className="gallery-stage__count">
             {safeIndex + 1} / {gallery.length}
           </span>
         </div>
@@ -68,7 +69,7 @@ export default function ProjectScreenshotGallery({
             height={active.height}
             sizes={STAGE_SIZES}
             quality={90}
-            priority={safeIndex === 0}
+            loading="eager"
             className="gallery-stage__image"
           />
         </button>
@@ -80,7 +81,7 @@ export default function ProjectScreenshotGallery({
             <button
               key={screenshot.src}
               type="button"
-              onClick={() => setActiveIndex(index)}
+              onClick={() => onActiveIndexChange(index)}
               aria-pressed={index === safeIndex}
               aria-label={`Visa ${screenshot.title}`}
               className="gallery-thumb"
@@ -99,7 +100,7 @@ export default function ProjectScreenshotGallery({
         </div>
       )}
 
-      <p className="mt-3 text-xs text-[#b9b4a4]">
+      <p className="gallery-note">
         Skärmdumpar från projektet. Välj bild ovan eller öppna en bild i full
         storlek.
       </p>

@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Project } from "@/data/projects";
+import { projectContactLinks } from "@/lib/contact";
 import { useIsClient } from "@/lib/use-is-client";
 import ImageLightbox from "./ImageLightbox";
 import ProjectScreenshotGallery from "./ProjectScreenshotGallery";
-import StatusBadge from "./StatusBadge";
+import StatusBadge, { distinctProjectType } from "./StatusBadge";
 
 type ProjectDetailModalProps = {
   project: Project;
@@ -23,11 +24,30 @@ export default function ProjectDetailModal({
   onClose,
 }: ProjectDetailModalProps) {
   const isClient = useIsClient();
+
+  if (!isOpen || !isClient) return null;
+
+  return <ProjectDetailDialog project={project} onClose={onClose} />;
+}
+
+function ProjectDetailDialog({
+  project,
+  onClose,
+}: {
+  project: Project;
+  onClose: () => void;
+}) {
+  const [galleryIndex, setGalleryIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const lightboxOpenRef = useRef(false);
+
+  const gallery = project.gallery ?? [];
+  const safeGalleryIndex = gallery.length
+    ? Math.min(galleryIndex, gallery.length - 1)
+    : 0;
 
   useEffect(() => {
     lightboxOpenRef.current = lightboxIndex !== null;
@@ -38,11 +58,14 @@ export default function ProjectDetailModal({
     onClose();
   }, [onClose]);
 
-  const gallery = project.gallery ?? [];
+  // The gallery and the lightbox share the same index, so closing the
+  // lightbox keeps the image the visitor last looked at.
+  const handleLightboxChange = useCallback((index: number) => {
+    setLightboxIndex(index);
+    setGalleryIndex(index);
+  }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
-
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
 
     const previousOverflow = document.body.style.overflow;
@@ -97,38 +120,33 @@ export default function ProjectDetailModal({
       window.removeEventListener("keydown", onKeyDown);
       restoreFocusRef.current?.focus();
     };
-  }, [handleClose, isOpen]);
+  }, [handleClose]);
 
-  if (!isOpen || !isClient) {
-    return null;
-  }
+  const metaType = distinctProjectType(project.status, project.projectType);
+  const features = project.features ?? [];
+  const projectContact = projectContactLinks(project.name);
 
   return createPortal(
     <>
       <div className="modal-overlay" onClick={handleClose} role="presentation">
         <div
           ref={panelRef}
-          className="modal-panel"
+          className="modal-panel modal-panel--project"
           role="dialog"
           aria-modal="true"
           aria-labelledby="project-detail-title"
           onClick={(event) => event.stopPropagation()}
         >
           <header className="modal-header">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
+            <div className="modal-header__row">
+              <div className="modal-header__text">
+                <div className="modal-meta">
                   <StatusBadge status={project.status} />
-                  {project.projectType && (
-                    <span className="text-[11px] font-semibold tracking-wider text-[#b9b4a4] uppercase">
-                      {project.projectType}
-                    </span>
+                  {metaType && (
+                    <span className="project-meta-type">{metaType}</span>
                   )}
                 </div>
-                <h2
-                  id="project-detail-title"
-                  className="mt-2.5 text-xl font-bold tracking-tight text-[#f4f0e3] sm:text-2xl"
-                >
+                <h2 id="project-detail-title" className="modal-title">
                   {project.name}
                 </h2>
               </div>
@@ -158,53 +176,76 @@ export default function ProjectDetailModal({
             </div>
           </header>
 
-          <div className="modal-body">
-            <p className="project-body max-w-2xl text-sm sm:text-base">
-              {project.longDescription ?? project.description}
-            </p>
+          <div className="modal-body modal-body--project">
+            <div className="project-modal__layout">
+              <div className="project-modal__intro">
+                <p className="project-body project-modal__text">
+                  {project.longDescription ?? project.description}
+                </p>
 
-            <p className="mt-3 max-w-2xl rounded-xl border border-[#f4f0e3]/12 bg-[#f4f0e3]/[0.04] px-4 py-3 text-xs leading-relaxed text-[#b9b4a4] sm:text-sm">
-              <span className="font-semibold text-[#e6e1d3]">Status: </span>
-              {project.statusNote}
-            </p>
+                <p className="project-status-note">{project.statusNote}</p>
 
-            {project.features && project.features.length > 0 && (
-              <div className="mt-5">
-                <h3 className="font-mono text-[0.65rem] font-medium tracking-[0.1em] text-[#b9b4a4] uppercase">
-                  Det här gör den
-                </h3>
-                <ul className="mt-2.5 space-y-1.5">
-                  {project.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex gap-2 text-sm leading-relaxed text-[#d3cec0]"
-                    >
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#67e8f9]" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
+                {features.length > 0 && (
+                  <div className="project-modal__features">
+                    <h3 className="modal-section-label">Det här gör den</h3>
+                    <ul>
+                      {features.map((feature) => (
+                        <li key={feature}>
+                          <span
+                            className="project-modal__bullet"
+                            aria-hidden="true"
+                          />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
-            )}
 
-            {gallery.length > 0 && (
-              <div className="mt-6">
-                <ProjectScreenshotGallery
-                  gallery={gallery}
-                  onImageClick={setLightboxIndex}
-                />
+              {gallery.length > 0 && (
+                <div className="project-modal__gallery">
+                  <ProjectScreenshotGallery
+                    gallery={gallery}
+                    activeIndex={safeGalleryIndex}
+                    onActiveIndexChange={setGalleryIndex}
+                    onImageClick={setLightboxIndex}
+                  />
+                </div>
+              )}
+
+              <div className="project-modal__cta">
+                <p className="project-modal__cta-title">
+                  Vill du prata om {project.name}?
+                </p>
+                <p className="project-modal__cta-copy">
+                  Berätta vad du bygger eller vad du vill testa tillsammans.
+                </p>
+                <div className="project-modal__cta-actions">
+                  <a
+                    href={projectContact.gmail}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary"
+                  >
+                    Mejla via Gmail
+                  </a>
+                  <a href={projectContact.mailto} className="btn-secondary">
+                    Öppna i din mejlapp
+                  </a>
+                </div>
               </div>
-            )}
+            </div>
           </div>
         </div>
       </div>
 
-      {lightboxIndex !== null && (
+      {lightboxIndex !== null && gallery.length > 0 && (
         <ImageLightbox
           gallery={gallery}
-          activeIndex={lightboxIndex}
+          activeIndex={Math.min(lightboxIndex, gallery.length - 1)}
           onClose={() => setLightboxIndex(null)}
-          onChangeIndex={setLightboxIndex}
+          onChangeIndex={handleLightboxChange}
         />
       )}
     </>,
