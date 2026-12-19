@@ -73,10 +73,17 @@ button {
 }
 
 .about-section :where(a, button):focus-visible,
-.contact-section :where(a, button):focus-visible,
 .project-card--cream :where(a, button):focus-visible,
 .switcher-card :where(a, button):focus-visible {
   outline-color: var(--ink);
+}
+
+.contact-section :where(a, button):focus-visible {
+  outline-color: var(--cyan);
+}
+
+.contact-section .btn-primary:focus-visible {
+  outline-color: var(--cream);
 }
 
 .skip-link {
@@ -493,18 +500,19 @@ button {
   background:
     linear-gradient(
       90deg,
-      rgba(11, 12, 10, 0.96) 0%,
-      rgba(11, 12, 10, 0.88) 36%,
-      rgba(11, 12, 10, 0.46) 56%,
-      rgba(11, 12, 10, 0.14) 78%,
-      rgba(11, 12, 10, 0) 100%
+      rgba(11, 12, 10, 0.95) 0%,
+      rgba(11, 12, 10, 0.89) 32%,
+      rgba(11, 12, 10, 0.78) 48%,
+      rgba(11, 12, 10, 0.55) 60%,
+      rgba(11, 12, 10, 0.12) 76%,
+      rgba(11, 12, 10, 0) 92%
     ),
     linear-gradient(
       180deg,
-      rgba(11, 12, 10, 0.55) 0%,
-      transparent 26%,
-      transparent 76%,
-      rgba(11, 12, 10, 0.62) 100%
+      rgba(11, 12, 10, 0.5) 0%,
+      transparent 22%,
+      transparent 80%,
+      rgba(11, 12, 10, 0.55) 100%
     );
 }
 
@@ -520,10 +528,11 @@ button {
   .hero::before {
     background: linear-gradient(
       180deg,
-      rgba(11, 12, 10, 0.78) 0%,
-      rgba(11, 12, 10, 0.56) 36%,
-      rgba(11, 12, 10, 0.16) 64%,
-      rgba(11, 12, 10, 0.5) 100%
+      rgba(11, 12, 10, 0.8) 0%,
+      rgba(11, 12, 10, 0.64) 32%,
+      rgba(11, 12, 10, 0.46) 54%,
+      rgba(11, 12, 10, 0.28) 74%,
+      rgba(11, 12, 10, 0.42) 100%
     );
   }
 }
@@ -2583,9 +2592,12 @@ button {
 .contact-section {
   position: relative;
   overflow: hidden;
-  border-top: 1px solid rgba(16, 18, 12, 0.2);
-  background: linear-gradient(160deg, #8ceefb 0%, #67e8f9 55%, #4fd8ee 100%);
-  color: var(--ink);
+  border-top: 1px solid rgba(103, 232, 249, 0.2);
+  background:
+    radial-gradient(72% 90% at 88% 0%, rgba(103, 232, 249, 0.13), transparent 66%),
+    radial-gradient(55% 70% at 8% 100%, rgba(103, 232, 249, 0.06), transparent 70%),
+    linear-gradient(165deg, #123039 0%, #0f2830 48%, #0c2027 100%);
+  color: var(--cream);
 }
 
 .contact-inner {
@@ -2601,7 +2613,11 @@ button {
   justify-content: space-between;
   gap: 0.9rem 1.5rem;
   padding-bottom: 1.05rem;
-  border-bottom: 1px solid rgba(16, 18, 12, 0.25);
+  border-bottom: 1px solid rgba(244, 240, 227, 0.18);
+}
+
+.contact-section .eyebrow--dark {
+  color: var(--cyan);
 }
 
 .contact-top__note {
@@ -2609,7 +2625,7 @@ button {
   font-size: 0.62rem;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: rgba(16, 18, 12, 0.6);
+  color: rgba(244, 240, 227, 0.76);
 }
 
 .contact-heading {
@@ -2619,7 +2635,7 @@ button {
   font-weight: 800;
   line-height: 0.84;
   letter-spacing: -0.06em;
-  color: var(--ink);
+  color: var(--cream);
 }
 
 .contact-heading__row {
@@ -2634,11 +2650,11 @@ button {
   height: 0.7em;
   flex-shrink: 0;
   margin-left: 0.08em;
-  color: var(--ink);
+  color: var(--cyan);
 }
 
 .contact-arrow path {
-  stroke: var(--cyan);
+  stroke: var(--ink);
 }
 
 .contact-grid {
@@ -2649,14 +2665,14 @@ button {
 
 .contact-copy p {
   max-width: 44ch;
-  color: rgba(16, 18, 12, 0.82);
+  color: rgba(244, 240, 227, 0.84);
   font-size: 0.98rem;
   line-height: 1.72;
 }
 
 .contact-copy p + p {
   margin-top: 0.8rem;
-  color: var(--ink);
+  color: var(--cream);
   font-weight: 500;
 }
 
@@ -2665,7 +2681,7 @@ button {
   flex-direction: column;
   margin: 0;
   padding: 0;
-  border-top: 1px solid rgba(16, 18, 12, 0.28);
+  border-top: 1px solid rgba(244, 240, 227, 0.2);
   list-style: none;
 }
 
@@ -2674,8 +2690,8 @@ button {
   grid-template-columns: 1.8rem minmax(0, 1fr);
   gap: 0.65rem;
   padding: 0.62rem 0;
-  border-bottom: 1px solid rgba(16, 18, 12, 0.22);
-  color: var(--ink);
+  border-bottom: 1px solid rgba(244, 240, 227, 0.14);
+  color: var(--cream);
   font-size: 0.93rem;
   font-weight: 500;
   line-height: 1.45;
@@ -2685,7 +2701,7 @@ button {
   padding-top: 0.2rem;
   font-family: var(--mono);
   font-size: 0.6rem;
-  color: rgba(16, 18, 12, 0.55);
+  color: rgba(244, 240, 227, 0.76);
 }
 
 .contact-buttons {
@@ -2698,29 +2714,29 @@ button {
 }
 
 .contact-section .btn-primary {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--cyan);
+  border-color: var(--cyan);
+  background: var(--cyan);
+  color: var(--ink);
 }
 
 .contact-section .btn-primary:hover {
-  border-color: #14262d;
-  background: #14262d;
-  color: var(--cream);
+  border-color: var(--cyan-soft);
+  background: var(--cyan-soft);
+  color: var(--ink);
 }
 
 .contact-section .btn-secondary,
 .contact-section .btn-github {
-  border-color: rgba(16, 18, 12, 0.4);
+  border-color: rgba(244, 240, 227, 0.6);
   background: transparent;
-  color: var(--ink);
+  color: var(--cream);
 }
 
 .contact-section .btn-secondary:hover,
 .contact-section .btn-github:hover {
-  border-color: var(--ink);
-  background: rgba(16, 18, 12, 0.08);
-  color: var(--ink);
+  border-color: rgba(244, 240, 227, 0.85);
+  background: rgba(244, 240, 227, 0.08);
+  color: var(--cream);
 }
 
 .contact-email {
@@ -2732,13 +2748,14 @@ button {
   font-size: 0.6rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(16, 18, 12, 0.58);
+  color: rgba(103, 232, 249, 0.95);
 }
 
 .contact-email__link {
   display: inline-block;
   margin-top: 0.2rem;
-  color: var(--ink);
+  color: var(--cream);
+  text-decoration-color: var(--cyan);
   font-family: var(--display);
   font-size: clamp(1.35rem, 5vw, 2rem);
   font-weight: 750;
@@ -2752,13 +2769,14 @@ button {
 }
 
 .contact-email__link:hover {
-  opacity: 0.65;
+  color: var(--cyan);
+  opacity: 1;
 }
 
 .contact-note {
   max-width: 44ch;
   margin-top: 0.95rem;
-  color: rgba(16, 18, 12, 0.62);
+  color: rgba(244, 240, 227, 0.76);
   font-size: 0.76rem;
   line-height: 1.6;
 }
