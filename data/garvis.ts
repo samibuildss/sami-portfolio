@@ -45,7 +45,7 @@ export const garvis = {
         caption:
           "Planen visar filer, datum och månadsmapp. Inget flyttas förrän du godkänner.",
         image: {
-          src: "/projects/garvis/flow-granskning.png",
+          src: "/projects/garvis/flow-granskning-v2.png",
           alt: "GARVIS: förhandsvisning av PDF-planen med tre valda filer, datum, månadsmappar och knapparna Godkänn och flytta samt Avslå plan",
           title: "Granskning och godkännande",
           width: 1024,

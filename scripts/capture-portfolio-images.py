@@ -95,7 +95,7 @@ def capture_pdf_app() -> dict[str, tuple[Path, int, int]]:
         shot.save(dest)
         out[tag] = (dest, *optimize_png(dest, max_width=1800))
 
-    grab_window("main", "pdf-main.png")
+            grab_window("main", "pdf-main-v2.png")
 
     total_steps = app._compute_convert_work_total(list(app.selected_files))
     app._convert_worker(str(pdf_out), total_steps, list(app.selected_files))
@@ -110,7 +110,7 @@ def capture_pdf_app() -> dict[str, tuple[Path, int, int]]:
         page = pdf[0]
         bitmap = page.render(scale=2)
         pil = bitmap.to_pil()
-        preview_path = PUBLIC / "apps" / "pdf-export-preview.png"
+        preview_path = PUBLIC / "apps" / "pdf-export-preview-v2.png"
         pil.save(preview_path)
         out["export"] = (preview_path, *optimize_png(preview_path, max_width=1200))
         pdf.close()
@@ -118,7 +118,7 @@ def capture_pdf_app() -> dict[str, tuple[Path, int, int]]:
     app.show_view("about")
     root.update_idletasks()
     root.update()
-    grab_window("about", "pdf-about.png")
+            grab_window("about", "pdf-about-v2.png")
     root.destroy()
     return out
 

@@ -62,7 +62,7 @@ export const projects: Project[] = [
     tier: "featured",
     gradient: "from-rose-600/25 via-red-500/10 to-zinc-600/25",
     coverImage: {
-      src: "/projects/apps/pdf-card.png",
+      src: "/projects/apps/pdf-card-v2.png",
       alt: "Bild till PDF – valda exempelbilder och exportinställningar",
       title: "Konvertering",
       width: 1000,
@@ -71,21 +71,21 @@ export const projects: Project[] = [
     },
     gallery: [
       {
-        src: "/projects/apps/pdf-main.png",
+        src: "/projects/apps/pdf-main-v2.png",
         alt: "Bild till PDF – appfönstret med tre syntetiska exempelbilder, PDF-alternativ och knappen Convert to PDF",
         title: "Konvertering",
         width: 1280,
         height: 1240,
       },
       {
-        src: "/projects/apps/pdf-export-preview.png",
+        src: "/projects/apps/pdf-export-preview-v2.png",
         alt: "Bild till PDF – första sidan i exporterad PDF med syntetiskt kvitto",
         title: "Exporterad PDF",
         width: 1191,
         height: 1684,
       },
       {
-        src: "/projects/apps/pdf-about.png",
+        src: "/projects/apps/pdf-about-v2.png",
         alt: "Bild till PDF – om appen",
         title: "Om appen",
         width: 1280,
@@ -118,7 +118,7 @@ export const projects: Project[] = [
     tier: "featured",
     gradient: "from-indigo-600/40 via-violet-500/20 to-purple-600/30",
     coverImage: {
-      src: "/projects/offertgenerator/overview.png",
+      src: "/projects/offertgenerator/overview-v2.png",
       alt: "Smart Offertgenerator – företagsöversikt med syntetiska företagsuppgifter",
       title: "Översikt",
       width: 1600,
@@ -127,21 +127,21 @@ export const projects: Project[] = [
     },
     gallery: [
       {
-        src: "/projects/offertgenerator/overview.png",
+        src: "/projects/offertgenerator/overview-v2.png",
         alt: "Smart Offertgenerator – översikt med företagsöversikt och ifyllda företagsuppgifter",
         title: "Översikt",
         width: 1600,
         height: 860,
       },
       {
-        src: "/projects/offertgenerator/offer-details.png",
+        src: "/projects/offertgenerator/offer-details-v2.png",
         alt: "Smart Offertgenerator – offertdetaljer med offertnummer, giltighetstid och fyra offertrader",
         title: "Offertdetaljer",
         width: 1600,
         height: 860,
       },
       {
-        src: "/projects/offertgenerator/summary-pdf.png",
+        src: "/projects/offertgenerator/summary-pdf-v2.png",
         alt: "Smart Offertgenerator – summering med summa, moms och totalbelopp",
         title: "Summering och PDF",
         width: 1600,
