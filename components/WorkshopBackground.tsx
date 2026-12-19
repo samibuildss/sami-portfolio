@@ -2,105 +2,362 @@
 
 import { useEffect, useRef } from "react";
 
-type ParticleSeed = {
-  x: number;
-  z: number;
-  speed: number;
-  dir: 1 | -1;
-  phase: number;
-  size: number;
-  brightness: number;
-};
-
-type StreakSeed = {
-  axis: "x" | "z";
-  lane: number;
-  speed: number;
-  offset: number;
-  length: number;
-  dir: 1 | -1;
-};
-
-type ArcSeed = {
-  base: number;
-  amp: number;
-  cycles: number;
-  speed: number;
-  dir: 1 | -1;
-  phase: number;
-  thickness: number;
-  fill: number;
-  crest: number;
-  drift: number;
-  driftSpeed: number;
-};
-
 type Rgb = { r: number; g: number; b: number };
 
-const TAU = Math.PI * 2;
-const CYAN: Rgb = { r: 103, g: 232, b: 249 };
-const CYAN_PALE: Rgb = { r: 160, g: 230, b: 244 };
-const CYAN_DEEP: Rgb = { r: 34, g: 120, b: 138 };
-const WARM: Rgb = { r: 208, g: 204, b: 190 };
-const STATIC_TIME = 16.4;
+type RibbonSpec = {
+  depth: number;
+  base: number;
+  tilt: number;
+  bow: number;
+  amp: [number, number, number];
+  cycles: [number, number, number];
+  speed: [number, number, number];
+  phase: [number, number, number];
+  drift: number;
+  driftSpeed: number;
+  driftPhase: number;
+  width: number;
+  pinch: number;
+  pinchCycles: number;
+  pinchSpeed: number;
+  pinchPhase: number;
+  strands: number;
+  strandWidth: number;
+  strandAlpha: number;
+  bodyAlpha: number;
+  haloAlpha: number;
+  accentAlpha: number;
+  shear: number;
+  color: Rgb;
+  pale: Rgb;
+  timeScale: number;
+};
+
+type MoteSeed = {
+  x: number;
+  y: number;
+  phase: number;
+  speed: number;
+  radius: number;
+  alpha: number;
+};
+
+type RibbonBuffer = {
+  spec: RibbonSpec;
+  x: Float32Array;
+  y: Float32Array;
+  half: Float32Array;
+};
+
+const STATIC_TIME = 9.6;
+
+const DEEP_TEAL: Rgb = { r: 22, g: 92, b: 108 };
+const DEEP_CYAN: Rgb = { r: 48, g: 158, b: 182 };
+const MID_CYAN: Rgb = { r: 72, g: 200, b: 224 };
+const BRIGHT_CYAN: Rgb = { r: 100, g: 224, b: 242 };
+const PALE_CYAN: Rgb = { r: 154, g: 238, b: 250 };
+
+// Global intensity trims keep the ribbons luminous but well below white.
+const BODY_GAIN = 1.75;
+const STRAND_GAIN = 1.75;
+const HALO_GAIN = 1.7;
+const ACCENT_GAIN = 1.7;
 
 const rgba = (color: Rgb, alpha: number) =>
-  `rgba(${color.r},${color.g},${color.b},${alpha.toFixed(3)})`;
+  `rgba(${color.r},${color.g},${color.b},${alpha.toFixed(4)})`;
 
-const PARTICLES_DESKTOP: ParticleSeed[] = [
-  { x: -3.9, z: 0.15, speed: 0.028, dir: 1, phase: 0.2, size: 1.0, brightness: 0.8 },
-  { x: 2.7, z: 0.42, speed: 0.022, dir: -1, phase: 1.8, size: 0.9, brightness: 0.74 },
-  { x: -1.2, z: 0.68, speed: 0.03, dir: 1, phase: 3.1, size: 1.0, brightness: 0.8 },
-  { x: 4.3, z: 0.08, speed: 0.034, dir: -1, phase: 4.4, size: 0.82, brightness: 0.7 },
-  { x: 0.7, z: 0.56, speed: 0.024, dir: 1, phase: 5.3, size: 1.12, brightness: 0.86 },
-  { x: -4.8, z: 0.84, speed: 0.02, dir: -1, phase: 2.6, size: 0.78, brightness: 0.66 },
-  { x: 1.9, z: 0.28, speed: 0.032, dir: 1, phase: 0.9, size: 0.92, brightness: 0.76 },
-  { x: -2.6, z: 0.5, speed: 0.026, dir: -1, phase: 3.8, size: 0.82, brightness: 0.7 },
-  { x: 3.5, z: 0.74, speed: 0.023, dir: 1, phase: 5.8, size: 1.02, brightness: 0.82 },
-  { x: -0.4, z: 0.2, speed: 0.031, dir: -1, phase: 1.1, size: 0.76, brightness: 0.64 },
-  { x: -3.2, z: 0.36, speed: 0.029, dir: 1, phase: 4.9, size: 0.9, brightness: 0.74 },
-  { x: 5.1, z: 0.62, speed: 0.021, dir: -1, phase: 2.2, size: 0.86, brightness: 0.7 },
+const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => ({
+  r: Math.round(a.r + (b.r - a.r) * t),
+  g: Math.round(a.g + (b.g - a.g) * t),
+  b: Math.round(a.b + (b.b - a.b) * t),
+});
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+
+// Five silk ribbons in different depth planes. Their tilts and travelling
+// waves move in opposite directions, so they slowly cross and pass each other.
+const RIBBONS_DESKTOP: RibbonSpec[] = [
+  {
+    depth: 0.05,
+    base: 0.3,
+    tilt: -0.17,
+    bow: 0.03,
+    amp: [0.06, 0.034, 0.014],
+    cycles: [0.6, 1.4, 2.4],
+    speed: [-0.19, 0.28, -0.4],
+    phase: [0.6, 2.1, 0.3],
+    drift: 0.12,
+    driftSpeed: 0.085,
+    driftPhase: 1.4,
+    width: 0.058,
+    pinch: 0.5,
+    pinchCycles: 1.15,
+    pinchSpeed: 0.21,
+    pinchPhase: 0.5,
+    strands: 16,
+    strandWidth: 4,
+    strandAlpha: 0.03,
+    bodyAlpha: 0.04,
+    haloAlpha: 0.052,
+    accentAlpha: 0.026,
+    shear: 0.06,
+    color: DEEP_CYAN,
+    pale: MID_CYAN,
+    timeScale: 0.82,
+  },
+  {
+    depth: 0.36,
+    base: 0.56,
+    tilt: 0.2,
+    bow: -0.05,
+    amp: [0.072, 0.042, 0.018],
+    cycles: [0.68, 1.32, 2.2],
+    speed: [0.23, -0.33, 0.48],
+    phase: [2.4, 0.7, 1.2],
+    drift: 0.14,
+    driftSpeed: 0.105,
+    driftPhase: 2.6,
+    width: 0.07,
+    pinch: 0.55,
+    pinchCycles: 1.05,
+    pinchSpeed: 0.24,
+    pinchPhase: 1.9,
+    strands: 22,
+    strandWidth: 2.3,
+    strandAlpha: 0.042,
+    bodyAlpha: 0.046,
+    haloAlpha: 0.052,
+    accentAlpha: 0.09,
+    shear: 0.1,
+    color: MID_CYAN,
+    pale: PALE_CYAN,
+    timeScale: 0.92,
+  },
+  {
+    depth: 0.7,
+    base: 0.48,
+    tilt: -0.23,
+    bow: -0.03,
+    amp: [0.085, 0.05, 0.02],
+    cycles: [0.62, 1.28, 2.3],
+    speed: [0.27, -0.38, 0.55],
+    phase: [4.0, 2.2, 0.9],
+    drift: 0.16,
+    driftSpeed: 0.125,
+    driftPhase: 0.5,
+    width: 0.086,
+    pinch: 0.55,
+    pinchCycles: 0.95,
+    pinchSpeed: 0.27,
+    pinchPhase: 0.4,
+    strands: 28,
+    strandWidth: 2.1,
+    strandAlpha: 0.052,
+    bodyAlpha: 0.05,
+    haloAlpha: 0.06,
+    accentAlpha: 0.14,
+    shear: 0.12,
+    color: BRIGHT_CYAN,
+    pale: PALE_CYAN,
+    timeScale: 1,
+  },
+  {
+    depth: 0.5,
+    base: 0.27,
+    tilt: 0.05,
+    bow: 0.02,
+    amp: [0.032, 0.022, 0.011],
+    cycles: [0.52, 1.2, 2.1],
+    speed: [0.3, -0.42, 0.6],
+    phase: [0.2, 1.3, 2.0],
+    drift: 0.1,
+    driftSpeed: 0.14,
+    driftPhase: 3.1,
+    width: 0.038,
+    pinch: 0.6,
+    pinchCycles: 1.25,
+    pinchSpeed: 0.3,
+    pinchPhase: 2.5,
+    strands: 16,
+    strandWidth: 1.55,
+    strandAlpha: 0.052,
+    bodyAlpha: 0.04,
+    haloAlpha: 0.042,
+    accentAlpha: 0.17,
+    shear: 0.08,
+    color: BRIGHT_CYAN,
+    pale: PALE_CYAN,
+    timeScale: 1.06,
+  },
+  {
+    depth: 0.88,
+    base: 0.88,
+    tilt: 0.02,
+    bow: 0.05,
+    amp: [0.046, 0.03, 0.014],
+    cycles: [0.55, 1.15, 2.1],
+    speed: [-0.22, 0.34, -0.48],
+    phase: [1.2, 4.2, 2.7],
+    drift: 0.13,
+    driftSpeed: 0.115,
+    driftPhase: 4.4,
+    width: 0.1,
+    pinch: 0.5,
+    pinchCycles: 1.02,
+    pinchSpeed: 0.23,
+    pinchPhase: 2,
+    strands: 24,
+    strandWidth: 2.5,
+    strandAlpha: 0.047,
+    bodyAlpha: 0.046,
+    haloAlpha: 0.062,
+    accentAlpha: 0.12,
+    shear: 0.1,
+    color: BRIGHT_CYAN,
+    pale: PALE_CYAN,
+    timeScale: 0.9,
+  },
 ];
 
-const PARTICLES_MOBILE: ParticleSeed[] = [
-  { x: -3.4, z: 0.2, speed: 0.03, dir: 1, phase: 0.5, size: 1.05, brightness: 0.82 },
-  { x: 2.8, z: 0.5, speed: 0.024, dir: -1, phase: 2.4, size: 0.94, brightness: 0.76 },
-  { x: -0.8, z: 0.7, speed: 0.028, dir: 1, phase: 4.1, size: 1.0, brightness: 0.8 },
-  { x: 4.0, z: 0.12, speed: 0.032, dir: -1, phase: 1.3, size: 0.88, brightness: 0.74 },
-  { x: -2.2, z: 0.38, speed: 0.026, dir: 1, phase: 3.4, size: 0.9, brightness: 0.74 },
-  { x: 1.1, z: 0.86, speed: 0.022, dir: -1, phase: 5.2, size: 0.96, brightness: 0.76 },
-  { x: 4.8, z: 0.72, speed: 0.025, dir: 1, phase: 1.9, size: 0.88, brightness: 0.72 },
+// Portrait keeps the same ribbon language with wider, calmer sweeps that
+// leave the reading column steady and bring motion to the edges and corners.
+const RIBBONS_MOBILE: RibbonSpec[] = [
+  {
+    depth: 0.05,
+    base: 0.22,
+    tilt: -0.08,
+    bow: 0.03,
+    amp: [0.048, 0.028, 0.012],
+    cycles: [0.52, 1.15, 2.1],
+    speed: [-0.2, 0.29, -0.41],
+    phase: [0.7, 2.0, 0.4],
+    drift: 0.13,
+    driftSpeed: 0.09,
+    driftPhase: 1.8,
+    width: 0.062,
+    pinch: 0.5,
+    pinchCycles: 1,
+    pinchSpeed: 0.21,
+    pinchPhase: 0.7,
+    strands: 14,
+    strandWidth: 3.6,
+    strandAlpha: 0.03,
+    bodyAlpha: 0.04,
+    haloAlpha: 0.048,
+    accentAlpha: 0.026,
+    shear: 0.06,
+    color: DEEP_CYAN,
+    pale: MID_CYAN,
+    timeScale: 0.85,
+  },
+  {
+    depth: 0.34,
+    base: 0.37,
+    tilt: 0.16,
+    bow: 0.05,
+    amp: [0.058, 0.034, 0.015],
+    cycles: [0.6, 1.25, 2.2],
+    speed: [-0.22, 0.32, -0.46],
+    phase: [1.6, 0.4, 2.1],
+    drift: 0.15,
+    driftSpeed: 0.11,
+    driftPhase: 3.0,
+    width: 0.064,
+    pinch: 0.55,
+    pinchCycles: 0.95,
+    pinchSpeed: 0.24,
+    pinchPhase: 2.2,
+    strands: 18,
+    strandWidth: 2.4,
+    strandAlpha: 0.04,
+    bodyAlpha: 0.044,
+    haloAlpha: 0.048,
+    accentAlpha: 0.085,
+    shear: 0.1,
+    color: MID_CYAN,
+    pale: PALE_CYAN,
+    timeScale: 0.93,
+  },
+  {
+    depth: 0.7,
+    base: 0.56,
+    tilt: -0.16,
+    bow: -0.03,
+    amp: [0.064, 0.038, 0.017],
+    cycles: [0.5, 1.12, 2.05],
+    speed: [0.25, -0.35, 0.51],
+    phase: [4.0, 2.2, 0.9],
+    drift: 0.17,
+    driftSpeed: 0.13,
+    driftPhase: 0.5,
+    width: 0.09,
+    pinch: 0.55,
+    pinchCycles: 0.9,
+    pinchSpeed: 0.27,
+    pinchPhase: 0.4,
+    strands: 22,
+    strandWidth: 2.1,
+    strandAlpha: 0.05,
+    bodyAlpha: 0.05,
+    haloAlpha: 0.058,
+    accentAlpha: 0.135,
+    shear: 0.12,
+    color: BRIGHT_CYAN,
+    pale: PALE_CYAN,
+    timeScale: 1,
+  },
+  {
+    depth: 0.88,
+    base: 0.985,
+    tilt: 0.04,
+    bow: 0.04,
+    amp: [0.028, 0.02, 0.011],
+    cycles: [0.5, 1.05, 1.95],
+    speed: [-0.22, 0.33, -0.47],
+    phase: [1.3, 4.0, 2.6],
+    drift: 0.14,
+    driftSpeed: 0.12,
+    driftPhase: 4.2,
+    width: 0.092,
+    pinch: 0.48,
+    pinchCycles: 0.95,
+    pinchSpeed: 0.23,
+    pinchPhase: 2.1,
+    strands: 18,
+    strandWidth: 2.4,
+    strandAlpha: 0.05,
+    bodyAlpha: 0.048,
+    haloAlpha: 0.072,
+    accentAlpha: 0.125,
+    shear: 0.1,
+    color: BRIGHT_CYAN,
+    pale: PALE_CYAN,
+    timeScale: 0.93,
+  },
 ];
 
-const STREAKS_DESKTOP: StreakSeed[] = [
-  { axis: "x", lane: 3.0, speed: 0.052, offset: 0.08, length: 0.26, dir: 1 },
-  { axis: "x", lane: -3.2, speed: 0.044, offset: 0.56, length: 0.23, dir: -1 },
-  { axis: "z", lane: -2.0, speed: 0.048, offset: 0.3, length: 0.28, dir: -1 },
-  { axis: "z", lane: 4.1, speed: 0.056, offset: 0.76, length: 0.22, dir: 1 },
+const MOTES_DESKTOP: MoteSeed[] = [
+  { x: 0.76, y: 0.13, phase: 0.4, speed: 0.8, radius: 1.25, alpha: 0.26 },
+  { x: 0.93, y: 0.2, phase: 2.1, speed: 1.05, radius: 1.0, alpha: 0.22 },
+  { x: 0.86, y: 0.36, phase: 4.0, speed: 0.72, radius: 1.4, alpha: 0.24 },
+  { x: 0.98, y: 0.55, phase: 1.2, speed: 0.9, radius: 0.9, alpha: 0.2 },
+  { x: 0.79, y: 0.7, phase: 3.3, speed: 0.84, radius: 1.1, alpha: 0.22 },
+  { x: 0.94, y: 0.86, phase: 5.1, speed: 0.96, radius: 1.3, alpha: 0.24 },
+  { x: 0.55, y: 0.94, phase: 2.8, speed: 0.78, radius: 1.0, alpha: 0.2 },
+  { x: 0.06, y: 0.72, phase: 0.9, speed: 0.88, radius: 1.1, alpha: 0.22 },
+  { x: 0.17, y: 0.07, phase: 5.7, speed: 0.7, radius: 0.9, alpha: 0.18 },
+  { x: 0.67, y: 0.09, phase: 3.9, speed: 1.0, radius: 1.15, alpha: 0.22 },
 ];
 
-const STREAKS_MOBILE: StreakSeed[] = [
-  { axis: "x", lane: 2.6, speed: 0.05, offset: 0.12, length: 0.25, dir: 1 },
-  { axis: "z", lane: -2.2, speed: 0.045, offset: 0.62, length: 0.26, dir: -1 },
+const MOTES_MOBILE: MoteSeed[] = [
+  { x: 0.86, y: 0.06, phase: 0.5, speed: 0.8, radius: 1.2, alpha: 0.24 },
+  { x: 0.94, y: 0.23, phase: 2.4, speed: 1.0, radius: 1.0, alpha: 0.22 },
+  { x: 0.08, y: 0.33, phase: 4.1, speed: 0.74, radius: 1.1, alpha: 0.2 },
+  { x: 0.9, y: 0.5, phase: 1.5, speed: 0.92, radius: 1.0, alpha: 0.2 },
+  { x: 0.94, y: 0.78, phase: 3.4, speed: 0.86, radius: 1.15, alpha: 0.22 },
+  { x: 0.1, y: 0.9, phase: 5.2, speed: 0.78, radius: 1.0, alpha: 0.2 },
 ];
-
-// Large, soft cyan arcs above the horizon. Each layer has its own speed and
-// direction so the sky changes shape through slow overlap instead of flashes.
-const ARCS_DESKTOP: ArcSeed[] = [
-  { base: -0.09, amp: 0.14, cycles: 0.82, speed: 0.18, dir: 1, phase: 0.4, thickness: 0.36, fill: 0.09, crest: 0.2, drift: 0.03, driftSpeed: 0.075 },
-  { base: 0.03, amp: 0.15, cycles: 1.34, speed: 0.24, dir: -1, phase: 2.1, thickness: 0.36, fill: 0.1, crest: 0.22, drift: 0.026, driftSpeed: 0.06 },
-  { base: 0.17, amp: 0.11, cycles: 1.06, speed: 0.31, dir: 1, phase: 4.0, thickness: 0.32, fill: 0.075, crest: 0.17, drift: 0.022, driftSpeed: 0.09 },
-];
-
-const ARCS_MOBILE: ArcSeed[] = [
-  { base: -0.03, amp: 0.11, cycles: 0.9, speed: 0.24, dir: 1, phase: 0.6, thickness: 0.28, fill: 0.1, crest: 0.21, drift: 0.028, driftSpeed: 0.08 },
-  { base: 0.09, amp: 0.115, cycles: 1.3, speed: 0.3, dir: -1, phase: 2.5, thickness: 0.29, fill: 0.11, crest: 0.23, drift: 0.024, driftSpeed: 0.065 },
-  { base: 0.2, amp: 0.09, cycles: 1.05, speed: 0.27, dir: 1, phase: 4.4, thickness: 0.26, fill: 0.085, crest: 0.18, drift: 0.02, driftSpeed: 0.095 },
-];
-
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
 
 export default function WorkshopBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -109,7 +366,7 @@ export default function WorkshopBackground() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const ctx = canvas.getContext("2d", { alpha: true });
+    const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) return;
 
     const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -126,6 +383,8 @@ export default function WorkshopBackground() {
     let time = 0;
     let lastTimestamp = 0;
     let lastDraw = 0;
+    let ribbons: RibbonBuffer[] = [];
+    let motes: MoteSeed[] = [];
 
     let targetScrollY = 0;
     let scrollY = 0;
@@ -139,437 +398,327 @@ export default function WorkshopBackground() {
       lastMove: 0,
     };
 
-    const particles = () =>
-      lowPower ? PARTICLES_MOBILE : PARTICLES_DESKTOP;
-    const streaks = () => (lowPower ? STREAKS_MOBILE : STREAKS_DESKTOP);
-    const arcs = () => (lowPower ? ARCS_MOBILE : ARCS_DESKTOP);
+    const setupScene = () => {
+      const specs = lowPower ? RIBBONS_MOBILE : RIBBONS_DESKTOP;
+      const sampleCount = lowPower ? 40 : 66;
+      ribbons = specs.map((spec) => ({
+        spec,
+        x: new Float32Array(sampleCount),
+        y: new Float32Array(sampleCount),
+        half: new Float32Array(sampleCount),
+      }));
+      motes = lowPower ? MOTES_MOBILE : MOTES_DESKTOP;
+    };
 
     const resize = () => {
       width = Math.max(1, window.innerWidth);
       height = Math.max(1, window.innerHeight);
       lowPower = coarseQuery.matches || width < 768;
       reduced = reduceQuery.matches;
-      dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.35 : 2);
+      dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2);
 
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      setupScene();
+
       if (pointer.x === 0 && pointer.y === 0) {
-        pointer.x = pointer.tx = width * 0.66;
-        pointer.y = pointer.ty = height * 0.42;
+        pointer.x = pointer.tx = width * 0.68;
+        pointer.y = pointer.ty = height * 0.34;
       }
 
       if (reduced) draw(true);
     };
 
-    const drawPool = (
-      cx: number,
-      cy: number,
-      radius: number,
+    const drawGlow = (
+      nx: number,
+      ny: number,
+      radiusX: number,
+      radiusY: number,
+      color: Rgb,
       alpha: number,
     ) => {
-      if (radius <= 0 || alpha <= 0) return;
-      const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-      gradient.addColorStop(0, rgba(CYAN, alpha));
-      gradient.addColorStop(0.34, rgba(CYAN, alpha * 0.62));
-      gradient.addColorStop(0.64, rgba(CYAN, alpha * 0.22));
-      gradient.addColorStop(1, rgba(CYAN, 0));
+      if (alpha <= 0.0005 || radiusX <= 0) return;
+      const cx = nx * width;
+      const cy = ny * height;
+      const ratio = radiusY / radiusX;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, ratio);
+      const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, radiusX);
+      gradient.addColorStop(0, rgba(color, alpha));
+      gradient.addColorStop(0.42, rgba(color, alpha * 0.58));
+      gradient.addColorStop(0.76, rgba(color, alpha * 0.2));
+      gradient.addColorStop(1, rgba(color, 0));
       ctx.fillStyle = gradient;
-      ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+      ctx.fillRect(-radiusX, -radiusX, radiusX * 2, radiusX * 2);
+      ctx.restore();
     };
 
     const draw = (staticMode: boolean, dt = 1 / 60) => {
-      if (!width || !height) return;
+      if (!width || !height || !ribbons.length) return;
 
-      const viewHeight = Math.max(height, 1);
       if (!staticMode) {
-        scrollY += (targetScrollY - scrollY) * (1 - Math.exp(-4.5 * dt));
+        scrollY += (targetScrollY - scrollY) * (1 - Math.exp(-3.8 * dt));
       }
 
-      // The reduced-motion scene is a fixed, composed still independent of
-      // scroll and pointer. The animated scene uses time as its main driver.
       const t = staticMode ? STATIC_TIME : time;
-      const scrollPos = staticMode ? 0 : scrollY;
-      const calm = clamp(1 - scrollPos / (viewHeight * 1.05), 0.62, 1);
-      const parallax = Math.min(scrollPos, viewHeight * 1.6) * 0.042;
-      const waveTime = t + scrollPos * 0.00018;
+      const scrollNorm = staticMode ? 0 : clamp(scrollY / height, 0, 2.4);
+      const calm = 1 - 0.12 * clamp(scrollNorm / 1.6, 0, 1);
 
-      // Auto-drift keeps the light moving on touch screens and when the
-      // pointer is idle. A real mouse takes over briefly while it moves.
+      // Slow auto-drift keeps the light alive on touch screens and while the
+      // pointer rests. A moving mouse briefly takes over, then releases back.
       if (!pointer.active || staticMode) {
-        pointer.tx =
-          width *
-          (0.66 +
-            0.11 * Math.sin(t * 0.085) +
-            0.035 * Math.sin(t * 0.16 + 1.3));
-        pointer.ty = height * (0.42 + 0.07 * Math.cos(t * 0.07));
+        pointer.tx = width * (0.68 + 0.09 * Math.sin(t * 0.075) + 0.03 * Math.sin(t * 0.14 + 1.3));
+        pointer.ty = height * (0.34 + 0.08 * Math.cos(t * 0.06 + 0.4));
       }
-
       if (staticMode) {
         pointer.x = pointer.tx;
         pointer.y = pointer.ty;
       }
 
-      const pointerNX = clamp((pointer.x / width - 0.5) * 2, -1, 1);
-      const pointerNY = clamp((pointer.y / height - 0.5) * 2, -1, 1);
-      const cx = width * 0.5 + (lowPower ? 0 : pointerNX * 22);
-      const horizon = height * 0.42 + parallax - (lowPower ? 0 : pointerNY * 8);
-      const focal = height * 0.95;
-      const camDist = 2.2;
-      const camH = 1.55;
-      const pointerStrength = (pointer.active ? 0.85 : 0.5) * calm;
-      const sigma = lowPower ? 150 : 205;
+      const sigma = lowPower ? 150 : 215;
       const sigma2 = sigma * sigma;
-
-      // Low-frequency travelling waves. Near parts move slightly faster than
-      // the far horizon, which makes the grid roll in layered, calm swells.
-      const waveAt = (x: number, z: number) => {
-        const depth = clamp((z - 0.7) / 13.3, 0, 1);
-        const nearSpeed = 0.62 - depth * 0.24;
-        return (
-          0.26 * Math.sin(x * 0.3 + z * 0.2 + waveTime * nearSpeed) +
-          0.16 *
-            Math.sin(z * 0.4 - waveTime * 0.4 + x * 0.16 + 0.8 + depth * 0.6) +
-          0.08 * Math.sin(x * 0.72 - z * 0.36 + waveTime * 0.9 + 1.7)
-        );
-      };
-
-      const project = (x: number, z: number) => {
-        const scale = focal / (z + camDist);
-        const sway = 0.085 * Math.sin(z * 0.26 + waveTime * 0.19 + 0.6);
-        const wx = x + sway;
-        let sx = cx + wx * scale;
-        let sy = horizon + (camH - waveAt(wx, z)) * scale;
-
-        const dx = sx - pointer.x;
-        const dy = sy - pointer.y;
-        const dist2 = dx * dx + dy * dy;
-        if (dist2 < sigma2 * 6) {
-          const influence = Math.exp(-dist2 / (2 * sigma2)) * pointerStrength;
-          sy +=
-            Math.sin(waveTime * 0.85 + sx * 0.012) * influence * 13 +
-            influence * 5;
-          sx += Math.cos(waveTime * 0.7 + sy * 0.011) * influence * 6;
-        }
-
-        return { x: sx, y: sy, scale };
-      };
-
-      const strokeSegment = (
-        p1: { x: number; y: number },
-        p2: { x: number; y: number },
-        depth: number,
-      ) => {
-        const mx = (p1.x + p2.x) * 0.5;
-        const my = (p1.y + p2.y) * 0.5;
-        const dx = mx - pointer.x;
-        const dy = my - pointer.y;
-        const near = Math.exp(-(dx * dx + dy * dy) / (2 * sigma2));
-        const alpha = (0.09 + depth * 0.145 + near * 0.12) * calm;
-
-        // Muted warm grid far from the light, cyan inside the soft pool.
-        const mix = near * (pointer.active ? 0.9 : 0.6);
-        const r = Math.round(WARM.r - (WARM.r - CYAN.r) * mix);
-        const g = Math.round(WARM.g - (WARM.g - CYAN.g) * mix);
-        const b = Math.round(WARM.b - (WARM.b - CYAN.b) * mix);
-
-        ctx.strokeStyle = `rgba(${r},${g},${b},${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.moveTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.stroke();
-      };
+      const pointerLift = pointer.active ? 18 : 8;
 
       ctx.clearRect(0, 0, width, height);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.globalCompositeOperation = "source-over";
 
-      // 1. Deep graphite-teal depth that gives the dark landscape a horizon.
-      const horizonRatio = clamp(horizon / height, 0.28, 0.78);
-      const depth = ctx.createLinearGradient(0, 0, 0, height);
-      depth.addColorStop(0, "rgba(7, 9, 8, 0)");
-      depth.addColorStop(
-        Math.max(0.02, horizonRatio - 0.16),
-        rgba(CYAN_DEEP, 0.045 * calm),
-      );
-      depth.addColorStop(horizonRatio, rgba(CYAN_DEEP, 0.11 * calm));
-      depth.addColorStop(
-        Math.min(0.98, horizonRatio + 0.2),
-        rgba(CYAN_DEEP, 0.04 * calm),
-      );
-      depth.addColorStop(1, "rgba(6, 8, 7, 0.2)");
-      ctx.fillStyle = depth;
+      // 1. Deep graphite-teal atmosphere.
+      const base = ctx.createLinearGradient(0, 0, 0, height);
+      base.addColorStop(0, "#060a0b");
+      base.addColorStop(0.36, "#081012");
+      base.addColorStop(0.68, "#0a1618");
+      base.addColorStop(1, "#070d0e");
+      ctx.fillStyle = base;
       ctx.fillRect(0, 0, width, height);
 
-      // 2. Two large, low light pools drifting at different calm speeds.
-      drawPool(
-        width *
-          (0.67 +
-            0.14 * Math.sin(t * 0.1 + 0.6) +
-            0.04 * Math.sin(t * 0.19 + 2.1)),
-        horizon - height * (0.1 - 0.06 * Math.cos(t * 0.08 + 0.4)),
-        Math.max(width * 0.55, height * 0.46) *
-          (1 + 0.1 * Math.sin(t * 0.15 + 1.1)),
-        (lowPower ? 0.048 : 0.042) * calm,
+      // 2. Two broad, slowly drifting pools of deep teal light.
+      drawGlow(
+        0.72 + 0.1 * Math.sin(t * 0.058 + 0.8),
+        0.71 + 0.05 * Math.cos(t * 0.05 + 0.2),
+        width * (lowPower ? 0.78 : 0.62) * (1 + 0.04 * Math.sin(t * 0.045 + 1.4)),
+        height * (lowPower ? 0.3 : 0.36),
+        DEEP_TEAL,
+        (lowPower ? 0.12 : 0.1) * calm,
       );
-      drawPool(
-        width * (0.24 + 0.14 * Math.sin(t * 0.07 + 2.3)),
-        horizon + height * (0.22 + 0.06 * Math.cos(t * 0.095 + 0.7)),
-        Math.max(width * 0.42, height * 0.36) *
-          (1 + 0.1 * Math.sin(t * 0.12 + 2.8)),
-        (lowPower ? 0.04 : 0.034) * calm,
+      drawGlow(
+        0.2 + 0.08 * Math.sin(t * 0.05 + 2.6),
+        0.24 + 0.05 * Math.cos(t * 0.046 + 1.1),
+        width * (lowPower ? 0.62 : 0.48),
+        height * 0.3,
+        DEEP_TEAL,
+        (lowPower ? 0.075 : 0.056) * calm,
       );
 
-      // 3. Broad cyan light arcs that slowly roll across the horizon.
-      const arcStep = lowPower ? 20 : 24;
-      for (const arc of arcs()) {
-        const phase = arc.phase + t * arc.speed * arc.dir;
-        const baseY =
-          horizon +
-          height *
-            (arc.base + arc.drift * Math.sin(t * arc.driftSpeed + arc.phase));
-        const breathe = 0.86 + 0.14 * Math.sin(t * 0.115 + arc.phase * 1.4);
-        const amp = height * arc.amp * breathe;
-        const freq = (TAU * arc.cycles) / Math.max(width, 1);
-        const thickness = height * arc.thickness;
+      // 3. Flowing ribbons, from far to near.
+      for (const ribbon of ribbons) {
+        const spec = ribbon.spec;
+        const count = ribbon.x.length;
+        const naturalT = t * spec.timeScale;
+        const phaseT = naturalT + scrollNorm * 0.24;
+        const drift = spec.drift * Math.sin(t * spec.driftSpeed + spec.driftPhase);
+        const xMin = -width * 0.14;
+        const xMax = width * 1.14;
+        const step = (xMax - xMin) / (count - 1);
+        const scrollLift = scrollNorm * (9 + spec.depth * 22);
 
-        const points: Array<{ x: number; y: number }> = [];
-        for (let x = -arcStep; x <= width + arcStep; x += arcStep) {
-          const y =
-            baseY +
-            Math.sin(x * freq + phase) * amp +
-            Math.sin(x * freq * 0.52 - phase * 0.74 + arc.phase * 1.6) *
-              amp *
-              0.44 +
-            Math.sin(x * freq * 1.9 + phase * 0.42 + arc.phase) * amp * 0.13;
-          points.push({ x, y });
+        for (let i = 0; i < count; i++) {
+          const x = xMin + step * i;
+          const xn = (x / width) * 2 - 1;
+          const xw = xn - drift;
+          const p0 = Math.PI * spec.cycles[0] * xw + phaseT * spec.speed[0] + spec.phase[0];
+          const p1 = Math.PI * spec.cycles[1] * xw + phaseT * spec.speed[1] + spec.phase[1];
+          const p2 = Math.PI * spec.cycles[2] * xw + phaseT * spec.speed[2] + spec.phase[2];
+          let y =
+            height *
+            (spec.base +
+              spec.tilt * xw +
+              spec.bow * xw * xw +
+              spec.amp[0] * Math.sin(p0) +
+              spec.amp[1] * Math.sin(p1) +
+              spec.amp[2] * Math.sin(p2));
+          y -= scrollLift;
+
+          const dx = x - pointer.x;
+          const dy = y - pointer.y;
+          const influence = Math.exp(-(dx * dx + dy * dy) / (2 * sigma2));
+          const direction = dy >= 0 ? 1 : -1;
+          y += influence * direction * pointerLift * (0.35 + spec.depth * 0.75) * calm;
+
+          const pinchWave = Math.sin(
+            Math.PI * spec.pinchCycles * xw + t * spec.pinchSpeed + spec.pinchPhase,
+          );
+          const pinchWave2 = Math.sin(
+            Math.PI * spec.pinchCycles * 1.9 * xw - t * spec.pinchSpeed * 0.55 + spec.pinchPhase * 1.3,
+          );
+          const thickness =
+            1 - spec.pinch * 0.5 + spec.pinch * 0.34 * pinchWave + spec.pinch * 0.16 * pinchWave2;
+          const half = Math.max(2, height * spec.width * thickness);
+
+          ribbon.x[i] = x;
+          ribbon.y[i] = y;
+          ribbon.half[i] = half;
         }
 
-        ctx.beginPath();
-        ctx.moveTo(points[0].x, points[0].y);
-        for (const point of points) ctx.lineTo(point.x, point.y);
-        ctx.lineTo(points[points.length - 1].x, baseY + thickness);
-        ctx.lineTo(points[0].x, baseY + thickness);
-        ctx.closePath();
+        const lineColor = spec.color;
+        const widthScale = lowPower ? 0.88 : 1;
+        const glowPulse = 0.9 + 0.1 * Math.sin(t * 0.115 + spec.phase[0] * 0.7);
 
-        const ribbonGradient = ctx.createLinearGradient(
-          0,
-          baseY - amp * 1.45,
-          0,
-          baseY + thickness,
-        );
-        const topAlpha = arc.fill * calm;
-        ribbonGradient.addColorStop(0, rgba(CYAN, topAlpha));
-        ribbonGradient.addColorStop(0.48, rgba(CYAN, topAlpha * 0.55));
-        ribbonGradient.addColorStop(0.85, rgba(CYAN, topAlpha * 0.16));
-        ribbonGradient.addColorStop(1, rgba(CYAN, 0));
-        ctx.fillStyle = ribbonGradient;
-        ctx.fill();
+        // A slow sheen travels along each ribbon so the light gathers and
+        // fades instead of forming flat bands or sharp spots.
+        const sheen = ctx.createLinearGradient(xMin, 0, xMax, 0);
+        sheen.addColorStop(0, rgba(lineColor, 0.55));
+        sheen.addColorStop(0.22, rgba(lineColor, 0.95));
+        sheen.addColorStop(0.46, rgba(lineColor, 0.72));
+        sheen.addColorStop(0.7, rgba(lineColor, 1));
+        sheen.addColorStop(0.88, rgba(lineColor, 0.78));
+        sheen.addColorStop(1, rgba(lineColor, 0.52));
 
-        ctx.beginPath();
-        points.forEach((point, index) => {
-          if (index === 0) ctx.moveTo(point.x, point.y);
-          else ctx.lineTo(point.x, point.y);
-        });
-        ctx.strokeStyle = rgba(CYAN, arc.fill * 0.55 * calm);
-        ctx.lineWidth = lowPower ? 8 : 12;
-        ctx.stroke();
-
-        ctx.beginPath();
-        points.forEach((point, index) => {
-          if (index === 0) ctx.moveTo(point.x, point.y);
-          else ctx.lineTo(point.x, point.y);
-        });
-        ctx.strokeStyle = rgba(CYAN_PALE, arc.crest * calm);
-        ctx.lineWidth = lowPower ? 1.15 : 1.35;
-        ctx.stroke();
-      }
-
-      // 4. Soft light along the horizon, breathing slowly.
-      const hazeRadius = Math.max(width * 0.52, height * 0.42);
-      const hazeX = width * (0.62 + 0.07 * Math.sin(t * 0.085 + 1));
-      const haze = ctx.createRadialGradient(
-        hazeX,
-        horizon,
-        0,
-        hazeX,
-        horizon,
-        hazeRadius,
-      );
-      haze.addColorStop(0, rgba(CYAN, 0.055 * calm));
-      haze.addColorStop(0.4, rgba(CYAN, 0.026 * calm));
-      haze.addColorStop(0.75, rgba(CYAN, 0.007 * calm));
-      haze.addColorStop(1, rgba(CYAN, 0));
-      ctx.fillStyle = haze;
-      ctx.fillRect(0, 0, width, height);
-
-      // 5. Soft light pool around the auto-drifting / pointer position.
-      drawPool(
-        pointer.x,
-        pointer.y,
-        lowPower ? 190 : 280,
-        (pointer.active ? 0.06 : 0.028) * calm,
-      );
-
-      // 6. Perspective grid with slow, travelling waves.
-      ctx.lineWidth = lowPower ? 1.15 : 1.3;
-      const columns = lowPower
-        ? [-4.8, -3.6, -2.4, -1.2, 0, 1.2, 2.4, 3.6, 4.8]
-        : [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
-      const rows = lowPower
-        ? [0.85, 1.3, 1.9, 2.7, 3.7, 4.9, 6.3, 8.1, 10.3, 13]
-        : [
-            0.7, 0.95, 1.25, 1.6, 2.0, 2.5, 3.1, 3.8, 4.6, 5.5, 6.5, 7.6,
-            8.9, 10.4, 12.1, 14,
-          ];
-      const zMin = 0.7;
-      const zMax = 14;
-      const depthSamples = lowPower ? 10 : 22;
-      const xSamples = lowPower ? 10 : 22;
-
-      for (const x of columns) {
-        let prev = project(x, zMin);
-        for (let i = 1; i <= depthSamples; i++) {
-          const z = zMin + ((zMax - zMin) * i) / depthSamples;
-          const next = project(x, z);
-          const depthValue = 1 - (z - zMin) / (zMax - zMin);
-          strokeSegment(prev, next, depthValue);
-          prev = next;
-        }
-      }
-
-      for (const z of rows) {
-        const depthValue = 1 - (z - zMin) / (zMax - zMin);
-        let prev = project(-6, z);
-        for (let i = 1; i <= xSamples; i++) {
-          const x = -6 + (12 * i) / xSamples;
-          const next = project(x, z);
-          strokeSegment(prev, next, depthValue);
-          prev = next;
-        }
-      }
-
-      // 7. Slow light streaks travelling along the grid.
-      for (const streak of streaks()) {
-        const progress = ((t * streak.speed + streak.offset) % 1 + 1) % 1;
-        const headProgress = streak.dir === 1 ? progress : 1 - progress;
-        const tailProgress = clamp(
-          headProgress - streak.dir * streak.length,
-          0,
-          1,
-        );
-        const edgeFade = Math.pow(Math.sin(Math.PI * progress), 0.68);
-        const steps = lowPower ? 6 : 9;
-        const points: Array<{ x: number; y: number }> = [];
-        for (let i = 0; i <= steps; i++) {
-          const f = i / steps;
-          const p = headProgress + (tailProgress - headProgress) * f;
-          if (streak.axis === "x") {
-            points.push(project(-5.6 + p * 11.2, streak.lane));
+        // Soft body: nested translucent bands give feathered edges and a
+        // pale luminous core without blurs and without additive overlap.
+        const bands: Array<[number, number, number]> = [
+          [1, 0.42, 0],
+          [0.8, 0.55, 0.06],
+          [0.58, 0.62, 0.2],
+          [0.34, 0.55, 0.42],
+        ];
+        for (const [bandScale, bandAlpha, paleMix] of bands) {
+          ctx.beginPath();
+          for (let i = 0; i < count; i++) {
+            const px = ribbon.x[i];
+            const py = ribbon.y[i] - ribbon.half[i] * bandScale;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          for (let i = count - 1; i >= 0; i--) {
+            ctx.lineTo(ribbon.x[i], ribbon.y[i] + ribbon.half[i] * bandScale);
+          }
+          ctx.closePath();
+          if (paleMix === 0) {
+            ctx.fillStyle = sheen;
+            ctx.globalAlpha = spec.bodyAlpha * BODY_GAIN * bandAlpha * calm * glowPulse;
+            ctx.fill();
+            ctx.globalAlpha = 1;
           } else {
-            points.push(project(streak.lane, 0.85 + p * 11.4));
+            ctx.fillStyle = rgba(
+              mixRgb(lineColor, spec.pale, paleMix),
+              spec.bodyAlpha * BODY_GAIN * bandAlpha * calm * glowPulse,
+            );
+            ctx.fill();
           }
         }
 
-        for (let i = 0; i < points.length - 1; i++) {
-          const fade = Math.pow(1 - i / (points.length - 1), 1.35) * edgeFade;
-          const mx = (points[i].x + points[i + 1].x) * 0.5;
-          const my = (points[i].y + points[i + 1].y) * 0.5;
-          const dx = mx - pointer.x;
-          const dy = my - pointer.y;
-          const near = Math.exp(-(dx * dx + dy * dy) / (2 * sigma2));
-          const boost = 1 + near * 0.45;
+        // Broad halo around the centreline for a soft, misty glow.
+        ctx.beginPath();
+        for (let i = 0; i < count; i++) {
+          const px = ribbon.x[i];
+          const py = ribbon.y[i];
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        const averageHalf = height * spec.width * 0.8;
+        ctx.strokeStyle = sheen;
+        ctx.globalAlpha = spec.haloAlpha * HALO_GAIN * 0.44 * calm * glowPulse;
+        ctx.lineWidth = averageHalf * 2.8;
+        ctx.stroke();
+        ctx.globalAlpha = spec.haloAlpha * HALO_GAIN * 0.62 * calm * glowPulse;
+        ctx.lineWidth = averageHalf * 1.35;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
 
+        // Parallel silk filaments that breathe and shear gently.
+        for (let s = 0; s < spec.strands; s++) {
+          const v = spec.strands > 1 ? (s / (spec.strands - 1)) * 2 - 1 : 0;
+          const absV = Math.abs(v);
+          const core = 1 - Math.pow(absV, 1.55);
+          const edge = Math.exp(-Math.pow((absV - 0.9) / 0.11, 2));
+          const coreSheen = Math.exp(-Math.pow(v / 0.24, 2));
+          const breathe =
+            1 + 0.07 * Math.sin(t * 0.22 + s * 0.61 + spec.phase[0]);
+          const strandAlpha =
+            (spec.strandAlpha * STRAND_GAIN * (0.34 + 0.66 * core) +
+              spec.accentAlpha *
+                ACCENT_GAIN *
+                (edge * 0.56 + coreSheen * 0.3)) *
+            calm *
+            glowPulse;
+          const mix = clamp(core * 0.2 + edge * 0.55 + coreSheen * 0.3, 0, 1);
+          ctx.strokeStyle = rgba(mixRgb(lineColor, spec.pale, mix), strandAlpha);
+          ctx.lineWidth = spec.strandWidth * widthScale * (0.72 + 0.28 * core);
           ctx.beginPath();
-          ctx.moveTo(points[i].x, points[i].y);
-          ctx.lineTo(points[i + 1].x, points[i + 1].y);
-          ctx.strokeStyle = rgba(CYAN, fade * 0.07 * calm * boost);
-          ctx.lineWidth = lowPower ? 5 : 7;
-          ctx.stroke();
-          ctx.strokeStyle = rgba(
-            CYAN_PALE,
-            fade * 0.34 * calm * Math.min(1.1, boost),
-          );
-          ctx.lineWidth = lowPower ? 1.3 : 1.5;
+          for (let i = 0; i < count; i++) {
+            const px = ribbon.x[i];
+            const shearWave = Math.sin(i * 0.17 + t * 0.15 + spec.phase[1]);
+            const py =
+              ribbon.y[i] +
+              v * ribbon.half[i] * breathe +
+              spec.shear * v * ribbon.half[i] * shearWave;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
           ctx.stroke();
         }
-
-        const head = points[0];
-        const headStrength = edgeFade * calm;
-        ctx.fillStyle = rgba(CYAN, 0.11 * headStrength);
-        ctx.beginPath();
-        ctx.arc(head.x, head.y, lowPower ? 11 : 15, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = rgba(CYAN_PALE, 0.36 * headStrength);
-        ctx.beginPath();
-        ctx.arc(head.x, head.y, lowPower ? 2 : 2.2, 0, TAU);
-        ctx.fill();
       }
 
-      // 8. Soft cyan points drifting at two depths (towards and away).
-      for (const particle of particles()) {
-        const cycle =
-          ((particle.z + t * particle.speed * particle.dir) % 1 + 1) % 1;
-        const z = 0.9 + cycle * 11.8;
-        const wave = waveAt(particle.x, z);
+      // 4. Soft pool of light where the pointer (or its auto-drift) rests.
+      drawGlow(
+        pointer.x / width,
+        pointer.y / height,
+        lowPower ? 190 : 300,
+        lowPower ? 190 : 300,
+        MID_CYAN,
+        (pointer.active ? 0.045 : 0.026) * calm,
+      );
+
+      // 5. Slow drifting motes, mostly in the free areas and at the edges.
+      for (const mote of motes) {
         const x =
-          particle.x +
-          Math.sin(t * 0.18 + particle.phase) * 0.5 +
-          wave * 0.45;
-        const pt = project(x, z);
-
-        const dx = pointer.x - pt.x;
-        const dy = pointer.y - pt.y;
-        const near = Math.exp(-(dx * dx + dy * dy) / (2 * sigma2));
-        const shift = near * (pointer.active ? 0.06 : 0.03) * calm;
-        const px = pt.x + dx * shift;
-        const py = pt.y + dy * shift;
-
-        const edgeFade = Math.sin(Math.PI * cycle);
-        const alpha =
-          (0.24 + particle.brightness * 0.28 + near * 0.12) *
-          edgeFade *
-          calm *
-          (1 - (z / 14) * 0.22);
-        const radius = clamp(
-          pt.scale * 0.0072 * particle.size * (lowPower ? 1.2 : 1.4),
-          1.15,
-          3.6,
-        );
-
-        ctx.fillStyle = rgba(CYAN, alpha * 0.2);
+          width * (mote.x + 0.026 * Math.sin(t * 0.075 * mote.speed + mote.phase));
+        const y =
+          height * (mote.y + 0.03 * Math.cos(t * 0.06 * mote.speed + mote.phase * 1.4));
+        const pulse = 0.62 + 0.38 * Math.sin(t * 0.2 * mote.speed + mote.phase * 2.1);
+        const alpha = mote.alpha * 1.35 * pulse * calm;
+        const radius = mote.radius * (lowPower ? 1.15 : 1);
+        ctx.fillStyle = rgba(MID_CYAN, alpha * 0.26);
         ctx.beginPath();
-        ctx.arc(px, py, radius * 4.6, 0, TAU);
+        ctx.arc(x, y, radius * 4.6, 0, Math.PI * 2);
         ctx.fill();
-
-        ctx.fillStyle = rgba(CYAN_PALE, Math.min(0.56, alpha));
+        ctx.fillStyle = rgba(PALE_CYAN, alpha * 0.82);
         ctx.beginPath();
-        ctx.arc(px, py, radius, 0, TAU);
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 9. Quiet vignette keeps graphite dominant at the edges.
+      // 6. Quiet vignette and a darker lower edge anchor the landscape.
       const vignette = ctx.createRadialGradient(
         width * 0.5,
         height * 0.48,
-        Math.min(width, height) * 0.35,
+        Math.min(width, height) * 0.32,
         width * 0.5,
         height * 0.48,
-        Math.max(width, height) * 0.78,
+        Math.max(width, height) * 0.8,
       );
-      vignette.addColorStop(0, "rgba(7, 9, 8, 0)");
-      vignette.addColorStop(1, "rgba(7, 9, 8, 0.38)");
+      vignette.addColorStop(0, "rgba(4,7,8,0)");
+      vignette.addColorStop(0.7, "rgba(4,7,8,0.1)");
+      vignette.addColorStop(1, "rgba(4,7,8,0.32)");
       ctx.fillStyle = vignette;
       ctx.fillRect(0, 0, width, height);
-      ctx.globalCompositeOperation = "source-over";
+
+      const bottom = ctx.createLinearGradient(0, height * 0.8, 0, height);
+      bottom.addColorStop(0, "rgba(4,7,8,0)");
+      bottom.addColorStop(1, "rgba(4,7,8,0.28)");
+      ctx.fillStyle = bottom;
+      ctx.fillRect(0, height * 0.8, width, height * 0.2);
     };
 
     const frame = (timestamp: number) => {
       if (destroyed || !running) return;
 
-      if (lowPower && timestamp - lastDraw < 33) {
+      if (lowPower && timestamp - lastDraw < 32) {
         rafId = requestAnimationFrame(frame);
         return;
       }
@@ -585,8 +734,6 @@ export default function WorkshopBackground() {
         pointer.active = false;
       }
 
-      // Smooth the pointer follow at the real cadence so the light never
-      // jumps when a mouse stops or an auto-drift resumes.
       const follow = 1 - Math.exp(-1.8 * dt);
       pointer.x += (pointer.tx - pointer.x) * follow;
       pointer.y += (pointer.ty - pointer.y) * follow;
