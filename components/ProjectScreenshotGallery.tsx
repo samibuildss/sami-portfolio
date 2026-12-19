@@ -26,7 +26,7 @@ export default function ProjectScreenshotGallery({
   return (
     <figure className="m-0">
       <div className="mb-3 flex items-start justify-between gap-3">
-        <figcaption className="min-w-0 text-sm font-medium text-zinc-300">
+        <figcaption className="min-w-0 text-sm font-medium text-[#e6e1d3]">
           {active.title}
         </figcaption>
         <div className="flex shrink-0 items-center gap-2">
@@ -47,7 +47,7 @@ export default function ProjectScreenshotGallery({
             </svg>
             Förstora
           </span>
-          <span className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 text-xs font-medium text-zinc-400">
+          <span className="rounded-md border border-[#f4f0e3]/15 bg-[#f4f0e3]/[0.05] px-2 py-0.5 text-xs font-medium text-[#b9b4a4]">
             {safeIndex + 1} / {gallery.length}
           </span>
         </div>
@@ -99,7 +99,7 @@ export default function ProjectScreenshotGallery({
         </div>
       )}
 
-      <p className="mt-3 text-xs text-zinc-500">
+      <p className="mt-3 text-xs text-[#b9b4a4]">
         Skärmdumpar från projektet. Välj bild ovan eller öppna en bild i full
         storlek.
       </p>

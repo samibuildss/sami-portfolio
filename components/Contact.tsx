@@ -10,19 +10,44 @@ const firstStepQuestions = [
 
 export default function Contact() {
   return (
-    <section
-      id="kontakt"
-      className="section-padding scroll-mt-header px-4 sm:px-6 lg:px-8"
-    >
-      <div className="mx-auto max-w-3xl">
+    <section id="kontakt" className="contact-section scroll-mt-header">
+      <div className="contact-inner">
         <ScrollReveal>
-          <div className="contact-card rounded-2xl p-6 sm:p-8">
-            <p className="section-label">Kontakt</p>
-            <h2 className="section-heading mt-3 text-white">
-              Bygger du också med AI?
-            </h2>
+          <div className="contact-top">
+            <p className="eyebrow eyebrow--dark">
+              <span className="eyebrow__num">04</span>
+              Kontakt
+            </p>
+            <span className="contact-top__note">
+              Sami Houtsonen · samidev.se
+            </span>
+          </div>
 
-            <div className="readable-copy mt-5 space-y-4 text-base leading-relaxed text-zinc-300">
+          <h2 className="contact-heading">
+            <span className="contact-heading__row">Vad ska vi</span>
+            <span className="contact-heading__row">
+              <span>bygga?</span>
+              <svg
+                className="contact-arrow"
+                viewBox="0 0 100 100"
+                aria-hidden="true"
+              >
+                <circle cx="50" cy="50" r="48" fill="currentColor" />
+                <path
+                  d="M30 50h36M51 34l16 16-16 16"
+                  fill="none"
+                  strokeWidth={8}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+          </h2>
+        </ScrollReveal>
+
+        <div className="contact-grid">
+          <ScrollReveal>
+            <div className="contact-copy">
               <p>
                 Berätta vad du bygger, var du står och vad du vill testa
                 tillsammans. Det kan vara erfarenhetsutbyte, ett gemensamt
@@ -30,77 +55,93 @@ export default function Contact() {
               </p>
               <p>Du behöver inte ha en färdig plan. Några meningar räcker:</p>
             </div>
+          </ScrollReveal>
 
-            <ul className="mt-4 max-w-2xl space-y-2 text-base leading-relaxed text-zinc-300">
-              {firstStepQuestions.map((item) => (
-                <li key={item} className="flex gap-2">
-                  <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
-                  {item}
+          <ScrollReveal delay={70}>
+            <div className="contact-actions">
+              <ul className="contact-questions">
+                {firstStepQuestions.map((item, index) => (
+                  <li key={item}>
+                    <span aria-hidden="true">0{index + 1}</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              <ul className="contact-buttons">
+                <li>
+                  <a
+                    href={contactLinks.sayHi}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-primary"
+                  >
+                    Mejla via Gmail
+                    <svg
+                      className="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.9}
+                      aria-hidden="true"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M5 12h14M13 6l6 6-6 6"
+                      />
+                    </svg>
+                  </a>
                 </li>
-              ))}
-            </ul>
+                <li>
+                  <a href={contactLinks.mailto} className="btn-secondary">
+                    Öppna i din mejlapp
+                  </a>
+                </li>
+                {isVerifiedSocialLink(socialLinks.github) && (
+                  <li>
+                    <a
+                      href={socialLinks.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-secondary"
+                    >
+                      GitHub
+                    </a>
+                  </li>
+                )}
+                {isVerifiedSocialLink(socialLinks.linkedin) && (
+                  <li>
+                    <a
+                      href={socialLinks.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-secondary"
+                    >
+                      LinkedIn
+                    </a>
+                  </li>
+                )}
+              </ul>
 
-            <ul className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <li>
-                <a
-                  href={contactLinks.sayHi}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary sm:!w-auto"
-                >
-                  Mejla via Gmail
-                </a>
-              </li>
-              <li>
+              <div className="contact-email">
+                <p className="contact-email__label">E-post</p>
                 <a
                   href={contactLinks.mailto}
-                  className="btn-secondary sm:!w-auto"
+                  className="contact-email__link"
                 >
-                  Öppna i din mejlapp
+                  {contactLinks.email}
                 </a>
-              </li>
-              {isVerifiedSocialLink(socialLinks.github) && (
-                <li>
-                  <a
-                    href={socialLinks.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-secondary sm:!w-auto"
-                  >
-                    GitHub
-                  </a>
-                </li>
-              )}
-              {isVerifiedSocialLink(socialLinks.linkedin) && (
-                <li>
-                  <a
-                    href={socialLinks.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-secondary sm:!w-auto"
-                  >
-                    LinkedIn
-                  </a>
-                </li>
-              )}
-            </ul>
+              </div>
 
-            <p className="mt-6 text-sm text-zinc-500">
-              E-post:{" "}
-              <a
-                href={contactLinks.mailto}
-                className="font-medium text-zinc-400 underline-offset-2 hover:text-zinc-300 hover:underline"
-              >
-                {contactLinks.email}
-              </a>
-            </p>
-
-            <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-              Mejla via Gmail öppnar ett nytt mejl i Gmail. Öppna i din mejlapp
-              använder mejlprogrammet på din enhet. Sidan har inget formulär.
-            </p>
-          </div>
-        </ScrollReveal>
+              <p className="contact-note">
+                Mejla via Gmail öppnar ett nytt mejl i Gmail. Öppna i din
+                mejlapp använder mejlprogrammet på din enhet. Sidan har inget
+                formulär.
+              </p>
+            </div>
+          </ScrollReveal>
+        </div>
       </div>
     </section>
   );

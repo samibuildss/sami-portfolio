@@ -1,12 +1,15 @@
 "use client";
 
+import Image from "next/image";
+import { useEffect, useState } from "react";
 import type { Project } from "@/data/projects";
 import { hasLiveLink } from "@/lib/project-links";
 import { projectHref, useProjectDialog } from "@/lib/project-dialog";
 import ProjectDetailModal from "./ProjectDetailModal";
-import ProjectImage from "./ProjectImage";
 import ProjectLinkButton from "./ProjectLinkButton";
 import StatusBadge from "./StatusBadge";
+
+type ProjectCardVariant = "feature" | "showcase" | "compact" | "archive";
 
 function primaryActionLabel(project: Project) {
   if (project.externalLabel) return project.externalLabel;
@@ -14,84 +17,177 @@ function primaryActionLabel(project: Project) {
   return "Läs om projektet";
 }
 
-export function ProjectCard({
+function ProjectCover({
   project,
-  emphasized = false,
+  sizes,
 }: {
   project: Project;
-  emphasized?: boolean;
+  sizes: string;
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const screenshot = project.coverImage ?? project.gallery?.[0];
+
+  return (
+    <div className="project-card__cover">
+      {!screenshot ? (
+        <div className="project-card__fallback">Ingen bild tillgänglig</div>
+      ) : imageFailed ? (
+        <div className="project-card__fallback">Bilden kunde inte laddas</div>
+      ) : (
+        <Image
+          src={screenshot.src}
+          alt={screenshot.alt}
+          fill
+          sizes={sizes}
+          quality={92}
+          className="project-card__image"
+          style={
+            screenshot.coverPosition
+              ? { objectPosition: screenshot.coverPosition }
+              : undefined
+          }
+          onError={() => setImageFailed(true)}
+        />
+      )}
+    </div>
+  );
+}
+
+const COVER_SIZES: Record<ProjectCardVariant, string> = {
+  feature: "(max-width: 1024px) 100vw, 58vw",
+  showcase: "(max-width: 1024px) 100vw, 54vw",
+  compact: "(max-width: 1024px) 100vw, 36vw",
+  archive: "(max-width: 1024px) 100vw, 54vw",
+};
+
+export function ProjectCard({
+  project,
+  number,
+  variant = "showcase",
+  reverse = false,
+  tone = "dark",
+}: {
+  project: Project;
+  number: string;
+  variant?: ProjectCardVariant;
+  reverse?: boolean;
+  tone?: "dark" | "cream";
 }) {
   const { open: modalOpen, openDialog, closeDialog } = useProjectDialog(
     project.id,
   );
+
+  useEffect(() => {
+    const onOpenRequest = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === project.id) openDialog();
+    };
+    window.addEventListener("project-dialog:request-open", onOpenRequest);
+    return () =>
+      window.removeEventListener("project-dialog:request-open", onOpenRequest);
+  }, [openDialog, project.id]);
+
   const hasGallery = Boolean(project.gallery?.length);
   const demoIsLink = hasLiveLink(project.demoUrl);
   const canOpenDetails = hasGallery || demoIsLink;
+  const isFeature = variant === "feature";
+  const isCompact = variant === "compact";
+  const isArchive = variant === "archive";
+  const isCream = tone === "cream" && variant === "feature";
 
-  const openDetails = openDialog;
+  const classes = [
+    "project-card",
+    `project-card--${variant}`,
+    reverse ? "project-card--reverse" : "",
+    isCream ? "project-card--cream" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <>
-      <article
-        className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-white/[0.03] card-hover ${
-          emphasized
-            ? "border-indigo-500/20 ring-1 ring-indigo-500/10"
-            : "border-white/[0.08]"
-        }`}
-      >
-        <div className="relative p-3">
-          <ProjectImage project={project} height="card" />
-          {canOpenDetails && (
+      <article className={classes}>
+        <div className="project-card__media">
+          {!isCompact && !isArchive && (
+            <div className="project-card__media-bar">
+              <span className="project-card__num-tag">{number}</span>
+              {project.projectType && (
+                <span className="project-card__media-type">
+                  {project.projectType}
+                </span>
+              )}
+            </div>
+          )}
+          {canOpenDetails ? (
             <button
               type="button"
-              onClick={openDetails}
+              onClick={openDialog}
               aria-label={`Öppna ${project.name}`}
-              className="absolute inset-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08080c]"
-            />
+              className="project-card__media-btn"
+            >
+              <ProjectCover project={project} sizes={COVER_SIZES[variant]} />
+            </button>
+          ) : (
+            <div className="project-card__media-btn">
+              <ProjectCover project={project} sizes={COVER_SIZES[variant]} />
+            </div>
           )}
         </div>
 
-        <div className="flex flex-1 flex-col px-4 pb-5 pt-1 sm:px-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={project.status} />
-          </div>
-
-          <h3 className="mt-3 text-lg font-bold tracking-tight text-white">
-            {project.name}
-          </h3>
-
-          <dl className="mt-3 flex-1 space-y-3 text-sm leading-relaxed">
-            <div>
-              <dt className="field-label">Problem</dt>
-              <dd className="mt-0.5 text-zinc-300">{project.problem}</dd>
+        <div className="project-card__body">
+          {isCompact ? (
+            <div className="project-card__compact-top">
+              <p className="project-card__number-big">
+                {number}
+                <span>Projekt</span>
+              </p>
+              <StatusBadge status={project.status} />
             </div>
-            <div>
-              <dt className="field-label">Lösning</dt>
-              <dd className="mt-0.5 text-zinc-300">{project.solution}</dd>
+          ) : isArchive ? (
+            <div className="project-card__top">
+              <p className="project-card__number-big">
+                {number}
+                <span>Tidigare</span>
+              </p>
+              <StatusBadge status={project.status} />
             </div>
-          </dl>
+          ) : (
+            <div className="project-card__top">
+              <StatusBadge status={project.status} onLight={isCream} />
+            </div>
+          )}
 
-          <p className="mt-3 text-xs leading-relaxed text-zinc-500">
-            {project.statusNote}
-          </p>
+          <h3 className="project-card__title">{project.name}</h3>
+
+          <p className="project-card__desc">{project.description}</p>
+
+          {isFeature && (
+            <dl className="project-card__facts">
+              <div>
+                <dt>Problem</dt>
+                <dd>{project.problem}</dd>
+              </div>
+              <div>
+                <dt>Lösning</dt>
+                <dd>{project.solution}</dd>
+              </div>
+            </dl>
+          )}
+
+          <p className="project-card__note">{project.statusNote}</p>
 
           {canOpenDetails && (
-            <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <div className="project-card__actions">
               <ProjectLinkButton
-                href={
-                  demoIsLink ? project.demoUrl : projectHref(project.id)
-                }
+                href={demoIsLink ? project.demoUrl : projectHref(project.id)}
                 label={primaryActionLabel(project)}
                 variant="primary"
-                onClick={demoIsLink ? undefined : openDetails}
-                className="!min-h-[44px] !py-2.5 text-sm"
+                onClick={demoIsLink ? undefined : openDialog}
               />
               {project.githubUrl && hasLiveLink(project.githubUrl) && (
                 <ProjectLinkButton
                   href={project.githubUrl}
                   label="GitHub"
                   variant="github"
-                  className="!min-h-[44px] !py-2.5 text-sm"
                 />
               )}
             </div>

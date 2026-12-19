@@ -120,14 +120,14 @@ export default function ProjectDetailModal({
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={project.status} />
                   {project.projectType && (
-                    <span className="text-[11px] font-semibold tracking-wider text-zinc-500 uppercase">
+                    <span className="text-[11px] font-semibold tracking-wider text-[#b9b4a4] uppercase">
                       {project.projectType}
                     </span>
                   )}
                 </div>
                 <h2
                   id="project-detail-title"
-                  className="mt-2.5 text-xl font-bold tracking-tight text-white sm:text-2xl"
+                  className="mt-2.5 text-xl font-bold tracking-tight text-[#f4f0e3] sm:text-2xl"
                 >
                   {project.name}
                 </h2>
@@ -137,7 +137,7 @@ export default function ProjectDetailModal({
                 ref={closeButtonRef}
                 type="button"
                 onClick={handleClose}
-                className="modal-close flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#14141c] text-zinc-400 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+                className="modal-close"
                 aria-label="Stäng projektvyn"
               >
                 <svg
@@ -163,23 +163,23 @@ export default function ProjectDetailModal({
               {project.longDescription ?? project.description}
             </p>
 
-            <p className="mt-3 max-w-2xl rounded-xl border border-white/8 bg-white/[0.03] px-4 py-3 text-xs leading-relaxed text-zinc-400 sm:text-sm">
-              <span className="font-semibold text-zinc-300">Status: </span>
+            <p className="mt-3 max-w-2xl rounded-xl border border-[#f4f0e3]/12 bg-[#f4f0e3]/[0.04] px-4 py-3 text-xs leading-relaxed text-[#b9b4a4] sm:text-sm">
+              <span className="font-semibold text-[#e6e1d3]">Status: </span>
               {project.statusNote}
             </p>
 
             {project.features && project.features.length > 0 && (
               <div className="mt-5">
-                <h3 className="text-xs font-semibold tracking-[0.08em] text-zinc-500 uppercase">
+                <h3 className="font-mono text-[0.65rem] font-medium tracking-[0.1em] text-[#b9b4a4] uppercase">
                   Det här gör den
                 </h3>
                 <ul className="mt-2.5 space-y-1.5">
                   {project.features.map((feature) => (
                     <li
                       key={feature}
-                      className="flex gap-2 text-sm leading-relaxed text-zinc-300"
+                      className="flex gap-2 text-sm leading-relaxed text-[#d3cec0]"
                     >
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d7ff3f]" />
                       {feature}
                     </li>
                   ))}

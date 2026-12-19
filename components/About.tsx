@@ -16,65 +16,94 @@ const interests = [
 
 export default function About() {
   return (
-    <section id="om-mig" className="section-padding scroll-mt-header px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-3xl">
+    <section id="om-mig" className="about-section scroll-mt-header">
+      <div className="about-inner">
         <ScrollReveal>
-          <p className="section-label">Om mig</p>
-          <h2 className="section-heading mt-3 text-white">
-            Vad jag kan bidra med
-          </h2>
-          <p className="section-description readable-copy mt-5">
-            Jag lär mig genom att bygga, testa och förbättra. I ett samarbete
-            kan jag bidra med:
-          </p>
+          <div className="section-meta section-meta--light">
+            <p className="eyebrow eyebrow--dark">
+              <span className="eyebrow__num">03</span>
+              Om mig
+            </p>
+            <span className="section-meta__note">
+              Sami Houtsonen · Egna projekt
+            </span>
+          </div>
         </ScrollReveal>
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-2">
-          <ScrollReveal delay={60}>
-            <article className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 sm:p-6">
-              <h3 className="text-base font-semibold text-white">
-                Så kan jag bidra
-              </h3>
-              <ul className="mt-4 space-y-2">
-                {contribute.map((item) => (
-                  <li
-                    key={item}
-                    className="flex gap-2 text-sm leading-relaxed text-zinc-300"
-                  >
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          </ScrollReveal>
+        <div className="about-grid">
+          <div className="about-heading-col">
+            <ScrollReveal>
+              <h2 className="about-heading">
+                Jag lär mig genom att <span className="about-mark">bygga</span>,
+                testa och förbättra.
+              </h2>
+              <p className="about-lead">
+                I ett samarbete kan jag bidra med:
+              </p>
+              <p className="about-closing">
+                Ett bra första steg kan vara något litet och konkret som vi kan
+                testa, utvärdera och sedan bestämma nästa steg utifrån.
+              </p>
+              <a href="#kontakt" className="about-link">
+                Hör av dig om ett samarbete
+                <svg
+                  className="h-4 w-4"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.9}
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M5 12h14M13 6l6 6-6 6"
+                  />
+                </svg>
+              </a>
+            </ScrollReveal>
+          </div>
 
-          <ScrollReveal delay={100}>
-            <article className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-5 sm:p-6">
-              <h3 className="text-base font-semibold text-white">
-                Särskilt intresserad av
-              </h3>
-              <ul className="mt-4 space-y-2">
-                {interests.map((item) => (
-                  <li
-                    key={item}
-                    className="flex gap-2 text-sm leading-relaxed text-zinc-300"
-                  >
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </article>
-          </ScrollReveal>
+          <div className="about-lists">
+            <ScrollReveal delay={60}>
+              <div className="about-list-block">
+                <h3 className="about-list-title">
+                  <span>01</span>
+                  Så kan jag bidra
+                </h3>
+                <ul className="about-list">
+                  {contribute.map((item, index) => (
+                    <li key={item}>
+                      <span className="about-list__num" aria-hidden="true">
+                        0{index + 1}
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </ScrollReveal>
+
+            <ScrollReveal delay={100}>
+              <div className="about-list-block">
+                <h3 className="about-list-title">
+                  <span>02</span>
+                  Särskilt intresserad av
+                </h3>
+                <ul className="interest-list">
+                  {interests.map((item, index) => (
+                    <li key={item}>
+                      <span className="interest-list__num" aria-hidden="true">
+                        0{index + 1}
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </ScrollReveal>
+          </div>
         </div>
-
-        <ScrollReveal delay={140}>
-          <p className="readable-copy mt-8 text-base leading-relaxed text-zinc-300">
-            Ett bra första steg kan vara något litet och konkret som vi kan
-            testa, utvärdera och sedan bestämma nästa steg utifrån.
-          </p>
-        </ScrollReveal>
       </div>
     </section>
   );

@@ -101,11 +101,11 @@ export default function GarvisDetailModal({
               <StatusBadge status={garvis.status} emphasized />
               <h2
                 id="garvis-detail-title"
-                className="mt-2.5 text-xl font-bold tracking-tight text-white sm:text-2xl"
+                className="mt-2.5 text-xl font-bold tracking-tight text-[#f4f0e3] sm:text-2xl"
               >
                 {garvis.name}
               </h2>
-              <p className="mt-1 text-sm font-medium text-indigo-200/90">
+              <p className="mt-1 text-sm font-medium text-[#d7ff3f]/85">
                 {garvis.subtitle}
               </p>
             </div>
@@ -114,7 +114,7 @@ export default function GarvisDetailModal({
               ref={closeButtonRef}
               type="button"
               onClick={handleClose}
-              className="modal-close flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#14141c] text-zinc-400 transition-colors hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+              className="modal-close"
               aria-label="Stäng GARVIS-information"
             >
               <svg
@@ -158,21 +158,21 @@ function GarvisDetailBody({
     <div className="mt-7 space-y-7 pb-2">
       {sections.map((section) => (
         <section key={section.title}>
-          <h3 className="text-sm font-semibold text-white">{section.title}</h3>
+          <h3 className="text-sm font-semibold text-[#f4f0e3]">{section.title}</h3>
           <ul className="mt-3 space-y-2.5">
             {section.items.map((item) => (
               <li
                 key={item}
-                className="flex gap-2 text-sm leading-relaxed text-zinc-300"
+                className="flex gap-2 text-sm leading-relaxed text-[#d3cec0]"
               >
-                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d7ff3f]" />
                 {item}
               </li>
             ))}
           </ul>
         </section>
       ))}
-      <p className="rounded-xl border border-white/8 bg-white/[0.03] px-4 py-3 text-xs leading-relaxed text-zinc-500 sm:text-sm">
+      <p className="rounded-xl border border-[#f4f0e3]/12 bg-[#f4f0e3]/[0.04] px-4 py-3 text-xs leading-relaxed text-[#b9b4a4] sm:text-sm">
         {readMore.disclaimer}
       </p>
       <div>

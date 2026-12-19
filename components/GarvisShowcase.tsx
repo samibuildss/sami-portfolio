@@ -8,108 +8,139 @@ import StatusBadge from "./StatusBadge";
 
 export default function GarvisShowcase() {
   return (
-    <div id="garvis" className="scroll-mt-header">
-      <ScrollReveal>
-        <article className="garvis-showcase overflow-hidden rounded-2xl border border-indigo-500/25">
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 px-5 py-4 sm:px-7 sm:py-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-indigo-300">
-              Huvudprojekt
+    <section id="garvis" className="garvis-section scroll-mt-header">
+      <div className="garvis-inner">
+        <ScrollReveal>
+          <div className="section-meta">
+            <p className="eyebrow">
+              <span className="eyebrow__num">01</span>
+              Huvudnummer
             </p>
             <StatusBadge status={garvis.status} emphasized />
-          </header>
-
-          <div className="grid lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
-            <GarvisVisual />
-
-            <div className="readable-copy p-6 sm:p-8">
-              <h2 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:sr-only">
-                {garvis.name}
-              </h2>
-              <p className="mt-2 text-sm font-medium text-indigo-200/90 sm:text-base">
-                {garvis.subtitle}
-              </p>
-
-              <dl className="mt-5 space-y-4">
-                <div>
-                  <dt className="field-label">Problem</dt>
-                  <dd className="project-body mt-1 text-sm leading-relaxed sm:text-[0.95rem]">
-                    {garvis.problem}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="field-label">Lösning</dt>
-                  <dd className="project-body mt-1 text-sm leading-relaxed sm:text-[0.95rem]">
-                    {garvis.solution}
-                  </dd>
-                </div>
-              </dl>
-
-              <p className="mt-4 text-sm text-zinc-400">{garvis.motivation}</p>
-              <GarvisReadMoreButton />
-            </div>
           </div>
 
-          <div className="grid gap-0 border-t border-white/8 md:grid-cols-2">
-            <div className="border-b border-white/8 p-5 sm:p-7 md:border-r md:border-b-0">
-              <h3 className="text-sm font-semibold text-white">
-                Fungerande prototyp
-              </h3>
-              <p className="mt-1 text-xs text-zinc-500">
-                Lokalt testad prototyp under utveckling. Ännu inte lanserad
-                som en publik tjänst.
+          <div className="garvis-title-row">
+            <h2 className="garvis-title">
+              {garvis.name}
+              <span className="garvis-title__dot">.</span>
+            </h2>
+          </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={60}>
+          <div className="garvis-hero-grid">
+            <div className="garvis-visual-wrap">
+              <GarvisVisual />
+            </div>
+
+            <aside className="garvis-aside" aria-label="Om GARVIS">
+              <p className="garvis-subtitle">{garvis.subtitle}</p>
+
+              <div className="garvis-aside__block">
+                <p className="mini-label">Problem</p>
+                <p>{garvis.problem}</p>
+              </div>
+
+              <div className="garvis-aside__block">
+                <p className="mini-label">Lösning</p>
+                <p>{garvis.solution}</p>
+              </div>
+
+              <p className="garvis-motivation">{garvis.motivation}</p>
+
+              <GarvisReadMoreButton />
+            </aside>
+          </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={80}>
+          <GarvisFlow />
+        </ScrollReveal>
+
+        <ScrollReveal delay={100}>
+          <div className="garvis-status-grid">
+            <section className="garvis-panel garvis-panel--now">
+              <p className="garvis-panel__kicker">Prototyp · lokalt testad</p>
+              <h3 className="garvis-panel__title">Fungerande prototyp</h3>
+              <p className="garvis-panel__sub">
+                Lokalt testad prototyp under utveckling. Ännu inte lanserad som
+                en publik tjänst.
               </p>
-              <ul className="mt-3 space-y-2">
+              <ul className="garvis-list">
                 {garvis.builtSoFar.map((item) => (
-                  <li
-                    key={item}
-                    className="flex gap-2 text-sm leading-relaxed text-zinc-300"
-                  >
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400" />
+                  <li key={item}>
+                    <span className="garvis-list__mark" aria-hidden="true" />
                     {item}
                   </li>
                 ))}
               </ul>
-            </div>
-            <div className="p-5 sm:p-7">
-              <h3 className="text-sm font-semibold text-white">
+            </section>
+
+            <section className="garvis-panel garvis-panel--next">
+              <p className="garvis-panel__kicker">Planerat</p>
+              <h3 className="garvis-panel__title">
                 Planerat – inte byggt än
               </h3>
-              <p className="mt-1 text-xs text-zinc-500">
+              <p className="garvis-panel__sub">
                 Riktning och utforskning. Inget av detta finns i dag.
               </p>
-              <ul className="mt-3 space-y-2">
+              <ul className="garvis-list">
                 {garvis.direction.map((item) => (
-                  <li
-                    key={item}
-                    className="flex gap-2 text-sm leading-relaxed text-zinc-400"
-                  >
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400/80" />
+                  <li key={item}>
+                    <span className="garvis-list__mark" aria-hidden="true" />
                     {item}
                   </li>
                 ))}
               </ul>
-            </div>
+            </section>
           </div>
 
-          <GarvisFlow />
+          <div className="garvis-limits">
+            <p className="garvis-limits__label">Begränsningar</p>
+            <ul>
+              <li>
+                Mejlsändning är bara simulerad. Inget mejl har skickats på
+                riktigt.
+              </li>
+              <li>
+                Skärmbilder från ett lokalt provat flöde med syntetiska
+                testfiler. Prototypens arbetsnamn är JARVIS, så det namnet syns
+                i gränssnittet.
+              </li>
+              <li>
+                Konceptbilden visar riktningen, inte ett färdigt
+                produktgränssnitt.
+              </li>
+            </ul>
+          </div>
 
-          <div className="readable-copy border-t border-white/8 px-5 py-4 sm:px-7">
-            <p className="text-sm leading-relaxed text-zinc-300">
-              {garvis.closing}
-            </p>
-            <div className="mt-4">
-              <a
-                href={contactLinks.garvis}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary !min-h-[46px] !py-2.5 text-sm sm:!w-auto"
+          <div className="garvis-closing">
+            <p>{garvis.closing}</p>
+            <a
+              href={contactLinks.garvis}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-primary"
+            >
+              Prata GARVIS och samarbete
+              <svg
+                className="h-4 w-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.9}
+                aria-hidden="true"
               >
-                Prata GARVIS och samarbete
-              </a>
-            </div>
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M5 12h14M13 6l6 6-6 6"
+                />
+              </svg>
+            </a>
           </div>
-        </article>
-      </ScrollReveal>
-    </div>
+        </ScrollReveal>
+      </div>
+    </section>
   );
 }

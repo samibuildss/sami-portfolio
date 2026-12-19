@@ -149,10 +149,10 @@ export default function ImageLightbox({
       >
         <div className="lightbox-bar">
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-white sm:text-base">
+            <p className="truncate text-sm font-semibold text-[#f4f0e3] sm:text-base">
               {screenshot.title}
             </p>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-[#b9b4a4]">
               {activeIndex + 1} / {total}
               <span className="hidden sm:inline">
                 {" "}
@@ -181,7 +181,7 @@ export default function ImageLightbox({
               ref={closeButtonRef}
               type="button"
               onClick={onClose}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-zinc-300 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
+              className="modal-close"
               aria-label="Stäng förstorad bild"
             >
               <svg

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
@@ -10,6 +10,11 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
 });
 
@@ -46,7 +51,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08080c",
+  themeColor: "#0b0c0a",
   colorScheme: "dark",
 };
 
@@ -59,7 +64,7 @@ export default function RootLayout({
     <html
       lang="sv"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full overflow-x-hidden antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${bricolage.variable} h-full overflow-x-hidden antialiased`}
     >
       <head>
         {/* Marks that scripts run, so scroll animations never hide content when
@@ -70,7 +75,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full overflow-x-hidden bg-[#08080c] text-zinc-100">
+      <body className="min-h-full overflow-x-hidden bg-[#0b0c0a] text-[#f4f0e3]">
         {children}
       </body>
     </html>

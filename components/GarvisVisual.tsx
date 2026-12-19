@@ -19,26 +19,44 @@ export default function GarvisVisual() {
 
   return (
     <>
-      <figure className="garvis-visual border-b border-white/8 bg-[#0a0a0e] lg:border-r lg:border-b-0">
+      <figure className="garvis-visual">
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="group relative block aspect-video w-full cursor-zoom-in overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0e]"
+          className="garvis-visual__button"
           aria-label="Förstora GARVIS-konceptbilden"
         >
           <Image
             src={garvis.conceptImage.src}
             alt={garvis.conceptImage.alt}
             fill
-            sizes="(max-width: 1024px) 100vw, 42vw"
+            sizes="(max-width: 1024px) 100vw, 780px"
             quality={90}
             priority
-            className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.02]"
+            className="garvis-visual__image"
           />
+          <span className="garvis-visual__hint">
+            Förstora
+            <svg
+              className="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.9}
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M21 21l-4.35-4.35M17 10.5a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0zM10.5 7.5v6M7.5 10.5h6"
+              />
+            </svg>
+          </span>
         </button>
-        <figcaption className="border-t border-white/8 px-4 py-2 text-center text-[11px] leading-snug text-zinc-500 sm:px-5 sm:text-xs">
-          {garvis.conceptImage.caption}
-          <span className="mt-1 block text-zinc-600">Klicka för att förstora.</span>
+        <figcaption className="garvis-visual__caption">
+          <span className="garvis-visual__tag">Konceptbild</span>
+          <span>{garvis.conceptImage.caption}</span>
+          <span className="garvis-visual__click">Klicka för att förstora.</span>
         </figcaption>
       </figure>
 
