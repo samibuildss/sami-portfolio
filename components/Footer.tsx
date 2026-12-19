@@ -1,5 +1,6 @@
 import { contactLinks } from "@/lib/contact";
 import { isVerifiedSocialLink, socialLinks } from "@/lib/social";
+import LogoLink from "./LogoLink";
 
 export default function Footer() {
   const year = new Date().getFullYear();
@@ -9,9 +10,7 @@ export default function Footer() {
       <div className="footer-inner">
         <div className="footer-main">
           <div>
-            <p className="footer-logo">
-              Sami Houtsonen<span aria-hidden="true">.</span>
-            </p>
+            <LogoLink className="footer-logo" />
             <p className="footer-tagline">
               Egna projekt inom AI, agenter och automatisering.
             </p>

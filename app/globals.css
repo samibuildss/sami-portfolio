@@ -149,6 +149,7 @@ button {
   line-height: 1;
   letter-spacing: -0.045em;
   color: var(--cream);
+  text-decoration: none;
   white-space: nowrap;
 }
 
@@ -248,6 +249,7 @@ button {
 }
 
 .mobile-nav__link {
+  position: relative;
   display: flex;
   align-items: baseline;
   gap: 1rem;
@@ -259,6 +261,20 @@ button {
   line-height: 1;
   letter-spacing: -0.035em;
   color: var(--cream);
+  transition: color 0.18s ease;
+}
+
+.mobile-nav__link::before {
+  content: "";
+  position: absolute;
+  left: -1.25rem;
+  top: 50%;
+  width: 4px;
+  height: 0;
+  border-radius: 0 999px 999px 0;
+  background: var(--cyan);
+  transform: translateY(-50%);
+  transition: height 0.18s ease;
 }
 
 .mobile-nav__link span {
@@ -271,6 +287,23 @@ button {
 
 .mobile-nav__link:hover {
   color: var(--cyan);
+}
+
+.mobile-nav__link.is-active {
+  color: var(--cyan);
+  font-weight: 800;
+}
+
+.mobile-nav__link.is-active::before {
+  height: 62%;
+}
+
+.mobile-nav__link.is-active span {
+  padding: 0.18rem 0.42rem;
+  margin: -0.18rem -0.42rem;
+  border-radius: 0.35rem;
+  background: var(--cyan);
+  color: var(--ink);
 }
 
 .mobile-nav .btn-primary {
@@ -2911,12 +2944,17 @@ button {
 }
 
 .footer-logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.08em;
+  width: fit-content;
   font-family: var(--display);
   font-size: 1.45rem;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--cream);
+  text-decoration: none;
 }
 
 .footer-logo span {
@@ -3900,6 +3938,8 @@ html.js .reveal.reveal-visible {
   .btn-project svg,
   .btn-github svg,
   .menu-toggle,
+  .mobile-nav__link,
+  .mobile-nav__link::before,
   .about-link svg,
   .contact-arrow,
   .contact-arrow-link,

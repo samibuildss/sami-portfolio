@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import LogoLink from "./LogoLink";
 
 const navLinks = [
   { href: "#garvis", label: "GARVIS", index: "01" },
@@ -10,15 +10,55 @@ const navLinks = [
   { href: "#kontakt", label: "Kontakt", index: "04" },
 ];
 
+const sectionIds = navLinks.map((link) => link.href.slice(1));
+
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState<string | null>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  // Track which section is currently in view so the mobile menu can show it.
+  // Opening the menu does not scroll the page and does not change the section.
+  useEffect(() => {
+    const updateActiveSection = () => {
+      const header = document.querySelector<HTMLElement>(".site-header");
+      const headerHeight = header?.getBoundingClientRect().height ?? 68;
+      const probe = window.scrollY + headerHeight + 28;
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 2;
+
+      let next: string | null = null;
+      for (const id of sectionIds) {
+        const element = document.getElementById(id);
+        if (!element) continue;
+        const top = element.getBoundingClientRect().top + window.scrollY;
+        if (top <= probe) next = id;
+      }
+      if (atBottom) {
+        const last = [...sectionIds]
+          .reverse()
+          .find((id) => document.getElementById(id));
+        if (last) next = last;
+      }
+
+      setActiveSection((current) => (current === next ? current : next));
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", updateActiveSection, { passive: true });
+    window.addEventListener("resize", updateActiveSection);
+    return () => {
+      window.removeEventListener("scroll", updateActiveSection);
+      window.removeEventListener("resize", updateActiveSection);
+    };
   }, []);
 
   useEffect(() => {
@@ -44,9 +84,10 @@ export default function Header() {
       }`}
     >
       <div className="header-inner">
-        <Link href="/" className="header-logo" aria-label="Till startsidan">
-          Sami Houtsonen<span aria-hidden="true">.</span>
-        </Link>
+        <LogoLink
+          className="header-logo"
+          onNavigate={() => setMenuOpen(false)}
+        />
 
         <nav className="header-nav" aria-label="Huvudnavigation">
           {navLinks.map((link) => (
@@ -98,17 +139,28 @@ export default function Header() {
       {menuOpen && (
         <nav id="mobile-nav" className="mobile-nav" aria-label="Mobilnavigation">
           <div className="mobile-nav__list">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="mobile-nav__link"
-                onClick={() => setMenuOpen(false)}
-              >
-                <span aria-hidden="true">{link.index}</span>
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) => {
+              const sectionId = link.href.slice(1);
+              const isActive = activeSection === sectionId;
+
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className={`mobile-nav__link${
+                    isActive ? " is-active" : ""
+                  }`}
+                  aria-current={isActive ? "location" : undefined}
+                  onClick={() => {
+                    setActiveSection(sectionId);
+                    setMenuOpen(false);
+                  }}
+                >
+                  <span aria-hidden="true">{link.index}</span>
+                  {link.label}
+                </a>
+              );
+            })}
           </div>
           <a
             href="#kontakt"

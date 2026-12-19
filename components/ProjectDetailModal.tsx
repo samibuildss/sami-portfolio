@@ -18,6 +18,11 @@ type ProjectDetailModalProps = {
 const FOCUSABLE =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// History state marker for the lightbox layer above the project dialog. It
+// gives the lightbox its own history entry, so that Back closes only the
+// lightbox and keeps the project dialog open.
+const LIGHTBOX_HISTORY_KEY = "projekt-lightbox";
+
 export default function ProjectDetailModal({
   project,
   isOpen,
@@ -43,6 +48,7 @@ function ProjectDetailDialog({
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const lightboxOpenRef = useRef(false);
+  const galleryIndexRef = useRef(0);
 
   const gallery = project.gallery ?? [];
   const safeGalleryIndex = gallery.length
@@ -53,17 +59,79 @@ function ProjectDetailDialog({
     lightboxOpenRef.current = lightboxIndex !== null;
   }, [lightboxIndex]);
 
+  useEffect(() => {
+    galleryIndexRef.current = safeGalleryIndex;
+  }, [safeGalleryIndex]);
+
+  // Keeps the lightbox in sync with its own history entry. Back and forward
+  // between the lightbox entry and the dialog entry open and close only the
+  // lightbox layer; the dialog stays mounted with its image and scroll.
+  useEffect(() => {
+    const syncFromHistory = () => {
+      const state = window.history.state as Record<string, unknown> | null;
+      const wantsLightbox = state?.[LIGHTBOX_HISTORY_KEY] === project.id;
+      if (wantsLightbox) {
+        setLightboxIndex((current) => current ?? galleryIndexRef.current);
+      } else {
+        setLightboxIndex(null);
+      }
+    };
+
+    syncFromHistory();
+    window.addEventListener("popstate", syncFromHistory);
+    return () => window.removeEventListener("popstate", syncFromHistory);
+  }, [project.id]);
+
   const handleClose = useCallback(() => {
+    const state = window.history.state as Record<string, unknown> | null;
+    if (state?.[LIGHTBOX_HISTORY_KEY] === project.id) {
+      // Close both layers at once if the dialog itself is closed while the
+      // lightbox entry is the current one.
+      setLightboxIndex(null);
+      window.history.go(-2);
+      return;
+    }
+
     setLightboxIndex(null);
     onClose();
-  }, [onClose]);
+  }, [onClose, project.id]);
 
   // The gallery and the lightbox share the same index, so closing the
-  // lightbox keeps the image the visitor last looked at.
+  // lightbox keeps the image the visitor last looked at. Changing image or
+  // zoom level never adds a history entry.
   const handleLightboxChange = useCallback((index: number) => {
     setLightboxIndex(index);
     setGalleryIndex(index);
   }, []);
+
+  const handleOpenLightbox = useCallback(
+    (index: number) => {
+      setGalleryIndex(index);
+      setLightboxIndex(index);
+
+      const current = window.history.state;
+      const state =
+        current && typeof current === "object"
+          ? (current as Record<string, unknown>)
+          : {};
+      if (state[LIGHTBOX_HISTORY_KEY] !== project.id) {
+        window.history.pushState(
+          { ...state, [LIGHTBOX_HISTORY_KEY]: project.id },
+          "",
+          window.location.href,
+        );
+      }
+    },
+    [project.id],
+  );
+
+  const closeLightbox = useCallback(() => {
+    setLightboxIndex(null);
+    const state = window.history.state as Record<string, unknown> | null;
+    if (state?.[LIGHTBOX_HISTORY_KEY] === project.id) {
+      window.history.back();
+    }
+  }, [project.id]);
 
   useEffect(() => {
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
@@ -209,7 +277,7 @@ function ProjectDetailDialog({
                     gallery={gallery}
                     activeIndex={safeGalleryIndex}
                     onActiveIndexChange={setGalleryIndex}
-                    onImageClick={setLightboxIndex}
+                    onImageClick={handleOpenLightbox}
                   />
                 </div>
               )}
@@ -244,7 +312,7 @@ function ProjectDetailDialog({
         <ImageLightbox
           gallery={gallery}
           activeIndex={Math.min(lightboxIndex, gallery.length - 1)}
-          onClose={() => setLightboxIndex(null)}
+          onClose={closeLightbox}
           onChangeIndex={handleLightboxChange}
         />
       )}
