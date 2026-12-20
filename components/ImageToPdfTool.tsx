@@ -8,6 +8,7 @@ import {
   type ChangeEvent,
   type DragEvent,
 } from "react";
+import PdfPreviewViewer from "@/components/PdfPreviewViewer";
 import {
   ACCEPTED_FORMAT_LABEL,
   ACCEPT_INPUT,
@@ -34,7 +35,7 @@ type ToolItem = {
   size: number;
 };
 
-type PdfResult = {
+type PdfPreview = {
   url: string;
   name: string;
   size: number;
@@ -46,7 +47,7 @@ type FocusRequest = {
   fallback?: string;
 };
 
-const STEPS = ["Välj bilder", "Ordra", "Skapa PDF"] as const;
+const STEPS = ["Välj bilder", "Ordra", "Förhandsgranska", "Ladda ned"] as const;
 
 function PlusIcon() {
   return (
@@ -85,6 +86,7 @@ function ArrowIcon({ direction }: { direction: "up" | "down" }) {
 export default function ImageToPdfTool() {
   const [items, setItems] = useState<ToolItem[]>([]);
   const [issues, setIssues] = useState<string[]>([]);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [fileName, setFileName] = useState("bilder-till-pdf");
   const [isAdding, setIsAdding] = useState(false);
@@ -93,12 +95,14 @@ export default function ImageToPdfTool() {
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(
     null,
   );
-  const [result, setResult] = useState<PdfResult | null>(null);
+  const [preview, setPreview] = useState<PdfPreview | null>(null);
+  const [isStale, setIsStale] = useState(false);
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const itemsRef = useRef<ToolItem[]>([]);
-  const resultUrlRef = useRef<string | null>(null);
+  const previewRef = useRef<PdfPreview | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
   const nextIdRef = useRef(0);
   const mountedRef = useRef(true);
   const addingRef = useRef(false);
@@ -108,15 +112,20 @@ export default function ImageToPdfTool() {
     itemsRef.current = items;
   }, [items]);
 
-  // Free the result URL on unmount and stop any PDF work in progress.
+  useEffect(() => {
+    previewRef.current = preview;
+  }, [preview]);
+
+  // Free the PDF URL on unmount and stop any work in progress.
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
       runIdRef.current += 1;
-      if (resultUrlRef.current) {
-        URL.revokeObjectURL(resultUrlRef.current);
-        resultUrlRef.current = null;
+      previewRef.current = null;
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+        previewUrlRef.current = null;
       }
     };
   }, []);
@@ -136,12 +145,20 @@ export default function ImageToPdfTool() {
     }
   }, [focusRequest]);
 
-  const invalidateResult = useCallback(() => {
-    if (resultUrlRef.current) {
-      URL.revokeObjectURL(resultUrlRef.current);
-      resultUrlRef.current = null;
+  const releasePreview = useCallback(() => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
     }
-    setResult(null);
+    previewRef.current = null;
+    setPreview(null);
+    setIsStale(false);
+  }, []);
+
+  const markPreviewStale = useCallback(() => {
+    if (!previewRef.current) return false;
+    setIsStale(true);
+    return true;
   }, []);
 
   const addFiles = useCallback(
@@ -216,8 +233,8 @@ export default function ImageToPdfTool() {
       if (!mountedRef.current) return;
 
       if (accepted.length > 0) {
-        const hadResult = resultUrlRef.current !== null;
-        invalidateResult();
+        const hadPreview = markPreviewStale();
+        setPreviewError(null);
         setItems((previous) => [...previous, ...accepted]);
         const added =
           accepted.length === 1
@@ -229,7 +246,7 @@ export default function ImageToPdfTool() {
             : "";
         setAnnouncement(
           `${added} i sidordningen.${errorNote}${
-            hadResult ? " Skapa en ny PDF." : ""
+            hadPreview ? " Förhandsvisningen är inaktuell – uppdatera den." : ""
           }`,
         );
       } else if (foundIssues.length > 0) {
@@ -242,7 +259,7 @@ export default function ImageToPdfTool() {
 
       if (foundIssues.length > 0) setIssues(foundIssues);
     },
-    [invalidateResult, isAdding, isBuilding],
+    [isAdding, isBuilding, markPreviewStale],
   );
 
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -276,8 +293,8 @@ export default function ImageToPdfTool() {
     if (target < 0 || target >= items.length) return;
 
     const item = items[index];
-    const hadResult = resultUrlRef.current !== null;
-    invalidateResult();
+    const hadPreview = markPreviewStale();
+    setPreviewError(null);
 
     setItems((previous) => {
       const next = [...previous];
@@ -288,7 +305,7 @@ export default function ImageToPdfTool() {
 
     setAnnouncement(
       `${item.name} flyttad till sida ${target + 1}.${
-        hadResult ? " Skapa en ny PDF." : ""
+        hadPreview ? " Förhandsvisningen är inaktuell – uppdatera den." : ""
       }`,
     );
     const directionName = direction === -1 ? "up" : "down";
@@ -304,17 +321,29 @@ export default function ImageToPdfTool() {
     const item = items[index];
     if (!item) return;
 
-    const hadResult = resultUrlRef.current !== null;
-    invalidateResult();
-
+    const hadPreview = previewRef.current !== null;
     const remaining = items.filter((_, itemIndex) => itemIndex !== index);
+    setPreviewError(null);
+
+    if (remaining.length === 0) {
+      releasePreview();
+    } else if (hadPreview) {
+      setIsStale(true);
+    }
+
     setItems(remaining);
     setAnnouncement(
       `${item.name} borttagen. ${
         remaining.length > 0
           ? "Sidanumren är uppdaterade."
           : "Inga bilder återstår."
-      }${hadResult ? " Skapa en ny PDF." : ""}`,
+      }${
+        hadPreview
+          ? remaining.length > 0
+            ? " Förhandsvisningen är inaktuell – uppdatera den."
+            : " Förhandsvisningen togs bort."
+          : ""
+      }`,
     );
     setFocusRequest(
       remaining.length > 0
@@ -325,35 +354,39 @@ export default function ImageToPdfTool() {
 
   const clearAll = () => {
     if (isBuilding || addingRef.current) return;
-    const hadResult = resultUrlRef.current !== null;
-    invalidateResult();
+    const hadPreview = previewRef.current !== null;
+    releasePreview();
+    setPreviewError(null);
     setItems([]);
     setIssues([]);
     setAnnouncement(
-      `Alla bilder borttagna.${hadResult ? " PDF:en togs bort." : ""}`,
+      `Alla bilder borttagna.${hadPreview ? " Förhandsvisningen togs bort." : ""}`,
     );
     setFocusRequest({ selector: "#pdf-image-input" });
   };
 
   const handleFileNameChange = (event: ChangeEvent<HTMLInputElement>) => {
     setFileName(event.target.value);
-    if (resultUrlRef.current) {
-      invalidateResult();
-      setAnnouncement("Filnamnet ändrades. Skapa en ny PDF.");
+    if (previewRef.current) {
+      setIsStale(true);
+      setAnnouncement(
+        "Filnamnet ändrades. Förhandsvisningen är inaktuell – uppdatera den.",
+      );
     }
   };
 
-  const createPdf = async () => {
+  const createPreview = async () => {
     if (!items.length || isBuilding || addingRef.current) return;
 
     const snapshot = items;
     const baseName = sanitizePdfBaseName(fileName);
-    const hadResult = resultUrlRef.current !== null;
-    if (hadResult) invalidateResult();
+    // Release the old preview and its canvas before building the new one.
+    releasePreview();
 
     runIdRef.current += 1;
     const runId = runIdRef.current;
     setIssues([]);
+    setPreviewError(null);
     setIsBuilding(true);
     setProgress({ done: 0, total: snapshot.length });
 
@@ -394,46 +427,41 @@ export default function ImageToPdfTool() {
       setProgress({ done: snapshot.length, total: snapshot.length });
       const blob = buildImagePdf(pages, `${baseName}.pdf`);
       if (!mountedRef.current || runIdRef.current !== runId) return;
+
       const url = URL.createObjectURL(blob);
-      resultUrlRef.current = url;
-      setResult({
+      previewUrlRef.current = url;
+      const nextPreview: PdfPreview = {
         url,
         name: `${baseName}.pdf`,
         size: blob.size,
         pages: pages.length,
-      });
-
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `${baseName}.pdf`;
-      link.style.display = "none";
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
+      };
+      previewRef.current = nextPreview;
+      setPreview(nextPreview);
+      setIsStale(false);
       setAnnouncement(
-        `PDF skapad med ${
+        `Förhandsvisning skapad med ${
           pages.length === 1 ? "1 sida" : `${pages.length} sidor`
-        }. Nedladdningen startade.`,
+        }. Granska den och ladda ned när du vill.`,
       );
     } catch (error) {
-      if (mountedRef.current) {
-        setIssues([
+      if (mountedRef.current && runIdRef.current === runId) {
+        setPreviewError(
           error instanceof Error
             ? error.message
-            : "PDF:en kunde inte skapas. Försök igen.",
-        ]);
-        setAnnouncement("PDF:en kunde inte skapas.");
+            : "Förhandsvisningen kunde inte skapas. Försök igen.",
+        );
+        setAnnouncement("Förhandsvisningen kunde inte skapas.");
       }
     } finally {
-      if (mountedRef.current) {
+      if (mountedRef.current && runIdRef.current === runId) {
         setIsBuilding(false);
         setProgress(null);
       }
     }
   };
 
-  const activeStep = result ? 3 : items.length > 0 ? 2 : 1;
+  const activeStep = preview ? (isStale ? 3 : 4) : items.length > 0 ? 2 : 1;
   const totalSize = items.reduce((sum, item) => sum + item.size, 0);
   const pageCountLabel =
     items.length === 1 ? "1 bild · 1 sida" : `${items.length} bilder · ${items.length} sidor`;
@@ -441,7 +469,13 @@ export default function ImageToPdfTool() {
     ? progress && progress.done < progress.total
       ? `Bearbetar bild ${progress.done + 1} av ${progress.total}…`
       : "Skapar PDF-filen…"
-    : "Skapa och ladda ned PDF";
+    : isStale
+      ? "Uppdatera förhandsvisning"
+      : "Skapa förhandsvisning";
+  const statusLabel =
+    progress && progress.done < progress.total
+      ? `Bearbetar bild ${progress.done + 1} av ${progress.total}…`
+      : "Skapar PDF-filen…";
 
   return (
     <div className="pdf-tool">
@@ -657,13 +691,13 @@ export default function ImageToPdfTool() {
       </section>
 
       {/* Step 3 */}
-      <section className="pdf-panel" aria-labelledby="pdf-step-create">
+      <section className="pdf-panel" aria-labelledby="pdf-step-preview">
         <div className="pdf-panel__head">
-          <h2 id="pdf-step-create" className="pdf-panel__title">
+          <h2 id="pdf-step-preview" className="pdf-panel__title">
             <span className="pdf-panel__num" aria-hidden="true">
               3
             </span>
-            Skapa PDF
+            Förhandsgranska
           </h2>
           <p className="pdf-panel__hint">
             En bild per sida. Proportionerna behålls.
@@ -692,7 +726,7 @@ export default function ImageToPdfTool() {
             type="button"
             className="pdf-create-btn"
             onClick={() => {
-              void createPdf();
+              void createPreview();
             }}
             disabled={items.length === 0 || isBuilding || isAdding}
             aria-busy={isBuilding}
@@ -709,8 +743,9 @@ export default function ImageToPdfTool() {
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14"
+                  d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"
                 />
+                <circle cx="12" cy="12" r="2.6" />
               </svg>
             )}
             {busyLabel}
@@ -722,31 +757,126 @@ export default function ImageToPdfTool() {
           </p>
         </div>
 
-        {result && (
+        {previewError && (
+          <div className="pdf-errors pdf-preview-error" role="alert">
+            <div className="pdf-errors__body">
+              <p className="pdf-errors__title">
+                Förhandsvisningen kunde inte skapas
+              </p>
+              <ul>
+                <li>{previewError}</li>
+              </ul>
+            </div>
+            <button
+              type="button"
+              className="pdf-errors__close"
+              onClick={() => setPreviewError(null)}
+            >
+              Stäng
+            </button>
+          </div>
+        )}
+
+        {isBuilding && (
+          <div className="pdf-preview-loading" role="status" aria-live="polite">
+            <span className="pdf-spinner" aria-hidden="true" />
+            <span>{statusLabel}</span>
+          </div>
+        )}
+
+        {preview ? (
+          <PdfPreviewViewer
+            key={preview.url}
+            url={preview.url}
+            name={preview.name}
+            pages={preview.pages}
+            stale={isStale}
+            onUpdate={() => {
+              void createPreview();
+            }}
+            updateDisabled={isBuilding || isAdding}
+          />
+        ) : !isBuilding && !previewError ? (
+          <p className="pdf-empty pdf-empty--spaced">
+            Förhandsvisningen visas här när du har skapat den.
+          </p>
+        ) : null}
+      </section>
+
+      {/* Step 4 */}
+      <section className="pdf-panel" aria-labelledby="pdf-step-download">
+        <div className="pdf-panel__head">
+          <h2 id="pdf-step-download" className="pdf-panel__title">
+            <span className="pdf-panel__num" aria-hidden="true">
+              4
+            </span>
+            Ladda ned
+          </h2>
+          <p className="pdf-panel__hint">
+            Filen laddas bara ned när du själv klickar.
+          </p>
+        </div>
+
+        {preview && !isStale ? (
           <div className="pdf-result">
             <div>
               <p className="pdf-result__title">PDF:en är klar</p>
               <p className="pdf-result__meta">
-                {result.name} ·{" "}
-                {result.pages === 1 ? "1 sida" : `${result.pages} sidor`} ·{" "}
-                {formatBytes(result.size)}
+                {preview.name} ·{" "}
+                {preview.pages === 1 ? "1 sida" : `${preview.pages} sidor`} ·{" "}
+                {formatBytes(preview.size)}
               </p>
             </div>
             <a
               className="pdf-download-btn"
-              href={result.url}
-              download={result.name}
+              href={preview.url}
+              download={preview.name}
             >
               Ladda ned PDF
             </a>
           </div>
+        ) : preview && isStale ? (
+          <div className="pdf-result pdf-result--stale">
+            <div>
+              <p className="pdf-result__title">
+                Förhandsvisningen är inaktuell
+              </p>
+              <p className="pdf-result__meta">
+                Bildlistan eller filnamnet ändrades efter att förhandsvisningen
+                skapades. Uppdatera förhandsvisningen innan du laddar ned.
+              </p>
+            </div>
+            <div className="pdf-result__actions">
+              <button
+                type="button"
+                className="pdf-download-btn"
+                disabled
+                aria-disabled="true"
+              >
+                Ladda ned PDF
+              </button>
+              <button
+                type="button"
+                className="pdf-update-btn"
+                onClick={() => {
+                  void createPreview();
+                }}
+                disabled={isBuilding || isAdding}
+              >
+                Uppdatera förhandsvisning
+              </button>
+            </div>
+          </div>
+        ) : (
+          <p className="pdf-empty pdf-empty--spaced">
+            Skapa en förhandsvisning först. Sedan kan du ladda ned PDF:en här.
+          </p>
         )}
 
         <p className="pdf-note">
           Bilderna bearbetas bara i din webbläsare och skickas inte till någon
-          server. Inget sparas när du stänger sidan. En PDF får bli högst{" "}
-          {formatBytes(MAX_PDF_BYTES)}. Om nedladdningen inte startar
-          automatiskt kan du använda knappen Ladda ned PDF.
+          server. Inget sparas när du stänger sidan. Förhandsvisningen ritas
+          lokalt i webbläsaren. En PDF får bli högst {formatBytes(MAX_PDF_BYTES)}.
         </p>
       </section>
     </div>

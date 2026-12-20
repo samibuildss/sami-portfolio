@@ -45,19 +45,19 @@ export const projects: Project[] = [
     id: "image-to-pdf-converter",
     name: "Bild till PDF",
     description:
-      "Kvitton och skärmdumpar hamnar lätt huller om buller. Bild till PDF samlar valda bilder i en sorterad PDF direkt i webbläsaren – utan att bilderna laddas upp.",
+      "Kvitton och skärmdumpar hamnar lätt huller om buller. Bild till PDF samlar valda bilder i en sorterad PDF direkt i webbläsaren – med förhandsvisning och utan att bilderna laddas upp.",
     problem: "Kvitton och skärmdumpar hamnar lätt huller om buller.",
     solution:
-      "Webbverktyget samlar valda bilder i en sorterad PDF. Bilderna bearbetas bara i webbläsaren och lämnar aldrig enheten.",
+      "Webbverktyget samlar valda bilder i en sorterad PDF som du kan förhandsgranska innan du laddar ned. Bilderna bearbetas bara i webbläsaren och lämnar aldrig enheten.",
     statusNote:
       "Eget verktyg som jag använder själv – inte en tjänst med kunder. Webbversionen bearbetar bilderna lokalt i webbläsaren.",
     projectType: "Webbverktyg",
     longDescription:
-      "Jag byggde verktyget för att slippa hoppa mellan program när bilder skulle bli en PDF. I webbversionen väljer du bilder, ordnar dem i den ordning du vill ha dem och laddar ned en PDF med en bild per sida. Allt sker i din webbläsare: bilderna laddas inte upp och sparas inte på servern. Det är ett eget verktyg, inte en tjänst med kunder.",
+      "Jag byggde verktyget för att slippa hoppa mellan program när bilder skulle bli en PDF. I webbversionen väljer du bilder, ordnar dem i den ordning du vill ha dem, förhandsgranskar PDF:en och laddar ned den när du själv vill. Allt sker i din webbläsare: bilderna laddas inte upp och sparas inte på servern. Det är ett eget verktyg, inte en tjänst med kunder.",
     features: [
       "Välj flera bilder samtidigt (JPG, PNG, WebP eller BMP)",
       "Ordna sidordningen och ta bort bilder",
-      "Skapa en PDF med en bild per sida",
+      "Förhandsgranska PDF:en innan du laddar ned",
       "Allt sker lokalt i webbläsaren – inga uppladdningar",
     ],
     status: "Eget verktyg",

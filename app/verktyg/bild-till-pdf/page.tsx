@@ -6,14 +6,14 @@ import "./tool.css";
 export const metadata: Metadata = {
   title: "Bild till PDF – gör en PDF av dina bilder | Sami Houtsonen",
   description:
-    "Välj bilder (JPG, PNG, WebP eller BMP), ordna dem och ladda ned en PDF med en bild per sida. Bilderna bearbetas bara i din webbläsare och skickas inte till någon server.",
+    "Välj bilder (JPG, PNG, WebP eller BMP), ordna dem, förhandsgranska PDF:en och ladda ned den när du vill. Bilderna bearbetas bara i din webbläsare och skickas inte till någon server.",
   alternates: {
     canonical: "/verktyg/bild-till-pdf",
   },
   openGraph: {
     title: "Bild till PDF – gör en PDF av dina bilder",
     description:
-      "Välj bilder, ordna dem och ladda ned en PDF. Bilderna stannar i din webbläsare.",
+      "Välj bilder, ordna dem, förhandsgranska PDF:en och ladda ned den. Bilderna stannar i din webbläsare.",
     url: "/verktyg/bild-till-pdf",
     siteName: "samidev.se",
     locale: "sv_SE",
@@ -63,8 +63,8 @@ export default function BildTillPdfPage() {
             Bild till PDF<span aria-hidden="true">.</span>
           </h1>
           <p className="tool-lede">
-            Välj bilder (JPG, PNG, WebP eller BMP), ordna dem i rätt ordning
-            och ladda ned en PDF med en bild per sida.
+            Välj bilder (JPG, PNG, WebP eller BMP), ordna dem i rätt ordning,
+            förhandsgranska PDF:en och ladda ned den när du vill.
           </p>
           <p className="tool-privacy">
             <svg
