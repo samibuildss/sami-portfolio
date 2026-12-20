@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type Rgb = { r: number; g: number; b: number };
 
@@ -50,6 +50,8 @@ type RibbonBuffer = {
 };
 
 const STATIC_TIME = 9.6;
+// Shown only in the temporary ?debugMotion=1 panel. Bump for each motion build.
+const MOTION_CODE_VERSION = "motion-2026-12-20.1";
 
 const DEEP_TEAL: Rgb = { r: 22, g: 92, b: 108 };
 const DEEP_CYAN: Rgb = { r: 48, g: 158, b: 182 };
@@ -445,16 +447,19 @@ const MOTES_MOBILE: MoteSeed[] = [
 export default function WorkshopBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const glintCanvasRef = useRef<HTMLCanvasElement>(null);
+  const manualMotionRef = useRef(false);
+  const enableMotionRef = useRef<(() => void) | null>(null);
+  const [showMotionStart, setShowMotionStart] = useState(false);
+
+  const handleStartMotion = useCallback(() => {
+    manualMotionRef.current = true;
+    setShowMotionStart(false);
+    enableMotionRef.current?.();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const glintCanvas = glintCanvasRef.current;
-    if (!canvas || !glintCanvas) return;
-
-    const ctx = canvas.getContext("2d", { alpha: false });
-    const gctx = glintCanvas.getContext("2d");
-    if (!ctx || !gctx) return;
-
     const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const coarseQuery = window.matchMedia("(pointer: coarse)");
 
@@ -469,8 +474,87 @@ export default function WorkshopBackground() {
     let time = 0;
     let lastTimestamp = 0;
     let lastDraw = 0;
+    let renderedFrames = 0;
+    let lastRenderedAt = 0;
+    let renderError: string | null = null;
+    let stopReason = "";
     let ribbons: RibbonBuffer[] = [];
     let motes: MoteSeed[] = [];
+
+    // Local-only diagnostics for ?debugMotion=1. Nothing is stored or sent.
+    let debugEl: HTMLDivElement | null = null;
+    let debugTimer = 0;
+    const debugEnabled =
+      new URLSearchParams(window.location.search).get("debugMotion") === "1";
+
+    const motionStatus = () => {
+      if (renderError) return "pausad – renderingsfel";
+      if (destroyed) return "pausad – avstängd";
+      if (running) {
+        if (reduced && manualMotionRef.current) {
+          return "igång – manuell start på sidan";
+        }
+        return "igång – prefers-reduced-motion är av";
+      }
+      if (document.hidden || stopReason === "fliken är dold") {
+        return "pausad – fliken är dold";
+      }
+      if (reduced && !manualMotionRef.current) {
+        return "pausad – prefers-reduced-motion";
+      }
+      if (stopReason) return `pausad – ${stopReason}`;
+      return "pausad – väntar på start";
+    };
+
+    const updateDebug = () => {
+      if (!debugEl) return;
+      const since = lastRenderedAt
+        ? `${Math.max(0, Math.round(performance.now() - lastRenderedAt))} ms sedan`
+        : "ingen bildruta än";
+      debugEl.textContent = [
+        `Kodversion: ${MOTION_CODE_VERSION}`,
+        `prefers-reduced-motion: ${reduced ? "reduce" : "no-preference"}`,
+        `visibilityState: ${document.visibilityState}`,
+        `Animation: ${motionStatus()}`,
+        `Bildrutor: ${renderedFrames} (${since})`,
+        `Renderingsfel: ${renderError ?? "inget"}`,
+      ].join("\n");
+    };
+
+    const cleanupDebug = () => {
+      if (debugTimer) window.clearInterval(debugTimer);
+      debugTimer = 0;
+      if (debugEl) {
+        debugEl.remove();
+        debugEl = null;
+      }
+    };
+
+    if (debugEnabled) {
+      debugEl = document.createElement("div");
+      debugEl.id = "motion-debug";
+      debugEl.className = "motion-debug";
+      debugEl.setAttribute("role", "status");
+      debugEl.setAttribute("aria-label", "Rörelsediagnostik");
+      document.body.appendChild(debugEl);
+      updateDebug();
+      debugTimer = window.setInterval(updateDebug, 250);
+    }
+
+    if (!canvas || !glintCanvas) {
+      renderError = "canvas saknas";
+      updateDebug();
+      return () => cleanupDebug();
+    }
+
+    const ctx = canvas.getContext("2d", { alpha: false });
+    const gctx = glintCanvas.getContext("2d");
+    if (!ctx || !gctx) {
+      renderError = "2D-canvas kunde inte skapas";
+      canvas.dataset.glint = "off";
+      updateDebug();
+      return () => cleanupDebug();
+    }
 
     let nextGlintAt = GLINT_FIRST_DELAY;
     let glintTime = 0;
@@ -504,14 +588,30 @@ export default function WorkshopBackground() {
     };
 
     const resize = () => {
-      width = Math.max(1, window.innerWidth);
-      height = Math.max(1, window.innerHeight);
-      lowPower = coarseQuery.matches || width < 768;
       reduced = reduceQuery.matches;
-      dpr = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 2);
+      const nextWidth = Math.max(1, window.innerWidth);
+      const nextHeight = Math.max(1, window.innerHeight);
+      const nextLowPower = coarseQuery.matches || nextWidth < 768;
+      const nextDpr = Math.min(window.devicePixelRatio || 1, nextLowPower ? 1.5 : 2);
+      const pixelW = Math.round(nextWidth * nextDpr);
+      const pixelH = Math.round(nextHeight * nextDpr);
+      const changed =
+        pixelW !== canvas.width ||
+        pixelH !== canvas.height ||
+        nextWidth !== width ||
+        nextHeight !== height ||
+        nextDpr !== dpr ||
+        nextLowPower !== lowPower ||
+        ribbons.length === 0;
 
-      const pixelW = Math.round(width * dpr);
-      const pixelH = Math.round(height * dpr);
+      // Mobile browsers fire resize when the address bar moves. Skip the
+      // scene and canvas reset when the drawing surface is unchanged.
+      if (!changed) return;
+
+      width = nextWidth;
+      height = nextHeight;
+      lowPower = nextLowPower;
+      dpr = nextDpr;
       canvas.width = pixelW;
       canvas.height = pixelH;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -522,15 +622,14 @@ export default function WorkshopBackground() {
 
       setupScene();
       glintEvent = null;
-      canvas.dataset.glint = reduced ? "off" : "idle";
-      if (nextGlintAt < glintTime + 1.2) nextGlintAt = glintTime + 1.2;
+      const motionAllowed = !reduced || manualMotionRef.current;
+      canvas.dataset.glint = motionAllowed ? "idle" : "off";
+      if (nextGlintAt < glintTime + 0.8) nextGlintAt = glintTime + 0.8;
 
       if (pointer.x === 0 && pointer.y === 0) {
         pointer.x = pointer.tx = width * 0.68;
         pointer.y = pointer.ty = height * 0.34;
       }
-
-      if (reduced) draw(true);
     };
 
     const paintGlow = (
@@ -577,7 +676,7 @@ export default function WorkshopBackground() {
         list.push({ x0: left, y0: top, x1: right, y1: bottom });
       };
       const hiddenSelector =
-        "script, style, noscript, template, .skip-link, [aria-hidden='true']";
+        "script, style, noscript, template, .skip-link, .motion-debug, .motion-start, [aria-hidden='true']";
 
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       let node: Node | null;
@@ -827,7 +926,7 @@ export default function WorkshopBackground() {
     };
 
     const updateGlint = (t: number, gNow: number, scrollNorm: number) => {
-      if (reduced) {
+      if (reduced && !manualMotionRef.current) {
         glintEvent = null;
         canvas.dataset.glint = "off";
         return;
@@ -1202,43 +1301,113 @@ export default function WorkshopBackground() {
 
     const frame = (timestamp: number) => {
       if (destroyed || !running) return;
+      rafId = 0;
 
-      if (lowPower && timestamp - lastDraw < 32) {
-        rafId = requestAnimationFrame(frame);
+      try {
+        if (lowPower && lastDraw && timestamp - lastDraw < 32) {
+          rafId = requestAnimationFrame(frame);
+          return;
+        }
+
+        const rawDt = lastTimestamp ? (timestamp - lastTimestamp) / 1000 : 1 / 60;
+        const dt = Math.min(0.05, rawDt);
+        lastTimestamp = timestamp;
+        lastDraw = timestamp;
+        time += dt;
+        glintTime += Math.min(1, rawDt);
+
+        if (pointer.active && timestamp - pointer.lastMove > 2400) {
+          pointer.active = false;
+        }
+
+        const follow = 1 - Math.exp(-1.8 * dt);
+        pointer.x += (pointer.tx - pointer.x) * follow;
+        pointer.y += (pointer.ty - pointer.y) * follow;
+
+        draw(false, dt);
+        renderedFrames += 1;
+        lastRenderedAt = performance.now();
+      } catch (error) {
+        captureError(error);
         return;
       }
 
-      const rawDt = lastTimestamp ? (timestamp - lastTimestamp) / 1000 : 1 / 60;
-      const dt = Math.min(0.05, rawDt);
-      lastTimestamp = timestamp;
-      lastDraw = timestamp;
-      time += dt;
-      glintTime += Math.min(1, rawDt);
-
-      if (pointer.active && timestamp - pointer.lastMove > 2400) {
-        pointer.active = false;
+      if (running && !destroyed) {
+        rafId = requestAnimationFrame(frame);
       }
-
-      const follow = 1 - Math.exp(-1.8 * dt);
-      pointer.x += (pointer.tx - pointer.x) * follow;
-      pointer.y += (pointer.ty - pointer.y) * follow;
-
-      draw(false, dt);
-      rafId = requestAnimationFrame(frame);
     };
 
-    const start = () => {
-      if (destroyed || reduced || running || document.hidden) return;
-      running = true;
-      lastTimestamp = 0;
-      lastDraw = 0;
-      rafId = requestAnimationFrame(frame);
-    };
-
-    const stop = () => {
+    const stop = (reason = "") => {
       running = false;
       if (rafId) cancelAnimationFrame(rafId);
       rafId = 0;
+      if (reason) stopReason = reason;
+      updateDebug();
+    };
+
+    const captureError = (error: unknown) => {
+      if (!renderError) {
+        renderError =
+          error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      }
+      running = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = 0;
+      stopReason = "renderingsfel";
+      updateDebug();
+    };
+
+    const start = () => {
+      if (destroyed || running) return;
+      if (document.hidden) {
+        stopReason = "fliken är dold";
+        updateDebug();
+        return;
+      }
+      if (reduced && !manualMotionRef.current) {
+        stopReason = "prefers-reduced-motion";
+        updateDebug();
+        return;
+      }
+      // Only one frame chain may be active at a time.
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      running = true;
+      stopReason = "";
+      lastTimestamp = 0;
+      lastDraw = 0;
+      rafId = requestAnimationFrame(frame);
+      updateDebug();
+    };
+
+    const drawStaticStill = () => {
+      if (renderError) return;
+      try {
+        draw(true);
+        renderedFrames += 1;
+        lastRenderedAt = performance.now();
+      } catch (error) {
+        captureError(error);
+      }
+    };
+
+    const syncMotionState = () => {
+      if (destroyed) return;
+      if (document.hidden) {
+        stop("fliken är dold");
+        return;
+      }
+      if (!reduced || manualMotionRef.current) {
+        start();
+        return;
+      }
+      glintEvent = null;
+      canvas.dataset.glint = "off";
+      stop("prefers-reduced-motion");
+      drawStaticStill();
+      updateDebug();
     };
 
     const onScroll = () => {
@@ -1246,7 +1415,7 @@ export default function WorkshopBackground() {
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (reduced || event.pointerType === "touch") return;
+      if ((reduced && !manualMotionRef.current) || event.pointerType === "touch") return;
       pointer.tx = event.clientX;
       pointer.ty = event.clientY;
       pointer.active = true;
@@ -1259,60 +1428,98 @@ export default function WorkshopBackground() {
 
     const onVisibilityChange = () => {
       if (document.hidden) {
-        stop();
-      } else if (reduced) {
-        draw(true);
-      } else {
-        start();
+        stop("fliken är dold");
+        return;
       }
+      lastTimestamp = 0;
+      lastDraw = 0;
+      syncMotionState();
+    };
+
+    const onPageShow = () => {
+      lastTimestamp = 0;
+      lastDraw = 0;
+      syncMotionState();
+    };
+
+    const onPageHide = () => {
+      stop("sidan lämnades");
+    };
+
+    const onFocus = () => {
+      if (document.hidden) return;
+      if (!reduced || manualMotionRef.current) start();
     };
 
     const onReduceChange = () => {
       reduced = reduceQuery.matches;
-      if (reduced) {
-        glintEvent = null;
-        canvas.dataset.glint = "off";
-        stop();
-        draw(true);
-      } else {
+      const manual = manualMotionRef.current;
+      setShowMotionStart(reduced && !manual);
+      if (!reduced || manual) {
         canvas.dataset.glint = "idle";
-        nextGlintAt = Math.max(nextGlintAt, glintTime + 1.2);
-        start();
+        if (nextGlintAt < glintTime + 1.2) nextGlintAt = glintTime + 1.2;
       }
+      syncMotionState();
     };
 
     const onResize = () => {
       resize();
+      syncMotionState();
     };
+
+    const enableMotion = () => {
+      if (destroyed) return;
+      manualMotionRef.current = true;
+      setShowMotionStart(false);
+      reduced = reduceQuery.matches;
+      glintEvent = null;
+      nextGlintAt = Math.max(nextGlintAt, glintTime + 1.2);
+      canvas.dataset.glint = "idle";
+      syncMotionState();
+      updateDebug();
+    };
+    enableMotionRef.current = enableMotion;
 
     resize();
     targetScrollY = window.scrollY || 0;
     scrollY = targetScrollY;
-    if (reduced) draw(true);
-    else start();
+    setShowMotionStart(reduced && !manualMotionRef.current);
+    syncMotionState();
 
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerleave", onPointerLeave);
+    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("focus", onFocus);
     document.addEventListener("pointerleave", onPointerLeave);
     document.addEventListener("visibilitychange", onVisibilityChange);
     if (typeof reduceQuery.addEventListener === "function") {
       reduceQuery.addEventListener("change", onReduceChange);
+    } else if (typeof reduceQuery.addListener === "function") {
+      reduceQuery.addListener(onReduceChange);
     }
 
     return () => {
       destroyed = true;
-      stop();
+      stop("avstängd");
+      enableMotionRef.current = null;
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("focus", onFocus);
       document.removeEventListener("pointerleave", onPointerLeave);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       if (typeof reduceQuery.removeEventListener === "function") {
         reduceQuery.removeEventListener("change", onReduceChange);
+      } else if (typeof reduceQuery.removeListener === "function") {
+        reduceQuery.removeListener(onReduceChange);
       }
+      cleanupDebug();
     };
   }, []);
 
@@ -1330,6 +1537,11 @@ export default function WorkshopBackground() {
         aria-hidden="true"
         data-workshop-glint="true"
       />
+      {showMotionStart && (
+        <button type="button" className="motion-start" onClick={handleStartMotion}>
+          Starta bakgrundsrörelsen
+        </button>
+      )}
     </>
   );
 }

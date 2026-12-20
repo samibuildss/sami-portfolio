@@ -67,6 +67,61 @@ main {
   pointer-events: none;
 }
 
+/* Temporary ?debugMotion=1 diagnostics panel; never shown otherwise. */
+.motion-debug {
+  position: fixed;
+  top: calc(var(--header-h) + 0.65rem);
+  left: 0.75rem;
+  z-index: 100;
+  max-width: min(21rem, calc(100vw - 1.5rem));
+  padding: 0.6rem 0.72rem;
+  border: 1px solid rgba(103, 232, 249, 0.42);
+  border-radius: 0.55rem;
+  background: rgba(7, 10, 11, 0.94);
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Explicit page-only motion choice when reduced motion is active. */
+.motion-start {
+  position: fixed;
+  right: 0.75rem;
+  bottom: calc(0.9rem + env(safe-area-inset-bottom, 0px));
+  left: 0.75rem;
+  z-index: 90;
+  min-height: 46px;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid var(--cyan);
+  border-radius: 0.85rem;
+  background: var(--cyan);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.motion-start:active {
+  transform: translateY(1px);
+}
+
+@media (min-width: 640px) {
+  .motion-start {
+    right: auto;
+    bottom: 1.25rem;
+    left: 1.25rem;
+    width: auto;
+  }
+}
+
 ::selection {
   background: var(--cyan);
   color: var(--ink);
