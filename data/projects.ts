@@ -32,6 +32,8 @@ export type Project = {
   demoUrl: string;
   githubUrl?: string;
   externalLabel?: string;
+  /** Browser tool that opens directly from the card and the project dialog. */
+  toolUrl?: string;
   tier: ProjectTier;
   gradient: string;
   coverImage?: ProjectScreenshot;
@@ -58,6 +60,7 @@ export const projects: Project[] = [
       "Exportera alla bilder till en PDF",
     ],
     status: "Eget verktyg",
+    toolUrl: "/verktyg/bild-till-pdf",
     demoUrl: "#",
     tier: "featured",
     gradient: "from-rose-600/25 via-red-500/10 to-zinc-600/25",

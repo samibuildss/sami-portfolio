@@ -253,6 +253,34 @@ function ProjectDetailDialog({
 
                 <p className="project-status-note">{project.statusNote}</p>
 
+                {project.toolUrl && (
+                  <div className="flex flex-col items-start gap-1.5">
+                    <a
+                      href={project.toolUrl}
+                      className="btn-primary min-h-[44px] px-4 py-2.5 text-[0.84rem]"
+                    >
+                      Öppna verktyget
+                      <svg
+                        className="h-4 w-4"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.9}
+                        aria-hidden="true"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M5 12h14M13 6l6 6-6 6"
+                        />
+                      </svg>
+                    </a>
+                    <p className="text-[0.78rem] leading-relaxed text-[#b9b4a4]">
+                      Fungerar i webbläsaren. Bilderna stannar på din enhet.
+                    </p>
+                  </div>
+                )}
+
                 {features.length > 0 && (
                   <div className="project-modal__features">
                     <h3 className="modal-section-label">Det här gör den</h3>

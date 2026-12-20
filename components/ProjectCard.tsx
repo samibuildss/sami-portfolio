@@ -174,14 +174,23 @@ export function ProjectCard({
 
           <p className="project-card__note">{project.statusNote}</p>
 
-          {canOpenDetails && (
+          {(canOpenDetails || project.toolUrl) && (
             <div className="project-card__actions">
-              <ProjectLinkButton
-                href={demoIsLink ? project.demoUrl : projectHref(project.id)}
-                label={primaryActionLabel(project)}
-                variant="primary"
-                onClick={demoIsLink ? undefined : openDialog}
-              />
+              {canOpenDetails && (
+                <ProjectLinkButton
+                  href={demoIsLink ? project.demoUrl : projectHref(project.id)}
+                  label={primaryActionLabel(project)}
+                  variant="primary"
+                  onClick={demoIsLink ? undefined : openDialog}
+                />
+              )}
+              {project.toolUrl && (
+                <ProjectLinkButton
+                  href={project.toolUrl}
+                  label="Öppna verktyget"
+                  variant="secondary"
+                />
+              )}
               {project.githubUrl && hasLiveLink(project.githubUrl) && (
                 <ProjectLinkButton
                   href={project.githubUrl}
