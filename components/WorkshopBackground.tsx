@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 type Rgb = { r: number; g: number; b: number };
 
-type RibbonSpec = {
+type BandSpec = {
   depth: number;
   base: number;
   tilt: number;
@@ -17,10 +17,10 @@ type RibbonSpec = {
   driftSpeed: number;
   driftPhase: number;
   width: number;
-  pinch: number;
-  pinchCycles: number;
-  pinchSpeed: number;
-  pinchPhase: number;
+  twist: number;
+  twistCycles: number;
+  twistSpeed: number;
+  twistPhase: number;
   strands: number;
   strandWidth: number;
   strandAlpha: number;
@@ -33,6 +33,13 @@ type RibbonSpec = {
   timeScale: number;
 };
 
+type BandBuffer = {
+  spec: BandSpec;
+  x: Float32Array;
+  y: Float32Array;
+  half: Float32Array;
+};
+
 type MoteSeed = {
   x: number;
   y: number;
@@ -42,16 +49,40 @@ type MoteSeed = {
   alpha: number;
 };
 
-type RibbonBuffer = {
-  spec: RibbonSpec;
-  x: Float32Array;
-  y: Float32Array;
-  half: Float32Array;
+type Pt = [number, number];
+
+type StreamSpec = {
+  points: [Pt, Pt, Pt, Pt];
+  period: number;
+  phase: number;
+  tail: number;
+  width: number;
+  still: number;
+  gain: number;
 };
 
-const STATIC_TIME = 9.6;
+type StreamPath = StreamSpec & { length: number };
+
+type WaveState = {
+  cycleT: number;
+  active: boolean;
+  frontNorm: number;
+  energy: number;
+  unfold: number;
+};
+
+type PointerState = {
+  x: number;
+  y: number;
+  tx: number;
+  ty: number;
+  active: boolean;
+  lastMove: number;
+};
+
+const STATIC_TIME = 3.4;
 // Shown only in the temporary ?debugMotion=1 panel. Bump for each motion build.
-const MOTION_CODE_VERSION = "motion-2026-12-20.1";
+const MOTION_CODE_VERSION = "motion-2026-12-20.2";
 
 const DEEP_TEAL: Rgb = { r: 22, g: 92, b: 108 };
 const DEEP_CYAN: Rgb = { r: 48, g: 158, b: 182 };
@@ -59,16 +90,20 @@ const MID_CYAN: Rgb = { r: 72, g: 200, b: 224 };
 const BRIGHT_CYAN: Rgb = { r: 100, g: 224, b: 242 };
 const PALE_CYAN: Rgb = { r: 154, g: 238, b: 250 };
 const PEARL_WHITE: Rgb = { r: 224, g: 250, b: 255 };
+const NIGHT_INK: Rgb = { r: 6, g: 10, b: 11 };
 
-// Raise the ribbon motion above the earlier slow drift so shapes and
-// positions change clearly within one to two seconds.
-const MOTION_GAIN = 2.2;
+// The new landscape moves with clear shape changes and a recurring wave.
+const MOTION_GAIN = 1.9;
+const BODY_GAIN = 2.0;
+const STRAND_GAIN = 1.85;
+const HALO_GAIN = 1.85;
+const ACCENT_GAIN = 1.85;
 
-// Global intensity trims keep the ribbons luminous but well below white.
-const BODY_GAIN = 1.75;
-const STRAND_GAIN = 1.75;
-const HALO_GAIN = 1.7;
-const ACCENT_GAIN = 1.7;
+// Rhythm: a soft wave leaves the ring, runs through the bands, then calm.
+const WAVE_START = 0.7;
+const WAVE_PERIOD = 11.5;
+const WAVE_TRAVEL = 3.6;
+const UNFOLD_TIME = 6.4;
 
 const rgba = (color: Rgb, alpha: number) =>
   `rgba(${color.r},${color.g},${color.b},${alpha.toFixed(4)})`;
@@ -82,371 +117,498 @@ const mixRgb = (a: Rgb, b: Rgb, t: number): Rgb => ({
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
-type Blocker = { x0: number; y0: number; x1: number; y1: number };
-
-type GlintEvent = {
-  ribbonIndex: number;
-  startX: number;
-  endX: number;
-  startedAt: number;
-  duration: number;
-  pathX0: number;
-  pathStep: number;
-  pathY: Float32Array;
-};
-
-// A short, single glint travels inside one ribbon in a free area, then rests.
-const GLINT_FIRST_DELAY = 1.2;
-const GLINT_DURATION = 2.4;
-const GLINT_INTERVALS = [6.8, 8.1, 7.2, 8.6, 7.6, 6.5];
-const GLINT_TRAIL_DESKTOP = 140;
-const GLINT_TRAIL_MOBILE = 88;
-
 const smoothstep01 = (value: number) => {
   const x = clamp(value, 0, 1);
   return x * x * (3 - 2 * x);
 };
 
-// Ribbon centreline without the pointer lift, used to plan a safe glint path.
-const ribbonSampleY = (
-  spec: RibbonSpec,
-  x: number,
-  w: number,
-  h: number,
-  t: number,
-  scrollNorm: number,
-) => {
-  const xn = (x / w) * 2 - 1;
-  const mt = t * MOTION_GAIN;
-  const phaseT = mt * spec.timeScale + scrollNorm * 0.24;
-  const drift = spec.drift * Math.sin(mt * spec.driftSpeed + spec.driftPhase);
-  const xw = xn - drift;
-  const p0 = Math.PI * spec.cycles[0] * xw + phaseT * spec.speed[0] + spec.phase[0];
-  const p1 = Math.PI * spec.cycles[1] * xw + phaseT * spec.speed[1] + spec.phase[1];
-  const p2 = Math.PI * spec.cycles[2] * xw + phaseT * spec.speed[2] + spec.phase[2];
-  return (
-    h *
-      (spec.base +
-        spec.tilt * xw +
-        spec.bow * xw * xw +
-        spec.amp[0] * Math.sin(p0) +
-        spec.amp[1] * Math.sin(p1) +
-        spec.amp[2] * Math.sin(p2)) -
-    scrollNorm * (9 + spec.depth * 22)
-  );
+const getWaveState = (t: number): WaveState => {
+  const cycleT =
+    (((t - WAVE_START) % WAVE_PERIOD) + WAVE_PERIOD) % WAVE_PERIOD;
+  const active = cycleT < WAVE_TRAVEL;
+  const frontNorm = active ? cycleT / WAVE_TRAVEL : 0;
+  const energy = active
+    ? Math.pow(Math.sin(Math.PI * frontNorm), 0.8)
+    : 0;
+  const unfold = Math.sin(Math.PI * clamp(cycleT / UNFOLD_TIME, 0, 1));
+  return { cycleT, active, frontNorm, energy, unfold };
 };
 
-// Half thickness of a ribbon at x, used to let the glint travel inside the
-// body of the band (offset from the centreline) while avoiding text.
-const ribbonHalfAt = (
-  spec: RibbonSpec,
-  x: number,
-  w: number,
-  h: number,
-  t: number,
-) => {
-  const xn = (x / w) * 2 - 1;
-  const mt = t * MOTION_GAIN;
-  const drift = spec.drift * Math.sin(mt * spec.driftSpeed + spec.driftPhase);
-  const xw = xn - drift;
-  const pinchWave = Math.sin(
-    Math.PI * spec.pinchCycles * xw + mt * spec.pinchSpeed + spec.pinchPhase,
-  );
-  const pinchWave2 = Math.sin(
-    Math.PI * spec.pinchCycles * 1.9 * xw - mt * spec.pinchSpeed * 0.55 + spec.pinchPhase * 1.3,
-  );
-  const thickness =
-    1 - spec.pinch * 0.5 + spec.pinch * 0.34 * pinchWave + spec.pinch * 0.16 * pinchWave2;
-  return Math.max(2, h * spec.width * thickness);
+const cubicAt = (pts: [Pt, Pt, Pt, Pt], p: number): Pt => {
+  const q = 1 - p;
+  const a = q * q * q;
+  const b = 3 * q * q * p;
+  const c = 3 * q * p * p;
+  const d = p * p * p;
+  return [
+    a * pts[0][0] + b * pts[1][0] + c * pts[2][0] + d * pts[3][0],
+    a * pts[0][1] + b * pts[1][1] + c * pts[2][1] + d * pts[3][1],
+  ];
 };
 
-// Five silk ribbons in different depth planes. Their tilts and travelling
-// waves move in opposite directions, so they slowly cross and pass each other.
-const RIBBONS_DESKTOP: RibbonSpec[] = [
+const cubicLength = (pts: [Pt, Pt, Pt, Pt]) => {
+  let len = 0;
+  let prev = cubicAt(pts, 0);
+  for (let i = 1; i <= 24; i++) {
+    const cur = cubicAt(pts, i / 24);
+    len += Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+    prev = cur;
+  }
+  return Math.max(1, len);
+};
+
+const paintGlow = (
+  target: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radiusX: number,
+  radiusY: number,
+  color: Rgb,
+  alpha: number,
+) => {
+  if (alpha <= 0.0005 || radiusX <= 0) return;
+  const ratio = radiusY / radiusX;
+  target.save();
+  target.translate(cx, cy);
+  target.scale(1, ratio);
+  const gradient = target.createRadialGradient(0, 0, 0, 0, 0, radiusX);
+  gradient.addColorStop(0, rgba(color, alpha));
+  gradient.addColorStop(0.42, rgba(color, alpha * 0.58));
+  gradient.addColorStop(0.76, rgba(color, alpha * 0.2));
+  gradient.addColorStop(1, rgba(color, 0));
+  target.fillStyle = gradient;
+  target.fillRect(-radiusX, -radiusX, radiusX * 2, radiusX * 2);
+  target.restore();
+};
+
+// Wide, expressive light bands in distinct depth planes. Amplitudes, twist
+// and speeds are all larger than the earlier calm version.
+const BANDS_DESKTOP: BandSpec[] = [
   {
-    depth: 0.05,
-    base: 0.3,
-    tilt: -0.17,
-    bow: 0.03,
-    amp: [0.06, 0.034, 0.014],
-    cycles: [0.6, 1.4, 2.4],
-    speed: [-0.19, 0.28, -0.4],
-    phase: [0.6, 2.1, 0.3],
-    drift: 0.12,
-    driftSpeed: 0.085,
-    driftPhase: 1.4,
-    width: 0.058,
-    pinch: 0.5,
-    pinchCycles: 1.15,
-    pinchSpeed: 0.21,
-    pinchPhase: 0.5,
-    strands: 16,
-    strandWidth: 4,
-    strandAlpha: 0.03,
-    bodyAlpha: 0.04,
-    haloAlpha: 0.052,
-    accentAlpha: 0.026,
-    shear: 0.06,
+    depth: 0.04,
+    base: 0.24,
+    tilt: -0.2,
+    bow: 0.05,
+    amp: [0.075, 0.042, 0.02],
+    cycles: [0.58, 1.35, 2.35],
+    speed: [-0.3, 0.42, -0.6],
+    phase: [0.5, 2.0, 0.9],
+    drift: 0.16,
+    driftSpeed: 0.11,
+    driftPhase: 1.3,
+    width: 0.07,
+    twist: 0.62,
+    twistCycles: 1.15,
+    twistSpeed: 0.34,
+    twistPhase: 0.5,
+    strands: 10,
+    strandWidth: 3.4,
+    strandAlpha: 0.035,
+    bodyAlpha: 0.05,
+    haloAlpha: 0.065,
+    accentAlpha: 0.035,
+    shear: 0.1,
     color: DEEP_CYAN,
     pale: MID_CYAN,
-    timeScale: 0.82,
+    timeScale: 0.86,
   },
   {
     depth: 0.36,
-    base: 0.56,
-    tilt: 0.2,
-    bow: -0.05,
-    amp: [0.072, 0.042, 0.018],
-    cycles: [0.68, 1.32, 2.2],
-    speed: [0.23, -0.33, 0.48],
-    phase: [2.4, 0.7, 1.2],
-    drift: 0.14,
-    driftSpeed: 0.105,
-    driftPhase: 2.6,
-    width: 0.07,
-    pinch: 0.55,
-    pinchCycles: 1.05,
-    pinchSpeed: 0.24,
-    pinchPhase: 1.9,
-    strands: 22,
-    strandWidth: 2.3,
-    strandAlpha: 0.042,
-    bodyAlpha: 0.046,
-    haloAlpha: 0.052,
-    accentAlpha: 0.09,
-    shear: 0.1,
+    base: 0.59,
+    tilt: 0.22,
+    bow: -0.06,
+    amp: [0.1, 0.06, 0.027],
+    cycles: [0.7, 1.38, 2.25],
+    speed: [0.36, -0.5, 0.72],
+    phase: [2.3, 0.6, 1.4],
+    drift: 0.19,
+    driftSpeed: 0.13,
+    driftPhase: 2.7,
+    width: 0.095,
+    twist: 0.68,
+    twistCycles: 1.05,
+    twistSpeed: 0.4,
+    twistPhase: 1.9,
+    strands: 14,
+    strandWidth: 2.2,
+    strandAlpha: 0.05,
+    bodyAlpha: 0.06,
+    haloAlpha: 0.07,
+    accentAlpha: 0.11,
+    shear: 0.18,
     color: MID_CYAN,
     pale: PALE_CYAN,
-    timeScale: 0.92,
-  },
-  {
-    depth: 0.7,
-    base: 0.48,
-    tilt: -0.23,
-    bow: -0.03,
-    amp: [0.085, 0.05, 0.02],
-    cycles: [0.62, 1.28, 2.3],
-    speed: [0.27, -0.38, 0.55],
-    phase: [4.0, 2.2, 0.9],
-    drift: 0.16,
-    driftSpeed: 0.125,
-    driftPhase: 0.5,
-    width: 0.086,
-    pinch: 0.55,
-    pinchCycles: 0.95,
-    pinchSpeed: 0.27,
-    pinchPhase: 0.4,
-    strands: 28,
-    strandWidth: 2.1,
-    strandAlpha: 0.052,
-    bodyAlpha: 0.05,
-    haloAlpha: 0.06,
-    accentAlpha: 0.14,
-    shear: 0.12,
-    color: BRIGHT_CYAN,
-    pale: PALE_CYAN,
-    timeScale: 1,
+    timeScale: 0.96,
   },
   {
     depth: 0.5,
-    base: 0.27,
-    tilt: 0.05,
-    bow: 0.02,
-    amp: [0.032, 0.022, 0.011],
-    cycles: [0.52, 1.2, 2.1],
-    speed: [0.3, -0.42, 0.6],
+    base: 0.29,
+    tilt: 0.06,
+    bow: 0.025,
+    amp: [0.05, 0.03, 0.015],
+    cycles: [0.54, 1.22, 2.1],
+    speed: [0.46, -0.64, 0.92],
     phase: [0.2, 1.3, 2.0],
-    drift: 0.1,
-    driftSpeed: 0.14,
+    drift: 0.14,
+    driftSpeed: 0.17,
     driftPhase: 3.1,
-    width: 0.038,
-    pinch: 0.6,
-    pinchCycles: 1.25,
-    pinchSpeed: 0.3,
-    pinchPhase: 2.5,
-    strands: 16,
-    strandWidth: 1.55,
-    strandAlpha: 0.052,
-    bodyAlpha: 0.04,
-    haloAlpha: 0.042,
-    accentAlpha: 0.17,
-    shear: 0.08,
+    width: 0.05,
+    twist: 0.7,
+    twistCycles: 1.25,
+    twistSpeed: 0.48,
+    twistPhase: 2.5,
+    strands: 10,
+    strandWidth: 1.6,
+    strandAlpha: 0.07,
+    bodyAlpha: 0.055,
+    haloAlpha: 0.058,
+    accentAlpha: 0.21,
+    shear: 0.16,
     color: BRIGHT_CYAN,
     pale: PALE_CYAN,
-    timeScale: 1.06,
+    timeScale: 1.12,
   },
   {
-    depth: 0.88,
-    base: 0.88,
-    tilt: 0.02,
-    bow: 0.05,
-    amp: [0.046, 0.03, 0.014],
-    cycles: [0.55, 1.15, 2.1],
-    speed: [-0.22, 0.34, -0.48],
-    phase: [1.2, 4.2, 2.7],
-    drift: 0.13,
-    driftSpeed: 0.115,
-    driftPhase: 4.4,
-    width: 0.1,
-    pinch: 0.5,
-    pinchCycles: 1.02,
-    pinchSpeed: 0.23,
-    pinchPhase: 2,
-    strands: 24,
-    strandWidth: 2.5,
-    strandAlpha: 0.047,
-    bodyAlpha: 0.046,
-    haloAlpha: 0.062,
-    accentAlpha: 0.12,
-    shear: 0.1,
+    depth: 0.72,
+    base: 0.5,
+    tilt: -0.25,
+    bow: -0.035,
+    amp: [0.12, 0.072, 0.031],
+    cycles: [0.64, 1.3, 2.32],
+    speed: [0.44, -0.6, 0.86],
+    phase: [4.1, 2.2, 0.8],
+    drift: 0.21,
+    driftSpeed: 0.15,
+    driftPhase: 0.4,
+    width: 0.115,
+    twist: 0.74,
+    twistCycles: 0.95,
+    twistSpeed: 0.45,
+    twistPhase: 0.4,
+    strands: 20,
+    strandWidth: 2.0,
+    strandAlpha: 0.068,
+    bodyAlpha: 0.072,
+    haloAlpha: 0.088,
+    accentAlpha: 0.18,
+    shear: 0.26,
     color: BRIGHT_CYAN,
     pale: PALE_CYAN,
-    timeScale: 0.9,
+    timeScale: 1.05,
+  },
+  {
+    depth: 0.9,
+    base: 0.9,
+    tilt: 0.03,
+    bow: 0.055,
+    amp: [0.07, 0.045, 0.022],
+    cycles: [0.56, 1.18, 2.12],
+    speed: [-0.34, 0.5, -0.72],
+    phase: [1.2, 4.2, 2.7],
+    drift: 0.19,
+    driftSpeed: 0.14,
+    driftPhase: 4.4,
+    width: 0.13,
+    twist: 0.68,
+    twistCycles: 1.02,
+    twistSpeed: 0.38,
+    twistPhase: 2.0,
+    strands: 16,
+    strandWidth: 2.4,
+    strandAlpha: 0.062,
+    bodyAlpha: 0.066,
+    haloAlpha: 0.084,
+    accentAlpha: 0.15,
+    shear: 0.22,
+    color: BRIGHT_CYAN,
+    pale: PALE_CYAN,
+    timeScale: 0.94,
   },
 ];
-
-// Portrait keeps the same ribbon language with wider, calmer sweeps that
-// leave the reading column steady and bring motion to the edges and corners.
-const RIBBONS_MOBILE: RibbonSpec[] = [
+// Portrait uses fewer, broader bands with a custom composition around the
+// free top-right area and the gaps in the reading column.
+const BANDS_MOBILE: BandSpec[] = [
   {
     depth: 0.05,
-    base: 0.22,
-    tilt: -0.08,
-    bow: 0.03,
-    amp: [0.048, 0.028, 0.012],
-    cycles: [0.52, 1.15, 2.1],
-    speed: [-0.2, 0.29, -0.41],
-    phase: [0.7, 2.0, 0.4],
-    drift: 0.13,
-    driftSpeed: 0.09,
-    driftPhase: 1.8,
-    width: 0.062,
-    pinch: 0.5,
-    pinchCycles: 1,
-    pinchSpeed: 0.21,
-    pinchPhase: 0.7,
-    strands: 14,
-    strandWidth: 3.6,
-    strandAlpha: 0.03,
-    bodyAlpha: 0.04,
-    haloAlpha: 0.048,
-    accentAlpha: 0.026,
-    shear: 0.06,
+    base: 0.16,
+    tilt: -0.09,
+    bow: 0.035,
+    amp: [0.065, 0.04, 0.018],
+    cycles: [0.5, 1.15, 2.05],
+    speed: [-0.3, 0.44, -0.62],
+    phase: [0.6, 2.0, 0.5],
+    drift: 0.15,
+    driftSpeed: 0.12,
+    driftPhase: 1.7,
+    width: 0.075,
+    twist: 0.6,
+    twistCycles: 0.95,
+    twistSpeed: 0.34,
+    twistPhase: 0.7,
+    strands: 8,
+    strandWidth: 3.2,
+    strandAlpha: 0.035,
+    bodyAlpha: 0.05,
+    haloAlpha: 0.06,
+    accentAlpha: 0.04,
+    shear: 0.1,
     color: DEEP_CYAN,
     pale: MID_CYAN,
-    timeScale: 0.85,
+    timeScale: 0.9,
   },
   {
     depth: 0.34,
-    base: 0.37,
-    tilt: 0.16,
+    base: 0.32,
+    tilt: 0.12,
     bow: 0.05,
-    amp: [0.058, 0.034, 0.015],
-    cycles: [0.6, 1.25, 2.2],
-    speed: [-0.22, 0.32, -0.46],
-    phase: [1.6, 0.4, 2.1],
-    drift: 0.15,
-    driftSpeed: 0.11,
+    amp: [0.08, 0.05, 0.022],
+    cycles: [0.58, 1.25, 2.15],
+    speed: [-0.36, 0.52, -0.74],
+    phase: [1.5, 0.4, 2.1],
+    drift: 0.18,
+    driftSpeed: 0.14,
     driftPhase: 3.0,
-    width: 0.064,
-    pinch: 0.55,
-    pinchCycles: 0.95,
-    pinchSpeed: 0.24,
-    pinchPhase: 2.2,
-    strands: 18,
-    strandWidth: 2.4,
-    strandAlpha: 0.04,
-    bodyAlpha: 0.044,
-    haloAlpha: 0.048,
-    accentAlpha: 0.085,
-    shear: 0.1,
+    width: 0.09,
+    twist: 0.66,
+    twistCycles: 0.92,
+    twistSpeed: 0.4,
+    twistPhase: 2.2,
+    strands: 12,
+    strandWidth: 2.3,
+    strandAlpha: 0.052,
+    bodyAlpha: 0.06,
+    haloAlpha: 0.068,
+    accentAlpha: 0.12,
+    shear: 0.18,
     color: MID_CYAN,
     pale: PALE_CYAN,
-    timeScale: 0.93,
+    timeScale: 1.0,
   },
   {
-    depth: 0.7,
-    base: 0.56,
-    tilt: -0.16,
-    bow: -0.03,
-    amp: [0.064, 0.038, 0.017],
+    depth: 0.72,
+    base: 0.58,
+    tilt: -0.15,
+    bow: -0.035,
+    amp: [0.09, 0.056, 0.025],
     cycles: [0.5, 1.12, 2.05],
-    speed: [0.25, -0.35, 0.51],
+    speed: [0.4, -0.56, 0.82],
     phase: [4.0, 2.2, 0.9],
-    drift: 0.17,
-    driftSpeed: 0.13,
+    drift: 0.2,
+    driftSpeed: 0.16,
     driftPhase: 0.5,
-    width: 0.09,
-    pinch: 0.55,
-    pinchCycles: 0.9,
-    pinchSpeed: 0.27,
-    pinchPhase: 0.4,
-    strands: 22,
-    strandWidth: 2.1,
-    strandAlpha: 0.05,
-    bodyAlpha: 0.05,
-    haloAlpha: 0.058,
-    accentAlpha: 0.135,
-    shear: 0.12,
+    width: 0.115,
+    twist: 0.72,
+    twistCycles: 0.88,
+    twistSpeed: 0.44,
+    twistPhase: 0.4,
+    strands: 14,
+    strandWidth: 2.0,
+    strandAlpha: 0.068,
+    bodyAlpha: 0.072,
+    haloAlpha: 0.082,
+    accentAlpha: 0.18,
+    shear: 0.26,
     color: BRIGHT_CYAN,
     pale: PALE_CYAN,
-    timeScale: 1,
+    timeScale: 1.07,
   },
   {
-    depth: 0.88,
-    base: 0.985,
+    depth: 0.9,
+    base: 0.98,
     tilt: 0.04,
     bow: 0.04,
-    amp: [0.028, 0.02, 0.011],
+    amp: [0.045, 0.03, 0.016],
     cycles: [0.5, 1.05, 1.95],
-    speed: [-0.22, 0.33, -0.47],
+    speed: [-0.34, 0.5, -0.72],
     phase: [1.3, 4.0, 2.6],
-    drift: 0.14,
-    driftSpeed: 0.12,
+    drift: 0.18,
+    driftSpeed: 0.15,
     driftPhase: 4.2,
-    width: 0.092,
-    pinch: 0.48,
-    pinchCycles: 0.95,
-    pinchSpeed: 0.23,
-    pinchPhase: 2.1,
-    strands: 18,
+    width: 0.12,
+    twist: 0.64,
+    twistCycles: 0.92,
+    twistSpeed: 0.38,
+    twistPhase: 2.1,
+    strands: 12,
     strandWidth: 2.4,
-    strandAlpha: 0.05,
-    bodyAlpha: 0.048,
-    haloAlpha: 0.072,
-    accentAlpha: 0.125,
-    shear: 0.1,
+    strandAlpha: 0.06,
+    bodyAlpha: 0.062,
+    haloAlpha: 0.09,
+    accentAlpha: 0.15,
+    shear: 0.2,
     color: BRIGHT_CYAN,
     pale: PALE_CYAN,
-    timeScale: 0.93,
+    timeScale: 0.96,
   },
 ];
 
 const MOTES_DESKTOP: MoteSeed[] = [
-  { x: 0.76, y: 0.13, phase: 0.4, speed: 0.8, radius: 1.25, alpha: 0.26 },
-  { x: 0.93, y: 0.2, phase: 2.1, speed: 1.05, radius: 1.0, alpha: 0.22 },
-  { x: 0.86, y: 0.36, phase: 4.0, speed: 0.72, radius: 1.4, alpha: 0.24 },
-  { x: 0.98, y: 0.55, phase: 1.2, speed: 0.9, radius: 0.9, alpha: 0.2 },
-  { x: 0.79, y: 0.7, phase: 3.3, speed: 0.84, radius: 1.1, alpha: 0.22 },
-  { x: 0.94, y: 0.86, phase: 5.1, speed: 0.96, radius: 1.3, alpha: 0.24 },
-  { x: 0.55, y: 0.94, phase: 2.8, speed: 0.78, radius: 1.0, alpha: 0.2 },
-  { x: 0.06, y: 0.72, phase: 0.9, speed: 0.88, radius: 1.1, alpha: 0.22 },
-  { x: 0.17, y: 0.07, phase: 5.7, speed: 0.7, radius: 0.9, alpha: 0.18 },
-  { x: 0.67, y: 0.09, phase: 3.9, speed: 1.0, radius: 1.15, alpha: 0.22 },
+  { x: 0.63, y: 0.105, phase: 0.4, speed: 0.8, radius: 1.35, alpha: 0.32 },
+  { x: 0.76, y: 0.12, phase: 2.1, speed: 1.05, radius: 1.1, alpha: 0.28 },
+  { x: 0.91, y: 0.08, phase: 4.0, speed: 0.72, radius: 1.5, alpha: 0.3 },
+  { x: 0.965, y: 0.3, phase: 1.2, speed: 0.9, radius: 1.0, alpha: 0.26 },
+  { x: 0.975, y: 0.68, phase: 3.3, speed: 0.84, radius: 1.3, alpha: 0.28 },
+  { x: 0.965, y: 0.9, phase: 5.1, speed: 0.96, radius: 1.2, alpha: 0.26 },
+  { x: 0.035, y: 0.42, phase: 2.8, speed: 0.78, radius: 1.1, alpha: 0.24 },
+  { x: 0.03, y: 0.78, phase: 0.9, speed: 0.88, radius: 1.2, alpha: 0.26 },
+  { x: 0.34, y: 0.085, phase: 5.7, speed: 0.7, radius: 1.0, alpha: 0.22 },
+  { x: 0.55, y: 0.08, phase: 3.9, speed: 1.0, radius: 1.25, alpha: 0.28 },
 ];
 
 const MOTES_MOBILE: MoteSeed[] = [
-  { x: 0.86, y: 0.06, phase: 0.5, speed: 0.8, radius: 1.2, alpha: 0.24 },
-  { x: 0.94, y: 0.23, phase: 2.4, speed: 1.0, radius: 1.0, alpha: 0.22 },
-  { x: 0.08, y: 0.33, phase: 4.1, speed: 0.74, radius: 1.1, alpha: 0.2 },
-  { x: 0.9, y: 0.5, phase: 1.5, speed: 0.92, radius: 1.0, alpha: 0.2 },
-  { x: 0.94, y: 0.78, phase: 3.4, speed: 0.86, radius: 1.15, alpha: 0.22 },
-  { x: 0.1, y: 0.9, phase: 5.2, speed: 0.78, radius: 1.0, alpha: 0.2 },
+  { x: 0.06, y: 0.097, phase: 0.5, speed: 0.8, radius: 1.3, alpha: 0.28 },
+  { x: 0.3, y: 0.09, phase: 2.4, speed: 1.0, radius: 1.1, alpha: 0.26 },
+  { x: 0.62, y: 0.088, phase: 4.1, speed: 0.74, radius: 1.2, alpha: 0.26 },
+  { x: 0.975, y: 0.12, phase: 1.5, speed: 0.92, radius: 1.1, alpha: 0.26 },
+  { x: 0.972, y: 0.3, phase: 3.4, speed: 0.86, radius: 1.2, alpha: 0.26 },
+  { x: 0.974, y: 0.66, phase: 5.2, speed: 0.78, radius: 1.1, alpha: 0.24 },
+  { x: 0.03, y: 0.5, phase: 2.1, speed: 0.84, radius: 1.0, alpha: 0.22 },
+  { x: 0.03, y: 0.86, phase: 4.6, speed: 0.72, radius: 1.1, alpha: 0.22 },
 ];
+
+const makeStream = (spec: StreamSpec): StreamPath => ({
+  ...spec,
+  length: cubicLength(spec.points),
+});
+
+const buildStreams = (
+  mobile: boolean,
+  w: number,
+  h: number,
+  cx: number,
+  cy: number,
+  r: number,
+): StreamPath[] => {
+  if (mobile) {
+    return [
+      // Top corridor into the ring.
+      makeStream({
+        points: [
+          [-16, h * 0.105],
+          [w * 0.26, h * 0.09],
+          [w * 0.56, h * 0.09],
+          [cx - r * 0.82, cy - r * 0.18],
+        ],
+        period: 5.2,
+        phase: 0.08,
+        tail: 82,
+        width: 4.6,
+        still: 0.6,
+        gain: 1,
+      }),
+      // Down the right edge and left through the gap under the title.
+      makeStream({
+        points: [
+          [w * 0.985, h * 0.215],
+          [w * 0.985, h * 0.4],
+          [w * 0.93, h * 0.434],
+          [w * 0.055, h * 0.433],
+        ],
+        period: 6.0,
+        phase: 0.42,
+        tail: 105,
+        width: 4.8,
+        still: 0.62,
+        gain: 1,
+      }),
+      // Between the hero buttons and the switcher card.
+      makeStream({
+        points: [
+          [w * 0.97, h * 0.905],
+          [w * 0.66, h * 0.893],
+          [w * 0.32, h * 0.908],
+          [w * 0.045, h * 0.9],
+        ],
+        period: 7.2,
+        phase: 0.15,
+        tail: 85,
+        width: 4.2,
+        still: 0.58,
+        gain: 0.9,
+      }),
+      // A satellite passes around the main ring.
+      makeStream({
+        points: [
+          [cx + r * 0.15, cy - r * 1.22],
+          [cx + r * 1.35, cy - r * 0.35],
+          [cx + r * 1.2, cy + r * 0.8],
+          [cx - r * 0.1, cy + r * 1.2],
+        ],
+        period: 4.8,
+        phase: 0.7,
+        tail: 70,
+        width: 4.4,
+        still: 0.5,
+        gain: 1,
+      }),
+    ];
+  }
+  return [
+    // Sweeps across the free top area into the ring.
+    makeStream({
+      points: [
+        [-30, h * 0.12],
+        [w * 0.22, h * 0.085],
+        [w * 0.5, h * 0.085],
+        [cx - r * 0.65, cy - r * 0.25],
+      ],
+      period: 5.4,
+      phase: 0.1,
+      tail: 150,
+      width: 5.0,
+      still: 0.62,
+      gain: 1,
+    }),
+    // Leaves the ring, arcs over the card and runs down the right edge.
+    makeStream({
+      points: [
+        [cx + r * 0.55, cy + r * 0.1],
+        [w * 0.82, h * 0.235],
+        [w * 0.945, h * 0.17],
+        [w * 0.968, h * 0.54],
+      ],
+      period: 6.2,
+      phase: 0.55,
+      tail: 140,
+      width: 5.2,
+      still: 0.55,
+      gain: 1,
+    }),
+    // Long flow along the far right edge.
+    makeStream({
+      points: [
+        [w * 0.982, -h * 0.03],
+        [w * 0.955, h * 0.32],
+        [w * 0.985, h * 0.62],
+        [w * 0.972, h * 1.04],
+      ],
+      period: 7.4,
+      phase: 0.3,
+      tail: 180,
+      width: 5.6,
+      still: 0.5,
+      gain: 0.95,
+    }),
+    // Rises along the free left edge.
+    makeStream({
+      points: [
+        [-w * 0.01, h * 1.03],
+        [w * 0.05, h * 0.7],
+        [w * 0.012, h * 0.35],
+        [w * 0.045, h * 0.075],
+      ],
+      period: 6.8,
+      phase: 0.78,
+      tail: 160,
+      width: 4.8,
+      still: 0.55,
+      gain: 0.95,
+    }),
+  ];
+};
 
 export default function WorkshopBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const glintCanvasRef = useRef<HTMLCanvasElement>(null);
   const manualMotionRef = useRef(false);
   const enableMotionRef = useRef<(() => void) | null>(null);
   const [showMotionStart, setShowMotionStart] = useState(false);
@@ -459,7 +621,6 @@ export default function WorkshopBackground() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const glintCanvas = glintCanvasRef.current;
     const reduceQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const coarseQuery = window.matchMedia("(pointer: coarse)");
 
@@ -478,8 +639,15 @@ export default function WorkshopBackground() {
     let lastRenderedAt = 0;
     let renderError: string | null = null;
     let stopReason = "";
-    let ribbons: RibbonBuffer[] = [];
+    let bands: BandBuffer[] = [];
     let motes: MoteSeed[] = [];
+    let streams: StreamPath[] = [];
+    let ringCx = 0;
+    let ringCy = 0;
+    let ringR = 60;
+    let waveMaxDist = 1;
+    let bgCanvas: HTMLCanvasElement | null = null;
+    let veilCanvas: HTMLCanvasElement | null = null;
 
     // Local-only diagnostics for ?debugMotion=1. Nothing is stored or sent.
     let debugEl: HTMLDivElement | null = null;
@@ -541,32 +709,20 @@ export default function WorkshopBackground() {
       debugTimer = window.setInterval(updateDebug, 250);
     }
 
-    if (!canvas || !glintCanvas) {
+    if (!canvas) {
       renderError = "canvas saknas";
       updateDebug();
       return () => cleanupDebug();
     }
 
     const ctx = canvas.getContext("2d", { alpha: false });
-    const gctx = glintCanvas.getContext("2d");
-    if (!ctx || !gctx) {
+    if (!ctx) {
       renderError = "2D-canvas kunde inte skapas";
-      canvas.dataset.glint = "off";
       updateDebug();
       return () => cleanupDebug();
     }
 
-    let nextGlintAt = GLINT_FIRST_DELAY;
-    let glintTime = 0;
-    let glintCount = 0;
-    let lastGlintRibbon = -1;
-    let glintSeed = 0x6d2b79f5;
-    let glintEvent: GlintEvent | null = null;
-
-    let targetScrollY = 0;
-    let scrollY = 0;
-
-    const pointer = {
+    const pointer: PointerState = {
       x: 0,
       y: 0,
       tx: 0,
@@ -575,16 +731,168 @@ export default function WorkshopBackground() {
       lastMove: 0,
     };
 
+    let targetScrollY = 0;
+    let scrollY = 0;
+
+    const layoutScene = () => {
+      const headerEl = document.querySelector<HTMLElement>(".site-header");
+      const headerBottom = Math.max(
+        headerEl ? headerEl.getBoundingClientRect().bottom : 0,
+        lowPower ? 69 : 77,
+      );
+
+      if (lowPower) {
+        ringR = clamp(Math.min(width, height) * 0.098, 34, 44);
+        ringCx = Math.min(width * 0.86, width - ringR * 1.38 - 2);
+        ringCy = Math.max(
+          headerBottom + ringR * 1.12 + 3,
+          height * (height > width ? 0.165 : 0.22),
+        );
+      } else {
+        ringR = clamp(Math.min(width, height) * 0.082, 46, 80);
+        ringCx = Math.min(
+          width * (width < 1200 ? 0.64 : 0.665),
+          width - ringR * 1.55 - 24,
+        );
+        ringCy = Math.max(
+          headerBottom + ringR * 1.38 + 4,
+          height * 0.2,
+        );
+      }
+      waveMaxDist = Math.hypot(
+        Math.max(ringCx, width - ringCx),
+        Math.max(ringCy, height - ringCy),
+      );
+      streams = buildStreams(lowPower, width, height, ringCx, ringCy, ringR);
+    };
+
     const setupScene = () => {
-      const specs = lowPower ? RIBBONS_MOBILE : RIBBONS_DESKTOP;
-      const sampleCount = lowPower ? 40 : 66;
-      ribbons = specs.map((spec) => ({
+      const specs = lowPower ? BANDS_MOBILE : BANDS_DESKTOP;
+      const sampleCount = lowPower ? 38 : 60;
+      bands = specs.map((spec) => ({
         spec,
         x: new Float32Array(sampleCount),
         y: new Float32Array(sampleCount),
         half: new Float32Array(sampleCount),
       }));
       motes = lowPower ? MOTES_MOBILE : MOTES_DESKTOP;
+      layoutScene();
+    };
+
+    // Static atmosphere and readability veils are painted once per resize.
+    const buildLayers = (pixelW: number, pixelH: number) => {
+      const make = () => {
+        const layer = document.createElement("canvas");
+        layer.width = pixelW;
+        layer.height = pixelH;
+        const lc = layer.getContext("2d");
+        if (!lc) return null;
+        lc.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { canvas: layer, lc };
+      };
+
+      const bg = make();
+      if (bg) {
+        const base = bg.lc.createLinearGradient(0, 0, 0, height);
+        base.addColorStop(0, "#060a0b");
+        base.addColorStop(0.36, "#081012");
+        base.addColorStop(0.68, "#0a1618");
+        base.addColorStop(1, "#070d0e");
+        bg.lc.fillStyle = base;
+        bg.lc.fillRect(0, 0, width, height);
+        paintGlow(
+          bg.lc,
+          width * 0.72,
+          height * 0.7,
+          width * (lowPower ? 0.8 : 0.62),
+          height * (lowPower ? 0.32 : 0.38),
+          DEEP_TEAL,
+          lowPower ? 0.16 : 0.13,
+        );
+        paintGlow(
+          bg.lc,
+          width * 0.2,
+          height * 0.24,
+          width * (lowPower ? 0.64 : 0.5),
+          height * 0.3,
+          DEEP_TEAL,
+          lowPower ? 0.1 : 0.075,
+        );
+        paintGlow(
+          bg.lc,
+          ringCx,
+          ringCy,
+          ringR * 4.2,
+          ringR * 3.4,
+          DEEP_TEAL,
+          0.11,
+        );
+      }
+
+      const veil = make();
+      if (veil) {
+        const lc = veil.lc;
+        if (lowPower) {
+          const baseVeil = lc.createLinearGradient(0, 0, width, 0);
+          baseVeil.addColorStop(0, rgba(NIGHT_INK, 0.58));
+          baseVeil.addColorStop(0.55, rgba(NIGHT_INK, 0.52));
+          baseVeil.addColorStop(0.7, rgba(NIGHT_INK, 0.42));
+          baseVeil.addColorStop(0.82, rgba(NIGHT_INK, 0.26));
+          baseVeil.addColorStop(0.93, rgba(NIGHT_INK, 0.1));
+          baseVeil.addColorStop(1, rgba(NIGHT_INK, 0.02));
+          lc.fillStyle = baseVeil;
+          lc.fillRect(0, 0, width, height);
+
+          const lowerVeil = lc.createLinearGradient(width * 0.55, 0, width, 0);
+          lowerVeil.addColorStop(0, rgba(NIGHT_INK, 0));
+          lowerVeil.addColorStop(0.35, rgba(NIGHT_INK, 0.36));
+          lowerVeil.addColorStop(0.7, rgba(NIGHT_INK, 0.6));
+          lowerVeil.addColorStop(0.92, rgba(NIGHT_INK, 0.56));
+          lowerVeil.addColorStop(1, rgba(NIGHT_INK, 0.28));
+          lc.fillStyle = lowerVeil;
+          lc.fillRect(width * 0.55, height * 0.42, width * 0.45, height * 0.47);
+        } else {
+          const leftVeil = lc.createLinearGradient(0, 0, width * 0.62, 0);
+          leftVeil.addColorStop(0, rgba(NIGHT_INK, 0.58));
+          leftVeil.addColorStop(0.72, rgba(NIGHT_INK, 0.52));
+          leftVeil.addColorStop(0.88, rgba(NIGHT_INK, 0.3));
+          leftVeil.addColorStop(1, rgba(NIGHT_INK, 0));
+          lc.fillStyle = leftVeil;
+          lc.fillRect(0, 0, width * 0.62, height);
+          paintGlow(
+            lc,
+            width * 0.845,
+            height * 0.165,
+            width * 0.18,
+            height * 0.06,
+            NIGHT_INK,
+            0.8,
+          );
+        }
+
+        const vignette = lc.createRadialGradient(
+          width * 0.5,
+          height * 0.48,
+          Math.min(width, height) * 0.34,
+          width * 0.5,
+          height * 0.48,
+          Math.max(width, height) * 0.82,
+        );
+        vignette.addColorStop(0, "rgba(4,7,8,0)");
+        vignette.addColorStop(0.7, "rgba(4,7,8,0.08)");
+        vignette.addColorStop(1, "rgba(4,7,8,0.3)");
+        lc.fillStyle = vignette;
+        lc.fillRect(0, 0, width, height);
+
+        const bottom = lc.createLinearGradient(0, height * 0.82, 0, height);
+        bottom.addColorStop(0, "rgba(4,7,8,0)");
+        bottom.addColorStop(1, "rgba(4,7,8,0.24)");
+        lc.fillStyle = bottom;
+        lc.fillRect(0, height * 0.82, width, height * 0.18);
+      }
+
+      bgCanvas = bg ? bg.canvas : null;
+      veilCanvas = veil ? veil.canvas : null;
     };
 
     const resize = () => {
@@ -592,7 +900,10 @@ export default function WorkshopBackground() {
       const nextWidth = Math.max(1, window.innerWidth);
       const nextHeight = Math.max(1, window.innerHeight);
       const nextLowPower = coarseQuery.matches || nextWidth < 768;
-      const nextDpr = Math.min(window.devicePixelRatio || 1, nextLowPower ? 1.5 : 2);
+      const nextDpr = Math.min(
+        window.devicePixelRatio || 1,
+        nextLowPower ? 1.5 : 2,
+      );
       const pixelW = Math.round(nextWidth * nextDpr);
       const pixelH = Math.round(nextHeight * nextDpr);
       const changed =
@@ -602,7 +913,7 @@ export default function WorkshopBackground() {
         nextHeight !== height ||
         nextDpr !== dpr ||
         nextLowPower !== lowPower ||
-        ribbons.length === 0;
+        bands.length === 0;
 
       // Mobile browsers fire resize when the address bar moves. Skip the
       // scene and canvas reset when the drawing surface is unchanged.
@@ -615,426 +926,254 @@ export default function WorkshopBackground() {
       canvas.width = pixelW;
       canvas.height = pixelH;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      glintCanvas.width = pixelW;
-      glintCanvas.height = pixelH;
-      gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      gctx.clearRect(0, 0, width, height);
-
       setupScene();
-      glintEvent = null;
-      const motionAllowed = !reduced || manualMotionRef.current;
-      canvas.dataset.glint = motionAllowed ? "idle" : "off";
-      if (nextGlintAt < glintTime + 0.8) nextGlintAt = glintTime + 0.8;
+      try {
+        buildLayers(pixelW, pixelH);
+      } catch (error) {
+        if (!renderError) {
+          renderError =
+            error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+        }
+        stopReason = "renderingsfel";
+        bgCanvas = null;
+        veilCanvas = null;
+        canvas.dataset.wave = "error";
+      }
 
       if (pointer.x === 0 && pointer.y === 0) {
-        pointer.x = pointer.tx = width * 0.68;
-        pointer.y = pointer.ty = height * 0.34;
+        pointer.x = pointer.tx = width * 0.82;
+        pointer.y = pointer.ty = height * 0.28;
       }
     };
 
-    const paintGlow = (
-      target: CanvasRenderingContext2D,
-      cx: number,
-      cy: number,
-      radiusX: number,
-      radiusY: number,
-      color: Rgb,
-      alpha: number,
+    const drawRing = (
+      t: number,
+      fade: number,
+      unfold: number,
+      wavePulse: number,
     ) => {
-      if (alpha <= 0.0005 || radiusX <= 0) return;
-      const ratio = radiusY / radiusX;
-      target.save();
-      target.translate(cx, cy);
-      target.scale(1, ratio);
-      const gradient = target.createRadialGradient(0, 0, 0, 0, 0, radiusX);
-      gradient.addColorStop(0, rgba(color, alpha));
-      gradient.addColorStop(0.42, rgba(color, alpha * 0.58));
-      gradient.addColorStop(0.76, rgba(color, alpha * 0.2));
-      gradient.addColorStop(1, rgba(color, 0));
-      target.fillStyle = gradient;
-      target.fillRect(-radiusX, -radiusX, radiusX * 2, radiusX * 2);
-      target.restore();
-    };
+      if (fade <= 0.01) return;
+      const cx = ringCx;
+      const cy = ringCy;
+      const r = ringR;
+      const tilt = 0.9 + 0.05 * Math.sin(t * 0.17);
+      const flare = 1 + 0.22 * wavePulse;
+      const scale = lowPower ? 0.86 : 1;
+      const openGain = lowPower ? 0.36 : 0.42;
 
-    const drawGlow = (
-      nx: number,
-      ny: number,
-      radiusX: number,
-      radiusY: number,
-      color: Rgb,
-      alpha: number,
-    ) => {
-      paintGlow(ctx, nx * width, ny * height, radiusX, radiusY, color, alpha);
-    };
+      ctx.save();
+      paintGlow(ctx, cx, cy, r * 2.7, r * 2.3, DEEP_CYAN, 0.2 * fade * flare);
+      paintGlow(ctx, cx, cy, r * 1.55, r * 1.42, MID_CYAN, 0.12 * fade * flare);
 
-    const collectBlockers = (pad: number): Blocker[] => {
-      const list: Blocker[] = [];
-      const add = (left: number, top: number, right: number, bottom: number) => {
-        if (right < -pad || left > width + pad || bottom < -pad || top > height + pad) {
-          return;
-        }
-        list.push({ x0: left, y0: top, x1: right, y1: bottom });
-      };
-      const hiddenSelector =
-        "script, style, noscript, template, .skip-link, .motion-debug, .motion-start, [aria-hidden='true']";
-
-      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      let node: Node | null;
-      while ((node = walker.nextNode())) {
-        const text = node.textContent;
-        if (!text || !text.trim()) continue;
-        const el = node.parentElement;
-        if (!el || el.closest(hiddenSelector)) continue;
-        const cs = getComputedStyle(el);
-        if (cs.display === "none" || cs.visibility === "hidden" || cs.opacity === "0") {
-          continue;
-        }
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        const rects = range.getClientRects();
-        for (let i = 0; i < rects.length; i++) {
-          const rect = rects[i];
-          if (rect.width > 1 && rect.height > 1) {
-            add(rect.left, rect.top, rect.right, rect.bottom);
-          }
-        }
+      // Thin orbit path with rotating ticks around the main form.
+      ctx.strokeStyle = rgba(MID_CYAN, 0.16 * fade);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, r * 1.16, r * 1.16 * tilt, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      const tickCount = lowPower ? 18 : 28;
+      for (let i = 0; i < tickCount; i++) {
+        const a = t * 0.28 + (i * Math.PI * 2) / tickCount;
+        const rr = r * (1.16 + 0.055 * Math.sin(i * 2.3 + t * 0.4));
+        const x = cx + Math.cos(a) * rr;
+        const y = cy + Math.sin(a) * rr * tilt;
+        const al =
+          (0.2 + 0.2 * (0.5 + 0.5 * Math.sin(i * 1.7 + t * 1.2))) *
+          fade *
+          flare;
+        ctx.fillStyle = rgba(i % 3 === 0 ? PALE_CYAN : MID_CYAN, al);
+        ctx.beginPath();
+        ctx.arc(x, y, i % 3 === 0 ? 1.5 : 1.0, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      const solids = document.querySelectorAll<HTMLElement>(
-        "a, button, input, textarea, select, [role='button'], img, svg, video, header, header *, [role='dialog'], [aria-modal='true'], main *, footer *",
-      );
-      for (const el of solids) {
-        if (el.closest(hiddenSelector)) continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.width < 8 || rect.height < 8) continue;
-        if (
-          rect.right < -pad ||
-          rect.left > width + pad ||
-          rect.bottom < -pad ||
-          rect.top > height + pad
-        ) {
-          continue;
+      // Bright nucleus at the centre.
+      ctx.fillStyle = rgba(BRIGHT_CYAN, Math.min(1, 0.16 * fade * flare));
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = rgba(PALE_CYAN, Math.min(1, 0.24 * fade * flare));
+      ctx.beginPath();
+      ctx.arc(cx, cy, r * 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = rgba(PALE_CYAN, 0.95 * fade);
+      ctx.beginPath();
+      ctx.arc(cx, cy, lowPower ? 2.2 : 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = rgba(PEARL_WHITE, 0.9 * fade);
+      ctx.beginPath();
+      ctx.arc(cx, cy, lowPower ? 1.4 : 1.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      const innerR = r * 0.36;
+      for (let i = 0; i < 6; i++) {
+        const a0 = -t * 0.42 + (i * Math.PI) / 3;
+        ctx.strokeStyle = rgba(MID_CYAN, 0.42 * fade);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, innerR, innerR * tilt, 0, a0, a0 + 0.52);
+        ctx.stroke();
+      }
+
+      // Three main arcs rotate, open out and gather again.
+      const rot = t * 0.24;
+      const arcSpan = 0.92 - 0.52 * unfold;
+      for (let k = 0; k < 3; k++) {
+        const a0c =
+          rot +
+          (k * Math.PI * 2) / 3 +
+          unfold * 0.26 * Math.sin(k * 1.9 + t * 0.16);
+        const halfSpan = arcSpan * (0.96 + 0.04 * Math.sin(t * 0.6 + k * 2.1));
+        const a0 = a0c - halfSpan;
+        const a1 = a0c + halfSpan;
+        const rad =
+          r *
+            (1 +
+              openGain *
+                unfold *
+                (0.86 + 0.14 * Math.sin(k * 2.1 + 0.7))) +
+          0.8 * Math.sin(t * 0.9 + k);
+        const yScale = tilt + 0.03 * Math.sin(rot + k * 0.7);
+
+        if (unfold > 0.04) {
+          const sx = cx + Math.cos(a0c) * innerR;
+          const sy = cy + Math.sin(a0c) * innerR * yScale;
+          const ex = cx + Math.cos(a0c) * rad * 0.94;
+          const ey = cy + Math.sin(a0c) * rad * 0.94 * yScale;
+          ctx.strokeStyle = rgba(MID_CYAN, 0.22 * unfold * fade);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(ex, ey);
+          ctx.stroke();
         }
-        const cs = getComputedStyle(el);
-        if (cs.display === "none" || cs.visibility === "hidden") continue;
-        let blocks = el.matches(
-          "a, button, input, textarea, select, [role='button'], img, svg, video",
+
+        const passes: Array<[number, number, Rgb]> = [
+          [(lowPower ? 10 : 14) * scale, 0.07, MID_CYAN],
+          [4.4 * scale, 0.3, BRIGHT_CYAN],
+          [
+            1.9 * scale,
+            0.9,
+            mixRgb(BRIGHT_CYAN, PALE_CYAN, 0.55 + 0.25 * Math.sin(k * 1.7)),
+          ],
+        ];
+        for (const [lw, alpha, color] of passes) {
+          ctx.strokeStyle = rgba(color, Math.min(1, alpha * fade * flare));
+          ctx.lineWidth = lw * (0.85 + 0.25 * unfold);
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rad, rad * yScale, 0, a0, a1);
+          ctx.stroke();
+        }
+
+        // A short bright sweep travels along each arc.
+        const sweepPos = a0c + Math.sin(t * 0.8 + k * 2.3) * halfSpan * 0.55;
+        const sweepHalf = 0.11 + 0.04 * Math.sin(t * 0.5 + k);
+        ctx.strokeStyle = rgba(PEARL_WHITE, 0.42 * fade);
+        ctx.lineWidth = 1.1 * scale;
+        ctx.beginPath();
+        ctx.ellipse(
+          cx,
+          cy,
+          rad,
+          rad * yScale,
+          0,
+          sweepPos - sweepHalf,
+          sweepPos + sweepHalf,
         );
-        if (!blocks && rect.width > 16 && rect.height > 16) {
-          const match = cs.backgroundColor.match(/rgba?\(([^)]+)\)/);
-          if (match) {
-            const parts = match[1].split(/[,\s/]+/).filter(Boolean);
-            const alpha = parts.length > 3 ? parseFloat(parts[3]) : 1;
-            if (alpha > 0.22) blocks = true;
-          }
-          if (!blocks && cs.backgroundImage && cs.backgroundImage !== "none") {
-            blocks = true;
-          }
+        ctx.stroke();
+
+        for (const [ang, idx] of [
+          [a0, 0],
+          [a1, 1],
+        ] as Array<[number, number]>) {
+          const nx = cx + Math.cos(ang) * rad;
+          const ny = cy + Math.sin(ang) * rad * yScale;
+          ctx.fillStyle = rgba(BRIGHT_CYAN, Math.min(1, 0.18 * fade * flare));
+          ctx.beginPath();
+          ctx.arc(nx, ny, 6.5 * scale, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = rgba(PALE_CYAN, 0.9 * fade);
+          ctx.beginPath();
+          ctx.arc(nx, ny, 1.9 + 0.5 * idx, 0, Math.PI * 2);
+          ctx.fill();
         }
-        if (blocks) add(rect.left, rect.top, rect.right, rect.bottom);
       }
-      return list;
+      ctx.restore();
     };
 
-    const nextGlintRand = () => {
-      glintSeed = (Math.imul(glintSeed, 1664525) + 1013904223) >>> 0;
-      return glintSeed / 4294967296;
-    };
+    const drawStreams = (
+      t: number,
+      fade: number,
+      wavePulse: number,
+      stillMode: boolean,
+    ) => {
+      if (fade <= 0.01) return;
+      const segments = lowPower ? 9 : 12;
+      for (const s of streams) {
+        const p = stillMode
+          ? s.still
+          : (((t / s.period + s.phase) % 1) + 1) % 1;
+        const envIn = stillMode ? 1 : smoothstep01(p / 0.1);
+        const envOut = stillMode ? 1 : smoothstep01((1 - p) / 0.14);
+        const env = envIn * envOut * fade * s.gain;
+        if (env <= 0.004) continue;
+        const tailP = Math.min(p, s.tail / s.length);
+        if (tailP <= 0.0005) continue;
+        const boost = 1 + 0.35 * wavePulse;
 
-    const planGlint = (t: number, gNow: number, scrollNorm: number): GlintEvent | null => {
-      const edge = lowPower ? 8 : 12;
-      const minTravel = lowPower ? 108 : 178;
-      const maxTravel = lowPower ? 175 : 255;
-      const minRun = minTravel + (lowPower ? 6 : 12);
-      const step = lowPower ? 4 : 6;
-      const blockers = collectBlockers(0);
-      const sampleTimes = [0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, GLINT_DURATION].map(
-        (offset) => t + offset,
-      );
-      const midTime = t + GLINT_DURATION * 0.5;
-      type Run = {
-        ribbonIndex: number;
-        length: number;
-        pathX0: number;
-        pathStep: number;
-        pathY: Float32Array;
-      };
-
-      const buildRuns = (pad: number): Run[] => {
-        const runs: Run[] = [];
-        for (let ri = 0; ri < ribbons.length; ri++) {
-          const spec = ribbons[ri].spec;
-          const safeY: Array<number | null> = [];
-          const lowY: number[] = [];
-          const highY: number[] = [];
-          let prevY: number | null = null;
-          for (let x = edge; x <= width - edge + 0.001; x += step) {
-            // Vertical range where the whole band body covers x throughout
-            // the whole passage.
-            let lo = edge;
-            let hi = height - edge;
-            for (let k = 0; k < sampleTimes.length; k++) {
-              const st = sampleTimes[k];
-              const y = ribbonSampleY(spec, x, width, height, st, scrollNorm);
-              const h = ribbonHalfAt(spec, x, width, height, st);
-              lo = Math.max(lo, y - h * 0.9);
-              hi = Math.min(hi, y + h * 0.9);
-            }
-            if (lo >= hi - 1) {
-              safeY.push(null);
-              lowY.push(0);
-              highY.push(0);
-              prevY = null;
-              continue;
-            }
-            const blocked: Array<[number, number]> = [];
-            for (let bi = 0; bi < blockers.length; bi++) {
-              const b = blockers[bi];
-              if (x > b.x0 - pad && x < b.x1 + pad) {
-                blocked.push([b.y0 - pad, b.y1 + pad]);
-              }
-            }
-            blocked.sort((a, b) => a[0] - b[0]);
-            let cur = lo;
-            const free: Array<[number, number]> = [];
-            for (let i = 0; i < blocked.length; i++) {
-              const [a, b] = blocked[i];
-              if (b <= cur) continue;
-              if (a >= hi) break;
-              const end = Math.min(a, hi);
-              if (end - cur >= 4) free.push([cur, end]);
-              cur = Math.max(cur, b);
-              if (cur >= hi) break;
-            }
-            if (hi - cur >= 4) free.push([cur, hi]);
-            if (free.length) {
-              const midY = ribbonSampleY(spec, x, width, height, midTime, scrollNorm);
-              let pick = free[0];
-              if (prevY !== null) {
-                let bestDist = Infinity;
-                for (const iv of free) {
-                  const cy = clamp(midY, iv[0], iv[1]);
-                  const dist = Math.abs(cy - prevY);
-                  if (dist < bestDist) {
-                    bestDist = dist;
-                    pick = iv;
-                  }
-                }
-              } else {
-                for (const iv of free) {
-                  if (iv[1] - iv[0] > pick[1] - pick[0]) pick = iv;
-                }
-              }
-              const y = clamp(midY, pick[0], pick[1]);
-              safeY.push(y);
-              lowY.push(pick[0]);
-              highY.push(pick[1]);
-              prevY = y;
-            } else {
-              safeY.push(null);
-              lowY.push(0);
-              highY.push(0);
-              prevY = null;
-            }
-          }
-          let startIdx = -1;
-          for (let i = 0; i <= safeY.length; i++) {
-            const filled = i < safeY.length && safeY[i] !== null;
-            if (filled) {
-              if (startIdx < 0) startIdx = i;
-            } else if (startIdx >= 0) {
-              const count = i - startIdx;
-              const length = (count - 1) * step;
-              if (length >= minRun) {
-                const pathY = new Float32Array(count);
-                for (let j = 0; j < count; j++) pathY[j] = safeY[startIdx + j] as number;
-                // Smooth inside each column's free vertical interval so the
-                // trail stays clear of text without sharp elbows.
-                for (let pass = 0; pass < 40; pass++) {
-                  for (let j = 0; j < count; j++) {
-                    const idx = startIdx + j;
-                    const here = pathY[j];
-                    const left = j > 0 ? pathY[j - 1] : here;
-                    const right = j < count - 1 ? pathY[j + 1] : here;
-                    pathY[j] = clamp(
-                      0.5 * here + 0.25 * left + 0.25 * right,
-                      lowY[idx],
-                      highY[idx],
-                    );
-                  }
-                }
-                runs.push({
-                  ribbonIndex: ri,
-                  length,
-                  pathX0: edge + startIdx * step,
-                  pathStep: step,
-                  pathY,
-                });
-              }
-              startIdx = -1;
-            }
-          }
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (let i = 0; i < segments; i++) {
+          const f0 = i / segments;
+          const f1 = (i + 1) / segments;
+          const t0 = p - tailP * (1 - f0);
+          const t1 = p - tailP * (1 - f1);
+          const a = cubicAt(s.points, t0);
+          const b = cubicAt(s.points, t1);
+          const frac = (f0 + f1) / 2;
+          const width = s.width * (0.16 + 0.84 * Math.pow(frac, 1.15));
+          const alpha =
+            env * (0.08 + 0.85 * Math.pow(frac, 1.7)) * boost;
+          const color =
+            frac < 0.55
+              ? mixRgb(MID_CYAN, BRIGHT_CYAN, (frac / 0.55) * 0.9)
+              : mixRgb(BRIGHT_CYAN, PALE_CYAN, (frac - 0.55) / 0.45);
+          ctx.strokeStyle = rgba(color, Math.min(0.92, alpha));
+          ctx.lineWidth = width;
+          ctx.beginPath();
+          ctx.moveTo(a[0], a[1]);
+          ctx.lineTo(b[0], b[1]);
+          ctx.stroke();
         }
-        return runs;
-      };
-
-      const pads = lowPower ? [12, 9, 6, 4] : [22, 17, 12];
-      let runs: Run[] = [];
-      for (let pi = 0; pi < pads.length && !runs.length; pi++) {
-        runs = buildRuns(pads[pi]);
+        const head = cubicAt(s.points, p);
+        const halo = (lowPower ? 11 : 19) * s.gain;
+        ctx.fillStyle = rgba(MID_CYAN, Math.min(1, 0.12 * env * boost));
+        ctx.beginPath();
+        ctx.arc(head[0], head[1], halo, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = rgba(MID_CYAN, Math.min(1, 0.22 * env * boost));
+        ctx.beginPath();
+        ctx.arc(head[0], head[1], halo * 0.52, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = rgba(PALE_CYAN, Math.min(1, 0.32 * env * boost));
+        ctx.beginPath();
+        ctx.arc(head[0], head[1], halo * 0.27, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = rgba(BRIGHT_CYAN, Math.min(1, 0.86 * env * boost));
+        ctx.beginPath();
+        ctx.arc(head[0], head[1], (lowPower ? 2.8 : 3.2) * Math.min(1.2, s.gain), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = rgba(PEARL_WHITE, Math.min(1, 0.92 * env * boost));
+        ctx.beginPath();
+        ctx.arc(head[0], head[1], lowPower ? 1.5 : 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
-      if (!runs.length) return null;
-
-      let pool = runs;
-      if (runs.length > 1 && lastGlintRibbon >= 0) {
-        const varied = runs.filter((run) => run.ribbonIndex !== lastGlintRibbon);
-        if (varied.length) pool = varied;
-      }
-      let total = 0;
-      for (const run of pool) total += Math.pow(run.length, 1.6);
-      let pick = nextGlintRand() * total;
-      let chosen = pool[pool.length - 1];
-      for (const run of pool) {
-        pick -= Math.pow(run.length, 1.6);
-        if (pick <= 0) {
-          chosen = run;
-          break;
-        }
-      }
-
-      const maxAllowed = Math.min(maxTravel, chosen.length - 4);
-      const travel = clamp(
-        chosen.length * (0.7 + 0.16 * nextGlintRand()),
-        Math.min(minTravel, maxAllowed),
-        maxAllowed,
-      );
-      const slack = Math.max(0, chosen.length - travel);
-      const left = chosen.pathX0 + slack * (0.1 + 0.8 * nextGlintRand());
-      const right = left + travel;
-      const forward = glintCount % 2 === 0;
-      lastGlintRibbon = chosen.ribbonIndex;
-      return {
-        ribbonIndex: chosen.ribbonIndex,
-        startX: forward ? left : right,
-        endX: forward ? right : left,
-        startedAt: gNow,
-        duration: GLINT_DURATION,
-        pathX0: chosen.pathX0,
-        pathStep: chosen.pathStep,
-        pathY: chosen.pathY,
-      };
-    };
-
-    const updateGlint = (t: number, gNow: number, scrollNorm: number) => {
-      if (reduced && !manualMotionRef.current) {
-        glintEvent = null;
-        canvas.dataset.glint = "off";
-        return;
-      }
-      if (glintEvent && gNow - glintEvent.startedAt >= glintEvent.duration) {
-        glintEvent = null;
-        canvas.dataset.glint = "idle";
-      }
-      if (!glintEvent && gNow >= nextGlintAt) {
-        const event = planGlint(t, gNow, scrollNorm);
-        if (event) {
-          glintEvent = event;
-          canvas.dataset.glint = "active";
-          nextGlintAt =
-            event.startedAt + GLINT_INTERVALS[glintCount % GLINT_INTERVALS.length];
-          glintCount += 1;
-        } else {
-          nextGlintAt = gNow + 0.35;
-        }
-      }
-    };
-
-    const drawGlint = (gNow: number) => {
-      if (!glintEvent) return;
-      const ev = glintEvent;
-      const elapsed = gNow - ev.startedAt;
-      if (elapsed <= 0 || elapsed >= ev.duration) return;
-      const pathLen = ev.pathY.length;
-      if (pathLen < 2) return;
-
-      const p = elapsed / ev.duration;
-      const env =
-        smoothstep01(elapsed / 0.3) * smoothstep01((ev.duration - elapsed) / 0.6);
-      if (env <= 0.003) return;
-
-      const travelEase = p * p * (3 - 2 * p);
-      const headX = ev.startX + (ev.endX - ev.startX) * travelEase;
-      const pathY = (x: number) => {
-        const pos = clamp((x - ev.pathX0) / ev.pathStep, 0, pathLen - 1);
-        const i = Math.min(pathLen - 2, Math.floor(pos));
-        const f = pos - i;
-        return ev.pathY[i] + (ev.pathY[i + 1] - ev.pathY[i]) * f;
-      };
-      const headY = pathY(headX);
-      const direction = ev.endX >= ev.startX ? 1 : -1;
-      const traveled = Math.abs(headX - ev.startX);
-      const trailReach = Math.min(
-        lowPower ? GLINT_TRAIL_MOBILE : GLINT_TRAIL_DESKTOP,
-        traveled,
-      );
-      const scale = lowPower ? 1.02 : 1;
-
-      gctx.save();
-      gctx.globalCompositeOperation = "source-over";
-      gctx.lineCap = "round";
-      gctx.lineJoin = "round";
-
-      // Tapered tail: wide, soft glow behind a crisper core that narrows
-      // toward the far end of the trail.
-      if (trailReach > 3) {
-        const tailX = headX - direction * trailReach;
-        const segments = 26;
-        for (let pass = 0; pass < 2; pass++) {
-          const w0 = (pass === 0 ? 1.2 : 0.5) * scale;
-          const w1 = (pass === 0 ? 9.0 : 3.8) * scale;
-          const aGain = pass === 0 ? 0.24 : 0.92;
-          for (let s = 0; s < segments; s++) {
-            const f0 = s / segments;
-            const f1 = (s + 1) / segments;
-            const fm = (f0 + f1) / 2;
-            const x0 = tailX + (headX - tailX) * f0;
-            const x1 = tailX + (headX - tailX) * f1;
-            const w = w0 + (w1 - w0) * Math.pow(fm, 0.85);
-            const a = aGain * env * Math.pow(fm, 1.35);
-            const color =
-              fm < 0.55
-                ? mixRgb(MID_CYAN, BRIGHT_CYAN, fm / 0.55)
-                : mixRgb(BRIGHT_CYAN, PALE_CYAN, (fm - 0.55) / 0.45);
-            gctx.strokeStyle = rgba(color, a);
-            gctx.lineWidth = w;
-            gctx.beginPath();
-            gctx.moveTo(x0, pathY(x0));
-            gctx.lineTo(x1, pathY(x1));
-            gctx.stroke();
-          }
-        }
-      }
-
-      // Glowing cyan pearl with a clear core and a small hot centre.
-      paintGlow(gctx, headX, headY, 34 * scale, 34 * scale, MID_CYAN, 0.28 * env);
-      paintGlow(gctx, headX, headY, 16 * scale, 16 * scale, PALE_CYAN, 0.52 * env);
-      gctx.fillStyle = rgba(BRIGHT_CYAN, 0.82 * env);
-      gctx.beginPath();
-      gctx.arc(headX, headY, (lowPower ? 5.0 : 4.6) * scale, 0, Math.PI * 2);
-      gctx.fill();
-      gctx.fillStyle = rgba(PALE_CYAN, 0.98 * env);
-      gctx.beginPath();
-      gctx.arc(headX, headY, (lowPower ? 4.2 : 3.9) * scale, 0, Math.PI * 2);
-      gctx.fill();
-      gctx.fillStyle = rgba(PEARL_WHITE, 0.94 * env);
-      gctx.beginPath();
-      gctx.arc(headX - direction * 0.4 * scale, headY, (lowPower ? 2.2 : 2.0) * scale, 0, Math.PI * 2);
-      gctx.fill();
-      gctx.restore();
     };
 
     const draw = (staticMode: boolean, dt = 1 / 60) => {
-      if (!width || !height || !ribbons.length) return;
+      if (!width || !height || !bands.length) return;
 
       if (!staticMode) {
         scrollY += (targetScrollY - scrollY) * (1 - Math.exp(-3.8 * dt));
@@ -1043,14 +1182,24 @@ export default function WorkshopBackground() {
       const t = staticMode ? STATIC_TIME : time;
       const mt = t * MOTION_GAIN;
       const scrollNorm = staticMode ? 0 : clamp(scrollY / height, 0, 2.4);
-      const calm = 1 - 0.12 * clamp(scrollNorm / 1.6, 0, 1);
-      if (!staticMode) updateGlint(t, glintTime, scrollNorm);
+      const calm = 1 - 0.28 * clamp(scrollNorm / 1.6, 0, 1);
+      const fgFade = staticMode ? 1 : smoothstep01(1 - scrollNorm * 1.15);
+      const wave = getWaveState(t);
+      const frontPx = wave.active
+        ? wave.frontNorm * waveMaxDist * 1.08
+        : -1e5;
+      const waveWidth = lowPower ? 64 : 100;
+      const waveAmp = lowPower ? 11 : 18;
 
       // Gentle auto-drift keeps the light alive on touch screens and while the
       // pointer rests. A moving mouse briefly takes over, then releases back.
       if (!pointer.active || staticMode) {
-        pointer.tx = width * (0.68 + 0.09 * Math.sin(mt * 0.075) + 0.03 * Math.sin(mt * 0.14 + 1.3));
-        pointer.ty = height * (0.34 + 0.08 * Math.cos(mt * 0.06 + 0.4));
+        pointer.tx =
+          width *
+          (0.8 +
+            0.08 * Math.sin(mt * 0.09) +
+            0.03 * Math.sin(mt * 0.17 + 1.3));
+        pointer.ty = height * (0.28 + 0.09 * Math.cos(mt * 0.07 + 0.4));
       }
       if (staticMode) {
         pointer.x = pointer.tx;
@@ -1059,59 +1208,53 @@ export default function WorkshopBackground() {
 
       const sigma = lowPower ? 150 : 215;
       const sigma2 = sigma * sigma;
-      const pointerLift = pointer.active ? 18 : 8;
+      const pointerLift = pointer.active ? 22 : 9;
 
       ctx.clearRect(0, 0, width, height);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
 
-      // 1. Deep graphite-teal atmosphere.
-      const base = ctx.createLinearGradient(0, 0, 0, height);
-      base.addColorStop(0, "#060a0b");
-      base.addColorStop(0.36, "#081012");
-      base.addColorStop(0.68, "#0a1618");
-      base.addColorStop(1, "#070d0e");
-      ctx.fillStyle = base;
-      ctx.fillRect(0, 0, width, height);
+      // 1. Cached graphite-teal atmosphere and deep pools.
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      if (bgCanvas) {
+        ctx.drawImage(bgCanvas, 0, 0, width, height);
+      } else {
+        ctx.fillStyle = "#070d0e";
+        ctx.fillRect(0, 0, width, height);
+      }
 
-      // 2. Two broad, slowly drifting pools of deep teal light.
-      drawGlow(
-        0.72 + 0.1 * Math.sin(mt * 0.058 + 0.8),
-        0.71 + 0.05 * Math.cos(mt * 0.05 + 0.2),
-        width * (lowPower ? 0.78 : 0.62) * (1 + 0.04 * Math.sin(mt * 0.045 + 1.4)),
-        height * (lowPower ? 0.3 : 0.36),
-        DEEP_TEAL,
-        (lowPower ? 0.12 : 0.1) * calm,
-      );
-      drawGlow(
-        0.2 + 0.08 * Math.sin(mt * 0.05 + 2.6),
-        0.24 + 0.05 * Math.cos(mt * 0.046 + 1.1),
-        width * (lowPower ? 0.62 : 0.48),
-        height * 0.3,
-        DEEP_TEAL,
-        (lowPower ? 0.075 : 0.056) * calm,
-      );
-
-      // 3. Flowing ribbons, from far to near.
-      for (const ribbon of ribbons) {
-        const spec = ribbon.spec;
-        const count = ribbon.x.length;
-        const naturalT = mt * spec.timeScale;
-        const phaseT = naturalT + scrollNorm * 0.24;
-        const drift = spec.drift * Math.sin(mt * spec.driftSpeed + spec.driftPhase);
+      // 2. Flowing bands, from far to near, deformed by the travelling wave.
+      for (const band of bands) {
+        const spec = band.spec;
+        const count = band.x.length;
+        const phaseT = mt * spec.timeScale + scrollNorm * 0.24;
+        const drift =
+          spec.drift * Math.sin(mt * spec.driftSpeed + spec.driftPhase);
         const xMin = -width * 0.14;
         const xMax = width * 1.14;
         const step = (xMax - xMin) / (count - 1);
-        const scrollLift = scrollNorm * (9 + spec.depth * 22);
+        const scrollLift = scrollNorm * (14 + spec.depth * 34);
+        let rippleSum = 0;
 
         for (let i = 0; i < count; i++) {
           const x = xMin + step * i;
           const xn = (x / width) * 2 - 1;
           const xw = xn - drift;
-          const p0 = Math.PI * spec.cycles[0] * xw + phaseT * spec.speed[0] + spec.phase[0];
-          const p1 = Math.PI * spec.cycles[1] * xw + phaseT * spec.speed[1] + spec.phase[1];
-          const p2 = Math.PI * spec.cycles[2] * xw + phaseT * spec.speed[2] + spec.phase[2];
+          const p0 =
+            Math.PI * spec.cycles[0] * xw +
+            phaseT * spec.speed[0] +
+            spec.phase[0];
+          const p1 =
+            Math.PI * spec.cycles[1] * xw +
+            phaseT * spec.speed[1] +
+            spec.phase[1];
+          const p2 =
+            Math.PI * spec.cycles[2] * xw +
+            phaseT * spec.speed[2] +
+            spec.phase[2];
           let y =
             height *
             (spec.base +
@@ -1126,29 +1269,65 @@ export default function WorkshopBackground() {
           const dy = y - pointer.y;
           const influence = Math.exp(-(dx * dx + dy * dy) / (2 * sigma2));
           const direction = dy >= 0 ? 1 : -1;
-          y += influence * direction * pointerLift * (0.35 + spec.depth * 0.75) * calm;
+          y +=
+            influence *
+            direction *
+            pointerLift *
+            (0.35 + spec.depth * 0.75) *
+            calm;
+
+          let ripple = 0;
+          if (wave.active) {
+            const off =
+              (Math.hypot(x - ringCx, y - ringCy) - frontPx) / waveWidth;
+            if (Math.abs(off) < 2.7) {
+              ripple = Math.exp(-off * off) * wave.energy;
+              y +=
+                ripple *
+                waveAmp *
+                Math.sin(
+                  (x / width) * Math.PI * 2.4 +
+                    spec.depth * 6 +
+                    spec.phase[0],
+                ) *
+                (0.35 + spec.depth * 0.9);
+            }
+          }
+          rippleSum += ripple;
 
           const pinchWave = Math.sin(
-            Math.PI * spec.pinchCycles * xw + mt * spec.pinchSpeed + spec.pinchPhase,
+            Math.PI * spec.twistCycles * xw +
+              mt * spec.twistSpeed +
+              spec.twistPhase,
           );
           const pinchWave2 = Math.sin(
-            Math.PI * spec.pinchCycles * 1.9 * xw - mt * spec.pinchSpeed * 0.55 + spec.pinchPhase * 1.3,
+            Math.PI * spec.twistCycles * 1.9 * xw -
+              mt * spec.twistSpeed * 0.55 +
+              spec.twistPhase * 1.3,
           );
           const thickness =
-            1 - spec.pinch * 0.5 + spec.pinch * 0.34 * pinchWave + spec.pinch * 0.16 * pinchWave2;
-          const half = Math.max(2, height * spec.width * thickness);
+            1 -
+            spec.twist * 0.5 +
+            spec.twist * 0.34 * pinchWave +
+            spec.twist * 0.16 * pinchWave2 +
+            ripple * 0.38;
+          const half = Math.max(
+            2,
+            height * spec.width * thickness * (lowPower ? 0.92 : 1),
+          );
 
-          ribbon.x[i] = x;
-          ribbon.y[i] = y;
-          ribbon.half[i] = half;
+          band.x[i] = x;
+          band.y[i] = y;
+          band.half[i] = half;
         }
 
         const lineColor = spec.color;
         const widthScale = lowPower ? 0.88 : 1;
-        const glowPulse = 0.9 + 0.1 * Math.sin(mt * 0.115 + spec.phase[0] * 0.7);
+        const bandWave = rippleSum / count;
+        const glowPulse =
+          (0.9 + 0.1 * Math.sin(mt * 0.115 + spec.phase[0] * 0.7)) *
+          (1 + clamp(bandWave, 0, 1) * 0.8);
 
-        // A slow sheen travels along each ribbon so the light gathers and
-        // fades instead of forming flat bands or sharp spots.
         const sheen = ctx.createLinearGradient(xMin, 0, xMax, 0);
         sheen.addColorStop(0, rgba(lineColor, 0.55));
         sheen.addColorStop(0.22, rgba(lineColor, 0.95));
@@ -1157,59 +1336,60 @@ export default function WorkshopBackground() {
         sheen.addColorStop(0.88, rgba(lineColor, 0.78));
         sheen.addColorStop(1, rgba(lineColor, 0.52));
 
-        // Soft body: nested translucent bands give feathered edges and a
-        // pale luminous core without blurs and without additive overlap.
-        const bands: Array<[number, number, number]> = [
-          [1, 0.42, 0],
-          [0.8, 0.55, 0.06],
-          [0.58, 0.62, 0.2],
-          [0.34, 0.55, 0.42],
+        const bodyBands: Array<[number, number, number]> = [
+          [1, 0.62, 0],
+          [0.72, 0.66, 0.14],
+          [0.4, 0.58, 0.42],
         ];
-        for (const [bandScale, bandAlpha, paleMix] of bands) {
+        for (const [bandScale, bandAlpha, paleMix] of bodyBands) {
           ctx.beginPath();
           for (let i = 0; i < count; i++) {
-            const px = ribbon.x[i];
-            const py = ribbon.y[i] - ribbon.half[i] * bandScale;
+            const px = band.x[i];
+            const py = band.y[i] - band.half[i] * bandScale;
             if (i === 0) ctx.moveTo(px, py);
             else ctx.lineTo(px, py);
           }
           for (let i = count - 1; i >= 0; i--) {
-            ctx.lineTo(ribbon.x[i], ribbon.y[i] + ribbon.half[i] * bandScale);
+            ctx.lineTo(band.x[i], band.y[i] + band.half[i] * bandScale);
           }
           ctx.closePath();
+          const fillAlpha = clamp(
+            spec.bodyAlpha * BODY_GAIN * bandAlpha * calm * glowPulse,
+            0,
+            1,
+          );
           if (paleMix === 0) {
             ctx.fillStyle = sheen;
-            ctx.globalAlpha = spec.bodyAlpha * BODY_GAIN * bandAlpha * calm * glowPulse;
+            ctx.globalAlpha = fillAlpha;
             ctx.fill();
             ctx.globalAlpha = 1;
           } else {
             ctx.fillStyle = rgba(
               mixRgb(lineColor, spec.pale, paleMix),
-              spec.bodyAlpha * BODY_GAIN * bandAlpha * calm * glowPulse,
+              fillAlpha,
             );
             ctx.fill();
           }
         }
 
-        // Broad halo around the centreline for a soft, misty glow.
         ctx.beginPath();
         for (let i = 0; i < count; i++) {
-          const px = ribbon.x[i];
-          const py = ribbon.y[i];
+          const px = band.x[i];
+          const py = band.y[i];
           if (i === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
         const averageHalf = height * spec.width * 0.8;
         ctx.strokeStyle = sheen;
-        ctx.globalAlpha = spec.haloAlpha * HALO_GAIN * 0.44 * calm * glowPulse;
-        ctx.lineWidth = averageHalf * 2.8;
-        ctx.stroke();
-        ctx.globalAlpha = spec.haloAlpha * HALO_GAIN * 0.62 * calm * glowPulse;
-        ctx.lineWidth = averageHalf * 1.35;
+        ctx.globalAlpha = clamp(
+          spec.haloAlpha * HALO_GAIN * 0.72 * calm * glowPulse,
+          0,
+          1,
+        );
+        ctx.lineWidth = averageHalf * 2.1;
         ctx.stroke();
         ctx.globalAlpha = 1;
 
-        // Parallel silk filaments that breathe and shear gently.
         for (let s = 0; s < spec.strands; s++) {
           const v = spec.strands > 1 ? (s / (spec.strands - 1)) * 2 - 1 : 0;
           const absV = Math.abs(v);
@@ -1217,7 +1397,7 @@ export default function WorkshopBackground() {
           const edge = Math.exp(-Math.pow((absV - 0.9) / 0.11, 2));
           const coreSheen = Math.exp(-Math.pow(v / 0.24, 2));
           const breathe =
-            1 + 0.07 * Math.sin(mt * 0.22 + s * 0.61 + spec.phase[0]);
+            1 + 0.09 * Math.sin(mt * 0.35 + s * 0.61 + spec.phase[0]);
           const strandAlpha =
             (spec.strandAlpha * STRAND_GAIN * (0.34 + 0.66 * core) +
               spec.accentAlpha *
@@ -1226,16 +1406,20 @@ export default function WorkshopBackground() {
             calm *
             glowPulse;
           const mix = clamp(core * 0.2 + edge * 0.55 + coreSheen * 0.3, 0, 1);
-          ctx.strokeStyle = rgba(mixRgb(lineColor, spec.pale, mix), strandAlpha);
-          ctx.lineWidth = spec.strandWidth * widthScale * (0.72 + 0.28 * core);
+          ctx.strokeStyle = rgba(
+            mixRgb(lineColor, spec.pale, mix),
+            Math.min(1, strandAlpha),
+          );
+          ctx.lineWidth =
+            spec.strandWidth * widthScale * (0.72 + 0.28 * core);
           ctx.beginPath();
           for (let i = 0; i < count; i++) {
-            const px = ribbon.x[i];
-            const shearWave = Math.sin(i * 0.17 + mt * 0.15 + spec.phase[1]);
+            const px = band.x[i];
+            const shearWave = Math.sin(i * 0.17 + mt * 0.2 + spec.phase[1]);
             const py =
-              ribbon.y[i] +
-              v * ribbon.half[i] * breathe +
-              spec.shear * v * ribbon.half[i] * shearWave;
+              band.y[i] +
+              v * band.half[i] * breathe +
+              spec.shear * v * band.half[i] * shearWave;
             if (i === 0) ctx.moveTo(px, py);
             else ctx.lineTo(px, py);
           }
@@ -1243,60 +1427,61 @@ export default function WorkshopBackground() {
         }
       }
 
-      // 4. Soft pool of light where the pointer (or its auto-drift) rests.
-      drawGlow(
-        pointer.x / width,
-        pointer.y / height,
-        lowPower ? 190 : 300,
-        lowPower ? 190 : 300,
-        MID_CYAN,
-        (pointer.active ? 0.045 : 0.026) * calm,
-      );
+      // 4. Soft wavefront expanding from the main form through the terrain.
+      if (wave.active && wave.frontNorm > 0 && frontPx < waveMaxDist * 1.15) {
+        ctx.save();
+        ctx.strokeStyle = rgba(MID_CYAN, 0.12 * wave.energy * calm);
+        ctx.lineWidth = lowPower ? 7 : 11;
+        ctx.beginPath();
+        ctx.arc(ringCx, ringCy, frontPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = rgba(PALE_CYAN, 0.22 * wave.energy * calm);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(ringCx, ringCy, frontPx, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      // 5. Slow drifting motes, mostly in the free areas and at the edges.
+      // 5. A few drifting motes in free areas and along the edges.
       for (const mote of motes) {
         const x =
-          width * (mote.x + 0.026 * Math.sin(mt * 0.075 * mote.speed + mote.phase));
+          width *
+          (mote.x +
+            0.024 * Math.sin(mt * 0.12 * mote.speed + mote.phase) +
+            0.012 * Math.sin(wave.cycleT * 0.6 + mote.phase));
         const y =
-          height * (mote.y + 0.03 * Math.cos(mt * 0.06 * mote.speed + mote.phase * 1.4));
-        const pulse = 0.62 + 0.38 * Math.sin(mt * 0.2 * mote.speed + mote.phase * 2.1);
-        const alpha = mote.alpha * 1.35 * pulse * calm;
+          height *
+          (mote.y +
+            0.028 * Math.cos(mt * 0.1 * mote.speed + mote.phase * 1.4));
+        const pulse =
+          0.62 + 0.38 * Math.sin(mt * 0.4 * mote.speed + mote.phase * 2.1);
+        const alpha = mote.alpha * 1.35 * pulse * calm * (1 + 0.4 * wave.energy);
         const radius = mote.radius * (lowPower ? 1.15 : 1);
-        ctx.fillStyle = rgba(MID_CYAN, alpha * 0.26);
+        ctx.fillStyle = rgba(MID_CYAN, Math.min(1, alpha * 0.16));
         ctx.beginPath();
-        ctx.arc(x, y, radius * 4.6, 0, Math.PI * 2);
+        ctx.arc(x, y, radius * 3.4, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = rgba(PALE_CYAN, alpha * 0.82);
+        ctx.fillStyle = rgba(MID_CYAN, Math.min(1, alpha * 0.26));
+        ctx.beginPath();
+        ctx.arc(x, y, radius * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = rgba(PALE_CYAN, Math.min(1, alpha * 0.86));
         ctx.beginPath();
         ctx.arc(x, y, radius, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // 6. Quiet vignette and a darker lower edge anchor the landscape.
-      const vignette = ctx.createRadialGradient(
-        width * 0.5,
-        height * 0.48,
-        Math.min(width, height) * 0.32,
-        width * 0.5,
-        height * 0.48,
-        Math.max(width, height) * 0.8,
-      );
-      vignette.addColorStop(0, "rgba(4,7,8,0)");
-      vignette.addColorStop(0.7, "rgba(4,7,8,0.1)");
-      vignette.addColorStop(1, "rgba(4,7,8,0.32)");
-      ctx.fillStyle = vignette;
-      ctx.fillRect(0, 0, width, height);
+      // 6. Cached readability veils, vignette and lower edge.
+      ctx.globalAlpha = 1;
+      if (veilCanvas) ctx.drawImage(veilCanvas, 0, 0, width, height);
 
-      const bottom = ctx.createLinearGradient(0, height * 0.8, 0, height);
-      bottom.addColorStop(0, "rgba(4,7,8,0)");
-      bottom.addColorStop(1, "rgba(4,7,8,0.28)");
-      ctx.fillStyle = bottom;
-      ctx.fillRect(0, height * 0.8, width, height * 0.2);
+      // 7. Main light ring, rotating and unfolding, then the energy streams.
+      drawRing(t, fgFade, wave.unfold, wave.energy);
+      drawStreams(t, fgFade, wave.energy, staticMode);
 
-      // 7. A short-lived glint in a free area, drawn on its own top layer so
-      // the hero readability scrim never hides it. Absent in static mode.
-      gctx.clearRect(0, 0, width, height);
-      if (!staticMode) drawGlint(glintTime);
+      canvas.dataset.wave = staticMode ? "still" : wave.active ? "active" : "calm";
+      canvas.dataset.unfold = wave.unfold > 0.55 ? "open" : "gathered";
     };
 
     const frame = (timestamp: number) => {
@@ -1314,7 +1499,6 @@ export default function WorkshopBackground() {
         lastTimestamp = timestamp;
         lastDraw = timestamp;
         time += dt;
-        glintTime += Math.min(1, rawDt);
 
         if (pointer.active && timestamp - pointer.lastMove > 2400) {
           pointer.active = false;
@@ -1358,7 +1542,7 @@ export default function WorkshopBackground() {
     };
 
     const start = () => {
-      if (destroyed || running) return;
+      if (destroyed || running || renderError) return;
       if (document.hidden) {
         stopReason = "fliken är dold";
         updateDebug();
@@ -1403,8 +1587,6 @@ export default function WorkshopBackground() {
         start();
         return;
       }
-      glintEvent = null;
-      canvas.dataset.glint = "off";
       stop("prefers-reduced-motion");
       drawStaticStill();
       updateDebug();
@@ -1455,10 +1637,6 @@ export default function WorkshopBackground() {
       reduced = reduceQuery.matches;
       const manual = manualMotionRef.current;
       setShowMotionStart(reduced && !manual);
-      if (!reduced || manual) {
-        canvas.dataset.glint = "idle";
-        if (nextGlintAt < glintTime + 1.2) nextGlintAt = glintTime + 1.2;
-      }
       syncMotionState();
     };
 
@@ -1472,9 +1650,6 @@ export default function WorkshopBackground() {
       manualMotionRef.current = true;
       setShowMotionStart(false);
       reduced = reduceQuery.matches;
-      glintEvent = null;
-      nextGlintAt = Math.max(nextGlintAt, glintTime + 1.2);
-      canvas.dataset.glint = "idle";
       syncMotionState();
       updateDebug();
     };
@@ -1530,12 +1705,6 @@ export default function WorkshopBackground() {
         className="workshop-bg"
         aria-hidden="true"
         data-workshop-bg="true"
-      />
-      <canvas
-        ref={glintCanvasRef}
-        className="workshop-glint"
-        aria-hidden="true"
-        data-workshop-glint="true"
       />
       {showMotionStart && (
         <button type="button" className="motion-start" onClick={handleStartMotion}>
