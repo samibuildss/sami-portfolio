@@ -63,6 +63,16 @@ type StreamSpec = {
 
 type StreamPath = StreamSpec & { length: number };
 
+type StarLane = { from: Pt; to: Pt };
+
+type StarRun = {
+  lane: StarLane;
+  start: number;
+  duration: number;
+  scale: number;
+  depth: number;
+};
+
 type WaveState = {
   cycleT: number;
   active: boolean;
@@ -82,7 +92,7 @@ type PointerState = {
 
 const STATIC_TIME = 3.4;
 // Shown only in the temporary ?debugMotion=1 panel. Bump for each motion build.
-const MOTION_CODE_VERSION = "motion-2026-12-20.3";
+const MOTION_CODE_VERSION = "motion-2026-12-20.4";
 
 const DEEP_TEAL: Rgb = { r: 22, g: 92, b: 108 };
 const DEEP_CYAN: Rgb = { r: 48, g: 158, b: 182 };
@@ -105,6 +115,44 @@ const WAVE_START = 0.55;
 const WAVE_PERIOD = 8.8;
 const WAVE_TRAVEL = 3.2;
 const UNFOLD_TIME = 5.8;
+
+// Shooting stars: first passage shortly after motion starts, then 5-9 s gaps.
+const STAR_FIRST_AT = 1.15;
+const STAR_GAP_MIN = 5.0;
+const STAR_GAP_SPAN = 4.0;
+const STAR_MAX_ACTIVE = 2;
+
+// Normalised diagonal lanes in visible free areas and at the edges.
+// Desktop: corners, right edge, center corridor between title and card.
+// Lanes stay right of the dark hero scrim (x > 0.76) in the visible free
+// area above the card and along the right edge.
+const STAR_LANES_DESKTOP: StarLane[] = [
+  { from: [1.0, 0.19], to: [0.76, 0.31] },
+  { from: [0.98, 0.095], to: [0.77, 0.143] },
+  { from: [1.01, 0.2], to: [0.955, 0.87] },
+  { from: [1.02, 0.185], to: [0.79, 0.3] },
+  { from: [0.99, 0.55], to: [0.945, 0.88] },
+];
+// Portrait: top strip left of the ring, beside the title, in the gap above
+// the hero buttons and at the right edge beside the invite text. No lanes
+// cross body copy.
+const STAR_LANES_MOBILE: StarLane[] = [
+  { from: [0.99, 0.56], to: [0.89, 0.72] },
+  { from: [0.62, 0.087], to: [0.1, 0.123] },
+  { from: [0.78, 0.714], to: [0.16, 0.744] },
+  { from: [1.01, 0.255], to: [0.78, 0.432] },
+];
+
+const mulberry32 = (seed: number) => {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+};
 
 const rgba = (color: Rgb, alpha: number) =>
   `rgba(${color.r},${color.g},${color.b},${alpha.toFixed(4)})`;
@@ -612,12 +660,16 @@ export default function WorkshopBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const manualMotionRef = useRef(false);
   const enableMotionRef = useRef<(() => void) | null>(null);
-  const [showMotionStart, setShowMotionStart] = useState(false);
+  const disableMotionRef = useRef<(() => void) | null>(null);
+  const [reducedUi, setReducedUi] = useState(false);
+  const [manualUi, setManualUi] = useState(false);
 
-  const handleStartMotion = useCallback(() => {
-    manualMotionRef.current = true;
-    setShowMotionStart(false);
-    enableMotionRef.current?.();
+  const handleToggleMotion = useCallback(() => {
+    const next = !manualMotionRef.current;
+    manualMotionRef.current = next;
+    setManualUi(next);
+    if (next) enableMotionRef.current?.();
+    else disableMotionRef.current?.();
   }, []);
 
   useEffect(() => {
@@ -649,6 +701,14 @@ export default function WorkshopBackground() {
     let waveMaxDist = 1;
     let bgCanvas: HTMLCanvasElement | null = null;
     let veilCanvas: HTMLCanvasElement | null = null;
+
+    // Deterministic star schedule driven by animation time. It resets only
+    // on a fresh page load, so pause and resume continue the same sequence.
+    const starRng = mulberry32(0x51a7c0de);
+    let starNextAt = STAR_FIRST_AT;
+    let starSeq = 0;
+    let starLastLane = -1;
+    const activeStars: StarRun[] = [];
 
     // Local-only diagnostics for ?debugMotion=1. Nothing is stored or sent.
     let debugEl: HTMLDivElement | null = null;
@@ -685,6 +745,7 @@ export default function WorkshopBackground() {
         `prefers-reduced-motion: ${reduced ? "reduce" : "no-preference"}`,
         `visibilityState: ${document.visibilityState}`,
         `Animation: ${motionStatus()}`,
+        `Stjärnfall: ${canvas?.dataset.stars ?? "0"} aktiva (${canvas?.dataset.starSeq ?? "0"} totalt)`,
         `Bildrutor: ${renderedFrames} (${since})`,
         `Renderingsfel: ${renderError ?? "inget"}`,
       ].join("\n");
@@ -1238,6 +1299,153 @@ export default function WorkshopBackground() {
       }
     };
 
+    const drawStars = (t: number, fade: number, staticMode: boolean) => {
+      if (staticMode) {
+        canvas.dataset.stars = "0";
+        canvas.dataset.starSeq = String(starSeq);
+        delete canvas.dataset.starHead;
+        return;
+      }
+
+      while (t >= starNextAt) {
+        if (activeStars.length < STAR_MAX_ACTIVE) {
+          const lanes = lowPower ? STAR_LANES_MOBILE : STAR_LANES_DESKTOP;
+          let laneIdx = Math.min(
+            lanes.length - 1,
+            Math.floor(starRng() * lanes.length),
+          );
+          if (laneIdx === starLastLane && lanes.length > 1) {
+            laneIdx =
+              (laneIdx + 1 + Math.floor(starRng() * (lanes.length - 1))) %
+              lanes.length;
+          }
+          starLastLane = laneIdx;
+          activeStars.push({
+            lane: lanes[laneIdx],
+            start: starNextAt,
+            duration: 2.15 + starRng() * 0.7,
+            scale: 0.78 + starRng() * 0.52,
+            depth: 0.6 + starRng() * 0.4,
+          });
+          starSeq += 1;
+        }
+        starNextAt += STAR_GAP_MIN + starRng() * STAR_GAP_SPAN;
+      }
+
+      for (let i = activeStars.length - 1; i >= 0; i--) {
+        if (t > activeStars[i].start + activeStars[i].duration) {
+          activeStars.splice(i, 1);
+        }
+      }
+
+      let firstHead = "";
+      for (const star of activeStars) {
+        const p = clamp((t - star.start) / star.duration, 0, 1);
+        const x0 = star.lane.from[0] * width;
+        const y0 = star.lane.from[1] * height;
+        const x1 = star.lane.to[0] * width;
+        const y1 = star.lane.to[1] * height;
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        const len = Math.hypot(dx, dy) || 1;
+        const ux = dx / len;
+        const uy = dy / len;
+        const hx = x0 + dx * p;
+        const hy = y0 + dy * p;
+        if (!firstHead) {
+          firstHead = `${hx.toFixed(1)},${hy.toFixed(1)},${star.scale.toFixed(2)}`;
+        }
+        const env =
+          fade *
+          smoothstep01(p / 0.14) *
+          smoothstep01((1 - p) / 0.24) *
+          star.depth;
+        if (env <= 0.004) continue;
+
+        const sz = (lowPower ? 3.4 : 4.8) * star.scale;
+        const tailBase = lowPower ? 118 : 205;
+        const tailLen = Math.min(
+          tailBase * star.scale * (0.78 + 0.34 * star.depth),
+          p * len,
+        );
+
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        if (tailLen > 4) {
+          const segs = lowPower ? 10 : 14;
+          for (let i = 0; i < segs; i++) {
+            const f0 = i / segs;
+            const f1 = (i + 1) / segs;
+            const frac = (f0 + f1) / 2;
+            const q0 = tailLen * f0;
+            const q1 = tailLen * f1;
+            const ax = hx - ux * q0;
+            const ay = hy - uy * q0;
+            const bx = hx - ux * q1;
+            const by = hy - uy * q1;
+            const taper = Math.pow(1 - frac, 1.25);
+            ctx.strokeStyle = rgba(
+              MID_CYAN,
+              Math.min(0.5, 0.15 * env * taper),
+            );
+            ctx.lineWidth = sz * (1.4 + 2.8 * (1 - frac));
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bx, by);
+            ctx.stroke();
+            ctx.strokeStyle = rgba(
+              mixRgb(PALE_CYAN, MID_CYAN, smoothstep01(frac)),
+              Math.min(0.96, env * (0.98 * Math.pow(1 - frac, 1.15) + 0.05)),
+            );
+            ctx.lineWidth = sz * (1.35 * taper + 0.26);
+            ctx.beginPath();
+            ctx.moveTo(ax, ay);
+            ctx.lineTo(bx, by);
+            ctx.stroke();
+          }
+        }
+
+        paintGlow(ctx, hx, hy, sz * 8.0, sz * 8.0, MID_CYAN, Math.min(0.5, 0.2 * env));
+        paintGlow(ctx, hx, hy, sz * 3.2, sz * 3.2, BRIGHT_CYAN, Math.min(0.55, 0.34 * env));
+
+        // Clear four-point star core: longer spikes along the travel line.
+        ctx.save();
+        ctx.translate(hx, hy);
+        ctx.rotate(Math.atan2(uy, ux));
+        ctx.beginPath();
+        const corePts: Array<[number, number]> = [
+          [sz * 2.8, 0],
+          [sz * 0.44, sz * 0.44],
+          [0, sz * 1.3],
+          [-sz * 0.44, sz * 0.44],
+          [-sz * 2.15, 0],
+          [-sz * 0.44, -sz * 0.44],
+          [0, -sz * 1.3],
+          [sz * 0.44, -sz * 0.44],
+        ];
+        corePts.forEach(([px, py], i) => {
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fillStyle = rgba(PALE_CYAN, Math.min(1, env));
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(0, 0, sz * 0.68, 0, Math.PI * 2);
+        ctx.fillStyle = rgba(PEARL_WHITE, Math.min(1, 0.96 * env));
+        ctx.fill();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      canvas.dataset.stars = String(activeStars.length);
+      canvas.dataset.starSeq = String(starSeq);
+      if (firstHead) canvas.dataset.starHead = firstHead;
+      else delete canvas.dataset.starHead;
+    };
+
     const draw = (staticMode: boolean, dt = 1 / 60) => {
       if (!width || !height || !bands.length) return;
 
@@ -1572,6 +1780,7 @@ export default function WorkshopBackground() {
       // 7. Main light ring, rotating and unfolding, then the energy streams.
       drawRing(t, fgFade, wave.unfold, wave.energy);
       drawStreams(t, fgFade, wave.energy, staticMode);
+      drawStars(t, fgFade, staticMode);
 
       canvas.dataset.wave = staticMode ? "still" : wave.active ? "active" : "calm";
       canvas.dataset.unfold = wave.unfold > 0.55 ? "open" : "gathered";
@@ -1728,8 +1937,8 @@ export default function WorkshopBackground() {
 
     const onReduceChange = () => {
       reduced = reduceQuery.matches;
-      const manual = manualMotionRef.current;
-      setShowMotionStart(reduced && !manual);
+      setReducedUi(reduced);
+      setManualUi(manualMotionRef.current);
       syncMotionState();
     };
 
@@ -1741,17 +1950,26 @@ export default function WorkshopBackground() {
     const enableMotion = () => {
       if (destroyed) return;
       manualMotionRef.current = true;
-      setShowMotionStart(false);
+      setManualUi(true);
       reduced = reduceQuery.matches;
       syncMotionState();
       updateDebug();
     };
+    const disableMotion = () => {
+      if (destroyed) return;
+      manualMotionRef.current = false;
+      setManualUi(false);
+      syncMotionState();
+      updateDebug();
+    };
     enableMotionRef.current = enableMotion;
+    disableMotionRef.current = disableMotion;
 
     resize();
     targetScrollY = window.scrollY || 0;
     scrollY = targetScrollY;
-    setShowMotionStart(reduced && !manualMotionRef.current);
+    setReducedUi(reduced);
+    setManualUi(manualMotionRef.current);
     syncMotionState();
 
     window.addEventListener("resize", onResize, { passive: true });
@@ -1773,6 +1991,7 @@ export default function WorkshopBackground() {
       destroyed = true;
       stop("avstängd");
       enableMotionRef.current = null;
+      disableMotionRef.current = null;
       window.removeEventListener("resize", onResize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointerMove);
@@ -1799,10 +2018,21 @@ export default function WorkshopBackground() {
         aria-hidden="true"
         data-workshop-bg="true"
       />
-      {showMotionStart && (
-        <button type="button" className="motion-start" onClick={handleStartMotion}>
-          Starta bakgrundsrörelsen
-        </button>
+      {reducedUi && (
+        <div className="motion-controls">
+          {!manualUi && (
+            <p className="motion-note" role="status">
+              Bakgrunden är pausad
+            </p>
+          )}
+          <button
+            type="button"
+            className="motion-start"
+            onClick={handleToggleMotion}
+          >
+            {manualUi ? "Pausa bakgrunden" : "Starta bakgrundsrörelsen"}
+          </button>
+        </div>
       )}
     </>
   );
