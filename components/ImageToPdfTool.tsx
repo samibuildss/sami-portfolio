@@ -11,7 +11,10 @@ import {
 import {
   ACCEPTED_FORMAT_LABEL,
   ACCEPT_INPUT,
+  MAX_EDGE,
   MAX_FILES,
+  MAX_PDF_BYTES,
+  MAX_TOTAL_INPUT_BYTES,
   buildImagePdf,
   formatBytes,
   inspectImageFile,
@@ -24,7 +27,7 @@ import {
 type ToolItem = {
   id: string;
   file: File;
-  url: string;
+  thumbnail: string;
   name: string;
   width: number;
   height: number;
@@ -97,15 +100,24 @@ export default function ImageToPdfTool() {
   const itemsRef = useRef<ToolItem[]>([]);
   const resultUrlRef = useRef<string | null>(null);
   const nextIdRef = useRef(0);
+  const mountedRef = useRef(true);
+  const addingRef = useRef(false);
+  const runIdRef = useRef(0);
 
   useEffect(() => {
     itemsRef.current = items;
   }, [items]);
 
+  // Free the result URL on unmount and stop any PDF work in progress.
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      itemsRef.current.forEach((item) => URL.revokeObjectURL(item.url));
-      if (resultUrlRef.current) URL.revokeObjectURL(resultUrlRef.current);
+      mountedRef.current = false;
+      runIdRef.current += 1;
+      if (resultUrlRef.current) {
+        URL.revokeObjectURL(resultUrlRef.current);
+        resultUrlRef.current = null;
+      }
     };
   }, []);
 
@@ -134,13 +146,20 @@ export default function ImageToPdfTool() {
 
   const addFiles = useCallback(
     async (incoming: File[]) => {
-      if (!incoming.length || isAdding || isBuilding) return;
+      if (!incoming.length || addingRef.current || isAdding || isBuilding) {
+        return;
+      }
 
+      addingRef.current = true;
       setIsAdding(true);
       setIssues([]);
 
       const foundIssues: string[] = [];
       const accepted: ToolItem[] = [];
+      let totalBytes = itemsRef.current.reduce(
+        (sum, item) => sum + item.size,
+        0,
+      );
 
       try {
         for (const file of incoming) {
@@ -157,18 +176,28 @@ export default function ImageToPdfTool() {
             continue;
           }
 
+          if (totalBytes + file.size > MAX_TOTAL_INPUT_BYTES) {
+            foundIssues.push(
+              `Högst ${formatBytes(
+                MAX_TOTAL_INPUT_BYTES,
+              )} bilder kan läggas till totalt. Fler bilder lades inte till.`,
+            );
+            break;
+          }
+
           try {
             const info = await inspectImageFile(file);
             nextIdRef.current += 1;
             accepted.push({
               id: `bild-${nextIdRef.current}`,
               file,
-              url: URL.createObjectURL(file),
+              thumbnail: info.thumbnail,
               name: file.name,
               width: info.width,
               height: info.height,
               size: file.size,
             });
+            totalBytes += file.size;
           } catch (error) {
             foundIssues.push(
               `${file.name}: ${
@@ -180,8 +209,11 @@ export default function ImageToPdfTool() {
           }
         }
       } finally {
-        setIsAdding(false);
+        addingRef.current = false;
+        if (mountedRef.current) setIsAdding(false);
       }
+
+      if (!mountedRef.current) return;
 
       if (accepted.length > 0) {
         const hadResult = resultUrlRef.current !== null;
@@ -239,7 +271,7 @@ export default function ImageToPdfTool() {
   };
 
   const moveItem = (index: number, direction: -1 | 1) => {
-    if (isBuilding) return;
+    if (isBuilding || addingRef.current) return;
     const target = index + direction;
     if (target < 0 || target >= items.length) return;
 
@@ -268,13 +300,12 @@ export default function ImageToPdfTool() {
   };
 
   const removeItem = (index: number) => {
-    if (isBuilding) return;
+    if (isBuilding || addingRef.current) return;
     const item = items[index];
     if (!item) return;
 
     const hadResult = resultUrlRef.current !== null;
     invalidateResult();
-    URL.revokeObjectURL(item.url);
 
     const remaining = items.filter((_, itemIndex) => itemIndex !== index);
     setItems(remaining);
@@ -293,10 +324,9 @@ export default function ImageToPdfTool() {
   };
 
   const clearAll = () => {
-    if (isBuilding) return;
+    if (isBuilding || addingRef.current) return;
     const hadResult = resultUrlRef.current !== null;
     invalidateResult();
-    items.forEach((item) => URL.revokeObjectURL(item.url));
     setItems([]);
     setIssues([]);
     setAnnouncement(
@@ -314,24 +344,29 @@ export default function ImageToPdfTool() {
   };
 
   const createPdf = async () => {
-    if (!items.length || isBuilding || isAdding) return;
+    if (!items.length || isBuilding || addingRef.current) return;
 
     const snapshot = items;
     const baseName = sanitizePdfBaseName(fileName);
     const hadResult = resultUrlRef.current !== null;
     if (hadResult) invalidateResult();
 
+    runIdRef.current += 1;
+    const runId = runIdRef.current;
     setIssues([]);
     setIsBuilding(true);
     setProgress({ done: 0, total: snapshot.length });
 
     try {
       const pages: PdfPageImage[] = [];
+      let totalPdfBytes = 0;
       for (let index = 0; index < snapshot.length; index += 1) {
+        if (!mountedRef.current || runIdRef.current !== runId) return;
         const item = snapshot[index];
         setProgress({ done: index, total: snapshot.length });
+        let page: PdfPageImage;
         try {
-          pages.push(await prepareImageForPdf(item.file));
+          page = await prepareImageForPdf(item.file);
         } catch (error) {
           throw new Error(
             `${item.name}: ${
@@ -341,15 +376,32 @@ export default function ImageToPdfTool() {
             }`,
           );
         }
+        if (!mountedRef.current || runIdRef.current !== runId) return;
+        totalPdfBytes += page.jpeg.length;
+        if (totalPdfBytes > MAX_PDF_BYTES) {
+          throw new Error(
+            `PDF:en blir större än ${formatBytes(
+              MAX_PDF_BYTES,
+            )}. Ta bort några bilder eller välj mindre bilder och försök igen.`,
+          );
+        }
+        pages.push(page);
         // Yield between images so the progress text can update on mobile.
         await new Promise((resolve) => window.setTimeout(resolve, 0));
       }
 
+      if (!mountedRef.current || runIdRef.current !== runId) return;
       setProgress({ done: snapshot.length, total: snapshot.length });
       const blob = buildImagePdf(pages, `${baseName}.pdf`);
+      if (!mountedRef.current || runIdRef.current !== runId) return;
       const url = URL.createObjectURL(blob);
       resultUrlRef.current = url;
-      setResult({ url, name: `${baseName}.pdf`, size: blob.size, pages: pages.length });
+      setResult({
+        url,
+        name: `${baseName}.pdf`,
+        size: blob.size,
+        pages: pages.length,
+      });
 
       const link = document.createElement("a");
       link.href = url;
@@ -365,15 +417,19 @@ export default function ImageToPdfTool() {
         }. Nedladdningen startade.`,
       );
     } catch (error) {
-      setIssues([
-        error instanceof Error
-          ? error.message
-          : "PDF:en kunde inte skapas. Försök igen.",
-      ]);
-      setAnnouncement("PDF:en kunde inte skapas.");
+      if (mountedRef.current) {
+        setIssues([
+          error instanceof Error
+            ? error.message
+            : "PDF:en kunde inte skapas. Försök igen.",
+        ]);
+        setAnnouncement("PDF:en kunde inte skapas.");
+      }
     } finally {
-      setIsBuilding(false);
-      setProgress(null);
+      if (mountedRef.current) {
+        setIsBuilding(false);
+        setProgress(null);
+      }
     }
   };
 
@@ -451,7 +507,11 @@ export default function ImageToPdfTool() {
             aria-disabled={isAdding || isBuilding}
           >
             <PlusIcon />
-            {items.length > 0 ? "Lägg till fler bilder" : "Välj bilder"}
+            {isAdding
+              ? "Läser bilder…"
+              : items.length > 0
+                ? "Lägg till fler bilder"
+                : "Välj bilder"}
           </label>
           <div>
             <p id="pdf-picker-help" className="pdf-picker__help">
@@ -459,7 +519,7 @@ export default function ImageToPdfTool() {
             </p>
             <p className="pdf-picker__limits">
               {ACCEPTED_FORMAT_LABEL} · högst 25 MB per bild · högst {MAX_FILES}{" "}
-              bilder
+              bilder · högst {formatBytes(MAX_TOTAL_INPUT_BYTES)} totalt
             </p>
           </div>
         </div>
@@ -519,7 +579,7 @@ export default function ImageToPdfTool() {
                 <li key={item.id} className="pdf-item">
                   <div className="pdf-item__thumb">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={item.url} alt="" />
+                    {item.thumbnail ? <img src={item.thumbnail} alt="" /> : null}
                     <span className="pdf-item__page" aria-hidden="true">
                       {index + 1}
                     </span>
@@ -542,7 +602,7 @@ export default function ImageToPdfTool() {
                       data-move-id={item.id}
                       data-move-dir="up"
                       onClick={() => moveItem(index, -1)}
-                      disabled={index === 0 || isBuilding}
+                      disabled={index === 0 || isBuilding || isAdding}
                       aria-label={`Flytta ${item.name} upp till sida ${index}`}
                       title="Flytta upp"
                     >
@@ -555,7 +615,7 @@ export default function ImageToPdfTool() {
                       data-move-id={item.id}
                       data-move-dir="down"
                       onClick={() => moveItem(index, 1)}
-                      disabled={index === items.length - 1 || isBuilding}
+                      disabled={index === items.length - 1 || isBuilding || isAdding}
                       aria-label={`Flytta ${item.name} ned till sida ${
                         index + 2
                       }`}
@@ -569,7 +629,7 @@ export default function ImageToPdfTool() {
                       className="pdf-remove-btn"
                       data-remove-id={item.id}
                       onClick={() => removeItem(index)}
-                      disabled={isBuilding}
+                      disabled={isBuilding || isAdding}
                       aria-label={`Ta bort ${item.name}`}
                     >
                       Ta bort
@@ -587,7 +647,7 @@ export default function ImageToPdfTool() {
                 type="button"
                 className="pdf-text-btn"
                 onClick={clearAll}
-                disabled={isBuilding}
+                disabled={isBuilding || isAdding}
               >
                 Rensa alla
               </button>
@@ -658,7 +718,7 @@ export default function ImageToPdfTool() {
           <p className="pdf-create-note">
             {items.length === 0
               ? "Lägg till minst en bild först."
-              : `${pageCountLabel} · A4-sidor · bilderna anpassas med sina proportioner kvar.`}
+              : `${pageCountLabel} · A4-sidor · bilder skalas ned till högst ${MAX_EDGE} px · proportionerna behålls.`}
           </p>
         </div>
 
@@ -684,8 +744,9 @@ export default function ImageToPdfTool() {
 
         <p className="pdf-note">
           Bilderna bearbetas bara i din webbläsare och skickas inte till någon
-          server. Inget sparas när du stänger sidan. Om nedladdningen inte
-          startar automatiskt kan du använda knappen Ladda ned PDF.
+          server. Inget sparas när du stänger sidan. En PDF får bli högst{" "}
+          {formatBytes(MAX_PDF_BYTES)}. Om nedladdningen inte startar
+          automatiskt kan du använda knappen Ladda ned PDF.
         </p>
       </section>
     </div>

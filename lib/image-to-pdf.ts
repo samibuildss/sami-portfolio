@@ -9,8 +9,11 @@ export const PDF_TOOL_PATH = "/verktyg/bild-till-pdf";
 export const ACCEPTED_FORMAT_LABEL = "JPG, PNG, WebP eller BMP";
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 export const MAX_FILES = 50;
-export const MAX_EDGE = 4096;
-export const MAX_PIXELS = 80_000_000;
+export const MAX_TOTAL_INPUT_BYTES = 150 * 1024 * 1024;
+export const MAX_PDF_BYTES = 60 * 1024 * 1024;
+export const MAX_EDGE = 2560;
+export const MAX_PIXELS = 50_000_000;
+export const THUMBNAIL_EDGE = 192;
 export const A4_PORTRAIT_WIDTH = 595.28;
 export const A4_PORTRAIT_HEIGHT = 841.89;
 export const A4_LANDSCAPE_WIDTH = 841.89;
@@ -36,6 +39,8 @@ const MIME_TYPES = new Set([
 export type ImageInfo = {
   width: number;
   height: number;
+  /** Small preview as a data URL, so the list never holds full-size images. */
+  thumbnail: string;
 };
 
 export type PdfPageImage = {
@@ -108,6 +113,12 @@ function pixelLimitError(width: number, height: number) {
   } megapixlar stöds.`;
 }
 
+function releaseCanvas(canvas: HTMLCanvasElement | null) {
+  if (!canvas) return;
+  canvas.width = 0;
+  canvas.height = 0;
+}
+
 async function loadSource(file: File): Promise<SourceHandle> {
   if (typeof createImageBitmap === "function") {
     try {
@@ -163,18 +174,43 @@ async function loadSource(file: File): Promise<SourceHandle> {
 
 export async function inspectImageFile(file: File): Promise<ImageInfo> {
   const handle = await loadSource(file);
+  let canvas: HTMLCanvasElement | null = null;
   try {
     if (handle.width * handle.height > MAX_PIXELS) {
       throw new Error(pixelLimitError(handle.width, handle.height));
     }
-    return { width: handle.width, height: handle.height };
+
+    // Render a tiny preview instead of keeping the full-size file in an
+    // object URL. A long list then holds only small thumbnails in memory.
+    const scale = Math.min(
+      1,
+      THUMBNAIL_EDGE / Math.max(handle.width, handle.height),
+    );
+    const width = Math.max(1, Math.round(handle.width * scale));
+    const height = Math.max(1, Math.round(handle.height * scale));
+    let thumbnail = "";
+    canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (context) {
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, width, height);
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      handle.draw(context, width, height);
+      thumbnail = canvas.toDataURL("image/jpeg", 0.78);
+    }
+    return { width: handle.width, height: handle.height, thumbnail };
   } finally {
+    releaseCanvas(canvas);
     handle.close();
   }
 }
 
 export async function prepareImageForPdf(file: File): Promise<PdfPageImage> {
   const handle = await loadSource(file);
+  let canvas: HTMLCanvasElement | null = null;
   try {
     if (handle.width * handle.height > MAX_PIXELS) {
       throw new Error(pixelLimitError(handle.width, handle.height));
@@ -184,10 +220,11 @@ export async function prepareImageForPdf(file: File): Promise<PdfPageImage> {
     const width = Math.max(1, Math.round(handle.width * scale));
     const height = Math.max(1, Math.round(handle.height * scale));
 
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d");
+    const outputCanvas = document.createElement("canvas");
+    canvas = outputCanvas;
+    outputCanvas.width = width;
+    outputCanvas.height = height;
+    const context = outputCanvas.getContext("2d");
     if (!context) {
       throw new Error("Webbläsaren kunde inte bearbeta bilden.");
     }
@@ -196,11 +233,37 @@ export async function prepareImageForPdf(file: File): Promise<PdfPageImage> {
     context.fillStyle = "#ffffff";
     context.fillRect(0, 0, width, height);
     context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = "high";
-    handle.draw(context, width, height);
+    // Low-quality bilinear scaling is much faster than "high" on phones.
+    // For large reductions we scale in two steps so fine details stay smooth.
+    context.imageSmoothingQuality = "low";
+    if (scale < 1) {
+      const midFactor = Math.min(1.5, Math.sqrt(handle.width / width));
+      const midWidth = Math.max(width, Math.round(width * midFactor));
+      const midHeight = Math.max(height, Math.round(height * midFactor));
+      const midCanvas = document.createElement("canvas");
+      midCanvas.width = midWidth;
+      midCanvas.height = midHeight;
+      try {
+        const midContext = midCanvas.getContext("2d");
+        if (!midContext) {
+          throw new Error("Webbläsaren kunde inte bearbeta bilden.");
+        }
+        // White behind transparent areas before the first scaling step.
+        midContext.fillStyle = "#ffffff";
+        midContext.fillRect(0, 0, midWidth, midHeight);
+        midContext.imageSmoothingEnabled = true;
+        midContext.imageSmoothingQuality = "low";
+        handle.draw(midContext, midWidth, midHeight);
+        context.drawImage(midCanvas, 0, 0, width, height);
+      } finally {
+        releaseCanvas(midCanvas);
+      }
+    } else {
+      handle.draw(context, width, height);
+    }
 
     const blob = await new Promise<Blob | null>((resolve) => {
-      canvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY);
+      outputCanvas.toBlob(resolve, "image/jpeg", JPEG_QUALITY);
     });
     if (!blob) {
       throw new Error("Bilden kunde inte omvandlas. Försök med en mindre bild.");
@@ -209,6 +272,7 @@ export async function prepareImageForPdf(file: File): Promise<PdfPageImage> {
     const jpeg = new Uint8Array(await blob.arrayBuffer());
     return { jpeg, width, height };
   } finally {
+    releaseCanvas(canvas);
     handle.close();
   }
 }

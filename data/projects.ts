@@ -45,19 +45,20 @@ export const projects: Project[] = [
     id: "image-to-pdf-converter",
     name: "Bild till PDF",
     description:
-      "Kvitton och skärmdumpar hamnar lätt huller om buller. Bild till PDF samlar valda bilder i en sorterad PDF med förhandsvisning och exportinställningar.",
+      "Kvitton och skärmdumpar hamnar lätt huller om buller. Bild till PDF samlar valda bilder i en sorterad PDF direkt i webbläsaren – utan att bilderna laddas upp.",
     problem: "Kvitton och skärmdumpar hamnar lätt huller om buller.",
     solution:
-      "Verktyget samlar valda bilder i en sorterad PDF med förhandsvisning och exportinställningar.",
-    statusNote: "Eget verktyg som jag använder själv – inte en tjänst med kunder.",
-    projectType: "Skrivbordsverktyg",
+      "Webbverktyget samlar valda bilder i en sorterad PDF. Bilderna bearbetas bara i webbläsaren och lämnar aldrig enheten.",
+    statusNote:
+      "Eget verktyg som jag använder själv – inte en tjänst med kunder. Webbversionen bearbetar bilderna lokalt i webbläsaren.",
+    projectType: "Webbverktyg",
     longDescription:
-      "Jag byggde verktyget för att slippa hoppa mellan program när bilder skulle bli en PDF. Lägg till bilderna, sortera dem i den ordning du vill ha dem och exportera allt till en fil. Förhandsvisningen visar resultatet och exportinställningarna går att se innan exporten. Det är ett eget verktyg, inte en tjänst med kunder.",
+      "Jag byggde verktyget för att slippa hoppa mellan program när bilder skulle bli en PDF. I webbversionen väljer du bilder, ordnar dem i den ordning du vill ha dem och laddar ned en PDF med en bild per sida. Allt sker i din webbläsare: bilderna laddas inte upp och sparas inte på servern. Det är ett eget verktyg, inte en tjänst med kunder.",
     features: [
-      "Lägga till bilder i valfri ordning",
-      "Sortera bilderna före export",
-      "Förhandsvisning och exportinställningar",
-      "Exportera alla bilder till en PDF",
+      "Välj flera bilder samtidigt (JPG, PNG, WebP eller BMP)",
+      "Ordna sidordningen och ta bort bilder",
+      "Skapa en PDF med en bild per sida",
+      "Allt sker lokalt i webbläsaren – inga uppladdningar",
     ],
     status: "Eget verktyg",
     toolUrl: "/verktyg/bild-till-pdf",
@@ -66,7 +67,7 @@ export const projects: Project[] = [
     gradient: "from-rose-600/25 via-red-500/10 to-zinc-600/25",
     coverImage: {
       src: "/projects/apps/pdf-card-v2.png",
-      alt: "Bild till PDF – valda exempelbilder och exportinställningar",
+      alt: "Bild till PDF – skrivbordsversionen med valda exempelbilder och exportinställningar",
       title: "Konvertering",
       width: 1000,
       height: 690,
@@ -75,21 +76,21 @@ export const projects: Project[] = [
     gallery: [
       {
         src: "/projects/apps/pdf-main-v2.png",
-        alt: "Bild till PDF – appfönstret med tre syntetiska exempelbilder, PDF-alternativ och knappen Convert to PDF",
+        alt: "Bild till PDF – skrivbordsversionen: appfönstret med tre syntetiska exempelbilder, PDF-alternativ och knappen Convert to PDF",
         title: "Konvertering",
         width: 1280,
         height: 1240,
       },
       {
         src: "/projects/apps/pdf-export-preview-v2.png",
-        alt: "Bild till PDF – första sidan i exporterad PDF med syntetiskt kvitto",
+        alt: "Bild till PDF – skrivbordsversionen: första sidan i exporterad PDF med syntetiskt kvitto",
         title: "Exporterad PDF",
         width: 1191,
         height: 1684,
       },
       {
         src: "/projects/apps/pdf-about-v2.png",
-        alt: "Bild till PDF – om appen",
+        alt: "Bild till PDF – skrivbordsversionen: om appen",
         title: "Om appen",
         width: 1280,
         height: 1240,
