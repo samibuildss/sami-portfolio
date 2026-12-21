@@ -38,12 +38,9 @@ const STALE_TITLE = "Förhandsvisningen är inaktuell";
 const STALE_TEXT =
   "Uppgifterna eller offertraderna ändrades efter att förhandsvisningen skapades. Uppdatera förhandsvisningen innan du laddar ned.";
 
-let lineCounter = 0;
-
-function makeLine(): QuoteLineDraft {
-  lineCounter += 1;
+function makeLine(id: string): QuoteLineDraft {
   return {
-    id: `rad-${lineCounter}`,
+    id,
     description: "",
     quantity: "1",
     unitPrice: "",
@@ -75,7 +72,7 @@ function initialDraft(): QuoteDraft {
       date: "",
       validDays: String(DEFAULT_VALID_DAYS),
     },
-    lines: [makeLine()],
+    lines: [makeLine("rad-1")],
     comment: "",
   };
 }
@@ -131,6 +128,9 @@ export default function OffertGeneratorTool() {
   const previewUrlRef = useRef<string | null>(null);
   const mountedRef = useRef(true);
   const runIdRef = useRef(0);
+  const draftRef = useRef(draft);
+  const lineIdRef = useRef(1);
+  const pendingFocusRef = useRef<string | null>(null);
 
   const validation = useMemo(() => validateQuote(draft), [draft]);
   const summary = validation.summary;
@@ -148,6 +148,14 @@ export default function OffertGeneratorTool() {
     };
   }, []);
 
+  useEffect(() => {
+    const selector = pendingFocusRef.current;
+    if (!selector) return;
+    pendingFocusRef.current = null;
+    const target = document.querySelector<HTMLElement>(selector);
+    if (target && !target.hasAttribute("disabled")) target.focus();
+  }, [draft.lines]);
+
   const releasePreview = useCallback(() => {
     if (previewUrlRef.current) {
       URL.revokeObjectURL(previewUrlRef.current);
@@ -160,9 +168,10 @@ export default function OffertGeneratorTool() {
 
   const updateDraft = useCallback((mutator: (previous: QuoteDraft) => QuoteDraft) => {
     if (previewRef.current) setIsStale(true);
-    setAttempted(false);
     setPreviewError(null);
-    setDraft((previous) => mutator(previous));
+    const next = mutator(draftRef.current);
+    draftRef.current = next;
+    setDraft(next);
   }, []);
 
   const updateCompany = (
@@ -216,9 +225,12 @@ export default function OffertGeneratorTool() {
 
   const addLine = () => {
     if (isBuilding || draft.lines.length >= MAX_LINES) return;
+    lineIdRef.current += 1;
+    const newId = `rad-${lineIdRef.current}`;
+    pendingFocusRef.current = `#line-${newId}-desc`;
     updateDraft((previous) => ({
       ...previous,
-      lines: [...previous.lines, makeLine()],
+      lines: [...previous.lines, makeLine(newId)],
     }));
     setAnnouncement(
       `Ny offertrad tillagd.${previewRef.current ? " Förhandsvisningen är inaktuell – uppdatera den." : ""}`,
@@ -228,6 +240,11 @@ export default function OffertGeneratorTool() {
   const removeLine = (id: string) => {
     if (isBuilding) return;
     const index = draft.lines.findIndex((line) => line.id === id);
+    const remaining = draft.lines.filter((line) => line.id !== id);
+    const nextLine = remaining[Math.min(index, remaining.length - 1)];
+    pendingFocusRef.current = nextLine
+      ? `#line-${nextLine.id}-desc`
+      : ".quote-add-line-btn";
     updateDraft((previous) => ({
       ...previous,
       lines: previous.lines.filter((line) => line.id !== id),
@@ -278,7 +295,7 @@ export default function OffertGeneratorTool() {
       const next: Preview = { url, name, size: blob.size, pages };
       previewRef.current = next;
       setPreview(next);
-      setIsStale(false);
+      setIsStale(draftRef.current !== snapshot);
       setAnnouncement(
         `Förhandsvisning skapad med ${
           pages === 1 ? "1 sida" : `${pages} sidor`
@@ -675,7 +692,6 @@ export default function OffertGeneratorTool() {
                   <FormField
                     id={descId}
                     label={`Rad ${index + 1} – Beskrivning *`}
-                    error={descError}
                     className="quote-line__desc"
                   >
                     <input
@@ -694,7 +710,6 @@ export default function OffertGeneratorTool() {
                   <FormField
                     id={qtyId}
                     label="Antal *"
-                    error={qtyError}
                     className="quote-line__qty"
                   >
                     <input
@@ -714,7 +729,6 @@ export default function OffertGeneratorTool() {
                   <FormField
                     id={priceId}
                     label="Enhetspris (kr) *"
-                    error={priceError}
                     className="quote-line__price"
                   >
                     <input
@@ -776,6 +790,33 @@ export default function OffertGeneratorTool() {
                   >
                     Ta bort
                   </button>
+                  {descError ? (
+                    <p
+                      className="quote-field-error"
+                      id={`${descId}-error`}
+                      data-error-for={descId}
+                    >
+                      {descError}
+                    </p>
+                  ) : null}
+                  {qtyError ? (
+                    <p
+                      className="quote-field-error"
+                      id={`${qtyId}-error`}
+                      data-error-for={qtyId}
+                    >
+                      {qtyError}
+                    </p>
+                  ) : null}
+                  {priceError ? (
+                    <p
+                      className="quote-field-error"
+                      id={`${priceId}-error`}
+                      data-error-for={priceId}
+                    >
+                      {priceError}
+                    </p>
+                  ) : null}
                 </li>
               );
             })}

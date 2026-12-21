@@ -288,7 +288,6 @@ export function computeSummary(lines: QuoteLineDraft[]): QuoteSummary {
   const baseByRate = new Map<VatRate, bigint>();
 
   for (const line of computed) {
-    baseByRate.set(line.vatRate, baseByRate.get(line.vatRate) ?? BigInt(0));
     if (line.netOre !== null) {
       subtotalOre += line.netOre;
       baseByRate.set(
@@ -407,13 +406,14 @@ export function sanitizePdfName(value: string) {
     .replace(/\.pdf$/i, "")
     .replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, " ")
     .replace(/\s+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
+    .slice(0, 60)
+    .replace(/^[-.]+|[-.]+$/g, "");
   return `${base || "offert"}.pdf`;
 }
 
 export function quoteFileName(draft: QuoteDraft) {
-  const number = draft.quote.number.trim() || "offert";
+  const number = draft.quote.number.trim();
+  if (!number) return sanitizePdfName("offert");
   return sanitizePdfName(`offert-${number.replace(/\s+/g, "-")}`);
 }
 
@@ -489,6 +489,8 @@ const EXTRA_WIDTHS: Record<string, number> = {
   "’": 222,
   "“": 333,
   "”": 333,
+  "…": 1000,
+  "·": 278,
 };
 
 export function measurePdfText(
@@ -554,6 +556,36 @@ function wrapText(
     if (line) result.push(line);
   }
   return result;
+}
+
+function fitTextSize(
+  text: string,
+  maxWidth: number,
+  size: number,
+  bold: boolean,
+  minSize = 6.2,
+): number {
+  const width = measurePdfText(text, size, bold);
+  if (width <= maxWidth || maxWidth <= 0) return size;
+  return Math.max(minSize, Math.round((size * maxWidth) / width * 100) / 100);
+}
+
+function truncateToWidth(
+  text: string,
+  maxWidth: number,
+  size: number,
+  bold: boolean,
+): string {
+  const single = text.replace(/\s+/g, " ").trim();
+  if (measurePdfText(single, size, bold) <= maxWidth) return single;
+  const ellipsis = "…";
+  if (maxWidth <= measurePdfText(ellipsis, size, bold)) return ellipsis;
+  let out = "";
+  for (const ch of single) {
+    if (measurePdfText(out + ch + ellipsis, size, bold) > maxWidth) break;
+    out += ch;
+  }
+  return `${out.replace(/\s+$/, "")}${ellipsis}`;
 }
 
 const WIN_ANSI_EXTRA: Record<string, number> = {
@@ -671,9 +703,20 @@ export function buildQuotePdf(
     pages.push(page);
     cursor = TOP_Y;
     if (continuation) {
+      const rightText = truncateToWidth(
+        `Offert ${draft.quote.number.trim()} · fortsättning`,
+        RIGHT_X - MARGIN_X - 24,
+        8.5,
+        false,
+      );
       addText(
         page,
-        draft.company.name.trim() || "Offert",
+        truncateToWidth(
+          draft.company.name.trim() || "Offert",
+          RIGHT_X - MARGIN_X - measurePdfText(rightText, 8.5, false) - 16,
+          10,
+          true,
+        ),
         MARGIN_X,
         cursor + 10,
         "F2",
@@ -682,7 +725,7 @@ export function buildQuotePdf(
       );
       addText(
         page,
-        `Offert ${draft.quote.number.trim()} · fortsättning`,
+        rightText,
         RIGHT_X,
         cursor + 10,
         "F1",
@@ -715,16 +758,15 @@ export function buildQuotePdf(
 
   const leftColumnWidth = 270;
   let leftCursor = 58;
-  addText(
-    page,
-    draft.company.name.trim(),
-    MARGIN_X,
-    leftCursor,
-    "F2",
+  for (const nameLine of wrapText(
+    draft.company.name.trim() || "Offert",
+    leftColumnWidth,
     16,
-    "left",
-  );
-  leftCursor += 20;
+    true,
+  )) {
+    addText(page, nameLine, MARGIN_X, leftCursor, "F2", 16, "left");
+    leftCursor += 20;
+  }
 
   const companyDetails: string[] = [];
   if (draft.company.orgNumber.trim()) {
@@ -765,20 +807,24 @@ export function buildQuotePdf(
     ],
   ];
   const quoteRightBaseline = 96;
+  const infoWidth = RIGHT_X - (MARGIN_X + leftColumnWidth) - 12;
   addText(page, "OFFERT", RIGHT_X, 68, "F2", 26, "right");
   let infoY = quoteRightBaseline;
   for (const [label, value] of quoteInfo) {
     addText(page, label, RIGHT_X, infoY, "F1", 8.5, "right", 0.42);
-    addText(
-      page,
-      value,
-      RIGHT_X,
-      infoY + 12,
-      "F2",
-      10,
-      "right",
-    );
-    infoY += 32;
+    const valueLines = wrapText(value, infoWidth, 10, true);
+    valueLines.forEach((valueLine, index) => {
+      addText(
+        page,
+        valueLine,
+        RIGHT_X,
+        infoY + 12 + index * 12.5,
+        "F2",
+        10,
+        "right",
+      );
+    });
+    infoY += 32 + Math.max(0, valueLines.length - 1) * 12.5;
   }
 
   cursor = Math.max(leftCursor, infoY - 8) + 6;
@@ -920,13 +966,15 @@ export function buildQuotePdf(
       8.8,
       "right",
     );
+    const totalText = line.netOre !== null ? formatMoney(line.netOre) : "";
+    const totalSize = fitTextSize(totalText, 87, 8.8, false);
     addText(
       page,
-      line.netOre !== null ? formatMoney(line.netOre) : "",
+      totalText,
       COL_TOTAL_R,
       baseline,
       "F1",
-      8.8,
+      totalSize,
       "right",
     );
     page.ops.push({
@@ -965,13 +1013,20 @@ export function buildQuotePdf(
       "left",
       bold ? 0.1 : 0.24,
     );
+    const labelWidth = measurePdfText(label, size, bold);
+    const valueWidth = measurePdfText(value, size, bold);
+    const available = RIGHT_X - LABEL_X - labelWidth - 10;
+    const valueSize =
+      valueWidth > available && available > 0
+        ? Math.max(6, (size * available) / valueWidth)
+        : size;
     addText(
       page,
       value,
       RIGHT_X,
       cursor + size,
       bold ? "F2" : "F1",
-      size,
+      valueSize,
       "right",
       bold ? 0.1 : 0.24,
     );
@@ -1040,26 +1095,15 @@ export function buildQuotePdf(
       width: 0.6,
       gray: 0.82,
     });
-    addText(
-      p,
+    const pageLabel = `Sida ${index + 1} av ${pages.length}`;
+    const footerLeft = truncateToWidth(
       `${draft.company.name.trim() || "Offert"} · Offert ${draft.quote.number.trim()}`,
-      MARGIN_X,
-      811,
-      "F1",
+      RIGHT_X - MARGIN_X - measurePdfText(pageLabel, 7.5, false) - 14,
       7.5,
-      "left",
-      0.45,
+      false,
     );
-    addText(
-      p,
-      `Sida ${index + 1} av ${pages.length}`,
-      RIGHT_X,
-      811,
-      "F1",
-      7.5,
-      "right",
-      0.45,
-    );
+    addText(p, footerLeft, MARGIN_X, 811, "F1", 7.5, "left", 0.45);
+    addText(p, pageLabel, RIGHT_X, 811, "F1", 7.5, "right", 0.45);
   });
 
   /* ----- Serialize PDF 1.4 ----- */
