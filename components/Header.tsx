@@ -64,7 +64,11 @@ export default function Header() {
   useEffect(() => {
     if (!menuOpen) return;
 
+    // html has overflow-x: hidden in CSS, so body overflow alone does not lock
+    // the viewport in Chromium. Lock the root element while the menu is open.
+    const previousHtmlOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setMenuOpen(false);
@@ -73,6 +77,7 @@ export default function Header() {
 
     return () => {
       document.body.style.overflow = "";
+      document.documentElement.style.overflow = previousHtmlOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [menuOpen]);

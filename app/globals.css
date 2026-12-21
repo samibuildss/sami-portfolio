@@ -2383,6 +2383,22 @@ button {
   color: var(--cream);
 }
 
+.project-card--cream .btn-secondary {
+  border-color: rgba(16, 18, 12, 0.4);
+  background: transparent;
+  color: var(--ink);
+}
+
+.project-card--cream .btn-secondary:hover {
+  border-color: var(--ink);
+  background: rgba(16, 18, 12, 0.08);
+  color: var(--ink);
+}
+
+.project-card--cream .btn-secondary:active {
+  background: rgba(16, 18, 12, 0.12);
+}
+
 .project-card--archive {
   background: rgba(17, 19, 14, 0.62);
 }
