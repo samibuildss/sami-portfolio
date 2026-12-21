@@ -38,6 +38,10 @@ type BandBuffer = {
   x: Float32Array;
   y: Float32Array;
   half: Float32Array;
+  /** Cached horizontal sheen gradient; it only changes on resize. */
+  sheen: CanvasGradient | null;
+  /** Cached strand colours; the per-frame alpha is applied with globalAlpha. */
+  strandColors: string[];
 };
 
 type MoteSeed = {
@@ -831,12 +835,36 @@ export default function WorkshopBackground() {
     const setupScene = () => {
       const specs = lowPower ? BANDS_MOBILE : BANDS_DESKTOP;
       const sampleCount = lowPower ? 34 : 52;
-      bands = specs.map((spec) => ({
-        spec,
-        x: new Float32Array(sampleCount),
-        y: new Float32Array(sampleCount),
-        half: new Float32Array(sampleCount),
-      }));
+      const xMin = -width * 0.14;
+      const xMax = width * 1.14;
+      bands = specs.map((spec) => {
+        const sheen = ctx.createLinearGradient(xMin, 0, xMax, 0);
+        sheen.addColorStop(0, rgba(spec.color, 0.55));
+        sheen.addColorStop(0.22, rgba(spec.color, 0.95));
+        sheen.addColorStop(0.46, rgba(spec.color, 0.72));
+        sheen.addColorStop(0.7, rgba(spec.color, 1));
+        sheen.addColorStop(0.88, rgba(spec.color, 0.78));
+        sheen.addColorStop(1, rgba(spec.color, 0.52));
+        const strandColors: string[] = [];
+        for (let s = 0; s < spec.strands; s++) {
+          const v = spec.strands > 1 ? (s / (spec.strands - 1)) * 2 - 1 : 0;
+          const absV = Math.abs(v);
+          const core = 1 - Math.pow(absV, 1.55);
+          const edge = Math.exp(-Math.pow((absV - 0.9) / 0.11, 2));
+          const coreSheen = Math.exp(-Math.pow(v / 0.24, 2));
+          const mix = clamp(core * 0.2 + edge * 0.55 + coreSheen * 0.3, 0, 1);
+          const c = mixRgb(spec.color, spec.pale, mix);
+          strandColors.push(`rgb(${c.r},${c.g},${c.b})`);
+        }
+        return {
+          spec,
+          x: new Float32Array(sampleCount),
+          y: new Float32Array(sampleCount),
+          half: new Float32Array(sampleCount),
+          sheen,
+          strandColors,
+        };
+      });
       motes = lowPower ? MOTES_MOBILE : MOTES_DESKTOP;
       layoutScene();
     };
@@ -998,8 +1026,8 @@ export default function WorkshopBackground() {
       canvas.width = pixelW;
       canvas.height = pixelH;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      setupScene();
       try {
+        setupScene();
         buildLayers(pixelW, pixelH);
       } catch (error) {
         if (!renderError) {
@@ -1484,7 +1512,7 @@ export default function WorkshopBackground() {
       const sigma2 = sigma * sigma;
       const pointerLift = pointer.active ? 22 : 9;
 
-      ctx.clearRect(0, 0, width, height);
+      // The cached base layer is opaque, so no separate clear is needed.
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.globalCompositeOperation = "source-over";
@@ -1616,13 +1644,15 @@ export default function WorkshopBackground() {
           (0.9 + 0.12 * Math.sin(mt * 0.14 + spec.phase[0] * 0.7)) *
           (1 + clamp(bandWave, 0, 1) * 1.05);
 
-        const sheen = ctx.createLinearGradient(xMin, 0, xMax, 0);
-        sheen.addColorStop(0, rgba(lineColor, 0.55));
-        sheen.addColorStop(0.22, rgba(lineColor, 0.95));
-        sheen.addColorStop(0.46, rgba(lineColor, 0.72));
-        sheen.addColorStop(0.7, rgba(lineColor, 1));
-        sheen.addColorStop(0.88, rgba(lineColor, 0.78));
-        sheen.addColorStop(1, rgba(lineColor, 0.52));
+        const sheen = band.sheen ?? ctx.createLinearGradient(xMin, 0, xMax, 0);
+        if (!band.sheen) {
+          sheen.addColorStop(0, rgba(lineColor, 0.55));
+          sheen.addColorStop(0.22, rgba(lineColor, 0.95));
+          sheen.addColorStop(0.46, rgba(lineColor, 0.72));
+          sheen.addColorStop(0.7, rgba(lineColor, 1));
+          sheen.addColorStop(0.88, rgba(lineColor, 0.78));
+          sheen.addColorStop(1, rgba(lineColor, 0.52));
+        }
 
         const bodyBands: Array<[number, number, number]> = [
           [1, 0.62, 0],
@@ -1693,11 +1723,8 @@ export default function WorkshopBackground() {
                 (edge * 0.56 + coreSheen * 0.3)) *
             calm *
             glowPulse;
-          const mix = clamp(core * 0.2 + edge * 0.55 + coreSheen * 0.3, 0, 1);
-          ctx.strokeStyle = rgba(
-            mixRgb(lineColor, spec.pale, mix),
-            Math.min(1, strandAlpha),
-          );
+          ctx.strokeStyle = band.strandColors[s] ?? `rgb(${lineColor.r},${lineColor.g},${lineColor.b})`;
+          ctx.globalAlpha = Math.min(1, strandAlpha);
           ctx.lineWidth =
             spec.strandWidth * widthScale * (0.72 + 0.28 * core);
           ctx.beginPath();
@@ -1713,6 +1740,7 @@ export default function WorkshopBackground() {
           }
           ctx.stroke();
         }
+        ctx.globalAlpha = 1;
       }
 
       // 4. Soft wavefront expanding from the main form through the terrain.
@@ -1797,7 +1825,10 @@ export default function WorkshopBackground() {
         }
 
         const rawDt = lastTimestamp ? (timestamp - lastTimestamp) / 1000 : 1 / 60;
-        const dt = Math.min(0.05, rawDt);
+        // Keep the visual clock in step with wall time when a slow frame or
+        // CPU load delays drawing. A 0.5 s cap only guards against long stalls
+        // such as debugging pauses; small smoothing steps still use this dt.
+        const dt = Math.min(0.5, rawDt);
         lastTimestamp = timestamp;
         lastDraw = timestamp;
         time += dt;
