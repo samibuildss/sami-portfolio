@@ -101,23 +101,24 @@ export const projects: Project[] = [
     id: "smart-offertgenerator",
     name: "Smart Offertgenerator",
     description:
-      "En demo av ett offertverktyg där kunduppgifter och offertrader fylls i, totalsumman räknas ut med moms och resultatet kan exporteras till PDF. Den är inte kopplad till ett riktigt företag.",
+      "Smart Offertgenerator samlar företags- och kunduppgifter, offertrader och moms i en färdig PDF direkt i webbläsaren – med förhandsvisning och manuell nedladdning.",
     problem:
       "En offert ska samla kunduppgifter, rader och moms i ett tydligt dokument.",
     solution:
-      "En demo där du fyller i rader, får summan uträknad och exporterar till PDF.",
+      "Webbverktyget räknar ut rader, moms och totalsumma och låter dig förhandsgranska och ladda ned offerten som PDF.",
     statusNote:
       "Demo – inte kopplad till ett riktigt företag och utan riktiga användare.",
     projectType: "Webbdemo",
     longDescription:
-      "En demo av ett offertverktyg där kunduppgifter och offertrader fylls i, totalsumman räknas ut med moms och resultatet kan exporteras till PDF. Den är inte kopplad till ett riktigt företag och har inga riktiga användare.",
+      "Ett offertverktyg där du fyller i företags- och kunduppgifter, offertrader och moms, förhandsgranskar PDF:en och laddar ned den när du vill. Allt sker i din webbläsare. Den är en demo, inte kopplad till ett riktigt företag.",
     features: [
       "Företags- och kunduppgifter",
-      "Offertrader med pris och antal",
+      "Offertrader med moms",
       "Summering och moms som räknas ut",
-      "Export till PDF",
+      "Lokal PDF med förhandsvisning",
     ],
     status: "Demo",
+    toolUrl: "/verktyg/offertgenerator",
     demoUrl: "#",
     tier: "featured",
     gradient: "from-indigo-600/40 via-violet-500/20 to-purple-600/30",

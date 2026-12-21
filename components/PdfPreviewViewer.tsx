@@ -15,6 +15,8 @@ type Props = {
   stale: boolean;
   onUpdate: () => void;
   updateDisabled?: boolean;
+  staleTitle?: string;
+  staleText?: string;
 };
 
 const ZOOM_LEVELS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3];
@@ -41,6 +43,8 @@ export default function PdfPreviewViewer({
   stale,
   onUpdate,
   updateDisabled = false,
+  staleTitle = "Förhandsvisningen är inaktuell",
+  staleText = "Bildlistan eller filnamnet ändrades efter att förhandsvisningen skapades. Uppdatera förhandsvisningen innan du laddar ned.",
 }: Props) {
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [numPages, setNumPages] = useState(pages);
@@ -258,11 +262,8 @@ export default function PdfPreviewViewer({
       {stale && (
         <div className="pdf-stale" role="status">
           <div>
-            <p className="pdf-stale__title">Förhandsvisningen är inaktuell</p>
-            <p className="pdf-stale__text">
-              Bildlistan eller filnamnet ändrades efter att förhandsvisningen
-              skapades. Uppdatera förhandsvisningen innan du laddar ned.
-            </p>
+            <p className="pdf-stale__title">{staleTitle}</p>
+            <p className="pdf-stale__text">{staleText}</p>
           </div>
           <button
             type="button"

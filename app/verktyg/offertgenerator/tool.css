@@ -1,0 +1,355 @@
+/* ---------- Smart Offertgenerator tool ---------- */
+
+.quote-section + .quote-section {
+  margin-top: 1.15rem;
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--line);
+}
+
+.quote-subtitle {
+  margin: 0 0 0.6rem;
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.quote-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7rem;
+}
+
+.quote-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.quote-field label,
+.quote-line__total-label {
+  color: var(--cream-muted);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.quote-field input,
+.quote-field textarea,
+.quote-field select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.72rem;
+  background: #0b0c0a;
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.quote-field textarea {
+  min-height: 5.2rem;
+  resize: vertical;
+}
+
+.quote-field select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--cream-muted) 50%),
+    linear-gradient(135deg, var(--cream-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1rem) calc(50% - 2px),
+    calc(100% - 0.7rem) calc(50% - 2px);
+  background-size: 0.3rem 0.3rem, 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  padding-right: 1.8rem;
+}
+
+.quote-field input::placeholder,
+.quote-field textarea::placeholder {
+  color: rgba(244, 240, 227, 0.38);
+}
+
+.quote-field input:focus,
+.quote-field textarea:focus,
+.quote-field select:focus {
+  border-color: var(--cyan);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(103, 232, 249, 0.18);
+}
+
+.quote-field input[aria-invalid="true"],
+.quote-field textarea[aria-invalid="true"],
+.quote-field select[aria-invalid="true"] {
+  border-color: rgba(251, 146, 60, 0.8);
+}
+
+.quote-field input[type="date"] {
+  color-scheme: dark;
+}
+
+.quote-hint {
+  margin: 0;
+  color: var(--cream-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+.quote-field-error {
+  margin: 0;
+  color: #fde7cf;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Offertrader */
+
+.quote-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quote-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.95rem;
+  background: rgba(244, 240, 227, 0.035);
+}
+
+.quote-line__total {
+  justify-content: flex-end;
+}
+
+.quote-line-total {
+  display: block;
+  min-height: 46px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 0.72rem;
+  background: rgba(103, 232, 249, 0.06);
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.quote-remove-line-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  align-self: end;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid rgba(251, 146, 60, 0.4);
+  border-radius: 0.68rem;
+  background: transparent;
+  color: #fbd5b5;
+  font-size: 0.79rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.quote-remove-line-btn:hover:not(:disabled) {
+  border-color: #fb923c;
+  background: rgba(251, 146, 60, 0.1);
+  color: #fed7aa;
+}
+
+.quote-remove-line-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.quote-lines-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  margin-top: 0.8rem;
+}
+
+.quote-add-line-btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--cyan);
+  border-radius: 0.72rem;
+  background: transparent;
+  color: var(--cyan);
+  font-size: 0.82rem;
+  font-weight: 650;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.quote-add-line-btn:hover:not(:disabled) {
+  border-color: var(--cyan-soft);
+  background: rgba(103, 232, 249, 0.1);
+}
+
+.quote-add-line-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.quote-lines-error {
+  margin-top: 0.6rem;
+}
+
+/* Summering */
+
+.quote-summary {
+  margin-top: 0.9rem;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: 0.95rem;
+  background: rgba(244, 240, 227, 0.025);
+}
+
+.quote-summary__title {
+  margin: 0 0 0.5rem;
+  color: var(--cream);
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.quote-summary__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.28rem 0;
+  color: #d8d3c5;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.quote-summary__row strong {
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.quote-summary__row--sub {
+  color: var(--cream-muted);
+  font-size: 0.76rem;
+  padding: 0.12rem 0;
+}
+
+.quote-vat-base {
+  color: rgba(244, 240, 227, 0.5);
+}
+
+.quote-summary__row--grand {
+  margin-top: 0.4rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line-strong);
+  color: var(--cream);
+  font-size: 0.98rem;
+  font-weight: 650;
+}
+
+.quote-summary__row--grand strong {
+  color: var(--cyan);
+  font-size: 1rem;
+}
+
+.quote-comment-field {
+  margin-bottom: 0.9rem;
+}
+
+.quote-tool textarea {
+  min-height: 5.5rem;
+}
+
+@media (min-width: 640px) {
+  .quote-grid--company,
+  .quote-grid--customer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quote-grid--quote {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .quote-field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .quote-line {
+    grid-template-columns: minmax(0, 1fr) 5.2rem 7.6rem 5.4rem 7.6rem auto;
+    align-items: end;
+    gap: 0.6rem;
+    padding: 0.7rem 0.75rem;
+  }
+
+  .quote-line .quote-field-error {
+    grid-column: 1 / -1;
+  }
+
+  .quote-line__total {
+    justify-content: flex-start;
+  }
+
+  .quote-line-total {
+    padding: 0.55rem 0.55rem;
+    font-size: 0.78rem;
+  }
+
+  .quote-remove-line-btn {
+    padding: 0.45rem 0.6rem;
+  }
+}
+
+@media (min-width: 960px) {
+  .quote-grid--company {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .quote-grid--company .quote-field--wide {
+    grid-column: span 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quote-field input,
+  .quote-field textarea,
+  .quote-field select,
+  .quote-remove-line-btn,
+  .quote-add-line-btn {
+    transition-duration: 0.01ms;
+  }
+}

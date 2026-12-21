@@ -276,7 +276,7 @@ function ProjectDetailDialog({
                       </svg>
                     </a>
                     <p className="text-[0.78rem] leading-relaxed text-[#b9b4a4]">
-                      Fungerar i webbläsaren. Bilderna stannar på din enhet.
+                      Fungerar i webbläsaren. Uppgifterna stannar på din enhet.
                     </p>
                   </div>
                 )}
