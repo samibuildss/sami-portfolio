@@ -253,13 +253,13 @@ function ProjectDetailDialog({
 
                 <p className="project-status-note">{project.statusNote}</p>
 
-                {project.toolUrl && (
+                {(project.toolUrl || project.demoToolUrl) && (
                   <div className="flex flex-col items-start gap-1.5">
                     <a
-                      href={project.toolUrl}
+                      href={project.toolUrl ?? project.demoToolUrl}
                       className="btn-primary min-h-[44px] px-4 py-2.5 text-[0.84rem]"
                     >
-                      Öppna verktyget
+                      {project.toolUrl ? "Öppna verktyget" : "Testa demon"}
                       <svg
                         className="h-4 w-4"
                         viewBox="0 0 24 24"
@@ -276,8 +276,28 @@ function ProjectDetailDialog({
                       </svg>
                     </a>
                     <p className="text-[0.78rem] leading-relaxed text-[#b9b4a4]">
-                      Fungerar i webbläsaren. Uppgifterna stannar på din enhet.
+                      {project.toolUrl
+                        ? "Fungerar i webbläsaren. Uppgifterna stannar på din enhet."
+                        : project.demoNote ??
+                          "Demoläge – inga riktiga uppgifter skickas."}
                     </p>
+                  </div>
+                )}
+
+                {project.howToUse && project.howToUse.length > 0 && (
+                  <div className="project-modal__features">
+                    <h3 className="modal-section-label">Så testar du</h3>
+                    <ul>
+                      {project.howToUse.map((step) => (
+                        <li key={step}>
+                          <span
+                            className="project-modal__bullet"
+                            aria-hidden="true"
+                          />
+                          {step}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 )}
 

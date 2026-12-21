@@ -174,7 +174,7 @@ export function ProjectCard({
 
           <p className="project-card__note">{project.statusNote}</p>
 
-          {(canOpenDetails || project.toolUrl) && (
+          {(canOpenDetails || project.toolUrl || project.demoToolUrl) && (
             <div className="project-card__actions">
               {canOpenDetails && (
                 <ProjectLinkButton
@@ -188,6 +188,13 @@ export function ProjectCard({
                 <ProjectLinkButton
                   href={project.toolUrl}
                   label="Öppna verktyget"
+                  variant="secondary"
+                />
+              )}
+              {project.demoToolUrl && (
+                <ProjectLinkButton
+                  href={project.demoToolUrl}
+                  label="Testa demon"
                   variant="secondary"
                 />
               )}

@@ -34,6 +34,12 @@ export type Project = {
   externalLabel?: string;
   /** Browser tool that opens directly from the card and the project dialog. */
   toolUrl?: string;
+  /** Interactive browser demo that opens from the card and the project dialog. */
+  demoToolUrl?: string;
+  /** Short demo disclaimer shown next to the demo button in the dialog. */
+  demoNote?: string;
+  /** Short usage steps shown in the project dialog for demos. */
+  howToUse?: string[];
   tier: ProjectTier;
   gradient: string;
   coverImage?: ProjectScreenshot;
@@ -158,20 +164,28 @@ export const projects: Project[] = [
     id: "bilverkstad-hemsida",
     name: "Västervik Auto Care",
     description:
-      "En demo av hur en bilverkstads hemsida kan presentera tjänster och ett bokningsflöde. Projektet innehåller startsida, tjänstesidor, formulär och mobilanpassning, men är inte byggt för en riktig verkstad.",
+      "En interaktiv demo av hur en bilverkstads hemsida kan presentera tjänster, resultat och ett bokningsflöde. Du kan navigera mellan tjänster och prova formuläret – inget skickas och företaget är påhittat.",
     problem:
       "En bilverkstad behöver visa tjänster och ta emot bokningar på ett enkelt sätt.",
     solution:
       "En demo av startsida, tjänstesidor och bokningsformulär med mobilanpassning.",
-    statusNote: "Webbdesign-demo – inte byggd för en riktig verkstad.",
+    statusNote:
+      "Webbdesign-demo – påhittat företag. Bokningsformuläret skickar inget och sparar inget.",
     projectType: "Webbdesign-demo",
     longDescription:
-      "En demo av hur en bilverkstads hemsida kan presentera tjänster och ett bokningsflöde. Projektet innehåller startsida, tjänstesidor, formulär och mobilanpassning, men är inte byggt för en riktig verkstad.",
+      "En interaktiv demo av hur en bilverkstads hemsida kan presentera tjänster, resultat och ett bokningsflöde. Du kan navigera mellan tjänster, läsa tjänstebeskrivningar och prova bokningsformuläret. Webbplatsen är en design- och flödesdemo för ett påhittat företag, inte byggd för en riktig verkstad.",
     features: [
       "Startsida med tydlig struktur",
-      "Sidor för tjänster",
-      "Formulär för bokning och kontakt",
+      "Tjänsteflikar med tangentbordsstöd",
+      "Bokningsformulär i demoläge med validering",
       "Mobilanpassning",
+    ],
+    demoToolUrl: "/demos/autocare",
+    demoNote:
+      "Demoläge – inga bokningar eller mejl skickas. Alla uppgifter och omdömen är påhittade.",
+    howToUse: [
+      "Öppna demon och bläddra mellan tjänsterna. Piltangenter fungerar i fliklisten.",
+      "Tryck på Boka tid eller Boka denna tjänst och fyll i formuläret. Inget skickas; beskedet visar att det är en demo.",
     ],
     status: "Webbdesign-demo",
     demoUrl: "#",
@@ -212,17 +226,31 @@ export const projects: Project[] = [
     id: "smart-budget-tracker",
     name: "Smart Budget Tracker",
     description:
-      "En demo av en budgetapp med månadsöversikt, budget per kategori och sparmål.",
+      "En webbdemo av budgetappen med månadsöversikt, budget, utgifter per kategori och sparmål. Uppgifterna sparas bara lokalt i webbläsaren och kan rensas.",
     problem:
       "Det kan vara svårt att få överblick över månadens utgifter och sparmål.",
     solution:
-      "En demo av budgetapp med månadsöversikt, budget per kategori och sparmål.",
+      "En demo av budgetapp med månadsöversikt, budget, utgifter per kategori och sparmål.",
     statusNote:
-      "Demo för att testa gränssnitt och struktur – inte en färdig ekonomitjänst.",
+      "Webbdemo – inte en färdig ekonomitjänst. Uppgifterna stannar i din webbläsare och kan rensas.",
     projectType: "Webbdemo",
     longDescription:
-      "En demo av en budgetapp med månadsöversikt, budget per kategori och sparmål. Den är ett demonstrationsprojekt för att testa gränssnitt och struktur – inte en färdig ekonomitjänst.",
-    features: ["Månadsöversikt", "Budget per kategori", "Sparmål"],
+      "En webbdemo av budgetappen Smart Budget Tracker. Den bygger på skrivbordsappens funktioner: du fyller i inkomst, månadsbudget och sparmål, lägger till utgifter och ser översikten med spenderat belopp, kvarvarande budget, dagsbudget och utgifter per kategori. Allt sparas bara lokalt i din webbläsare och kan rensas. Det är en demo för att testa gränssnitt och flöde, inte en färdig ekonomitjänst.",
+    features: [
+      "Månadsöversikt med spenderat och kvar av inkomsten",
+      "Månadsbudget med varning när den närmar sig eller överskrids",
+      "Utgifter per kategori",
+      "Sparmål med förlopp",
+      "Lokal lagring med knapp för att rensa allt",
+    ],
+    demoToolUrl: "/demos/budget-tracker",
+    demoNote:
+      "Demoläge – inget skickas till servern. Utgifter, budget och sparmål sparas bara lokalt i webbläsaren och kan rensas.",
+    howToUse: [
+      "Öppna demon och tryck på Ladda exempeldata, eller fyll i inkomst och budget och spara.",
+      "Lägg till en utgift, filtrera listan och ta bort en rad. Kontrollera att översikten uppdateras.",
+      "Ladda om sidan för att se att det du sparat finns kvar. Rensa sedan all sparad data längst ned.",
+    ],
     status: "Demo",
     demoUrl: "#",
     tier: "featured",

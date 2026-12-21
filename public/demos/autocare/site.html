@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Västervik Auto Care – premium bilvård, bilservice, rekond och lackskydd i Västervik." />
+  <title>Västervik Auto Care | Premium bilvård & service</title>
+  <link rel="stylesheet" href="outfit.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header" id="header">
+    <nav class="nav container">
+      <a href="#hero" class="logo" aria-label="Västervik Auto Care – demo, till startsidan">
+        <span class="logo-mark">VAC</span>
+        <span class="logo-text">Västervik Auto Care</span>
+      </a>
+      <button class="nav-toggle" aria-label="Öppna meny" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <ul class="nav-links">
+        <li><a href="#tjanster">Tjänster</a></li>
+        <li><a href="#resultat">Resultat</a></li>
+        <li><a href="#om-oss">Om oss</a></li>
+        <li><a href="#recensioner">Recensioner</a></li>
+        <li><a href="#kontakt" class="nav-cta">Boka tid</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero-media" aria-hidden="true">
+        <img
+          src="images/hero.jpg"
+          alt=""
+          width="1600"
+          height="900"
+          fetchpriority="high"
+        />
+      </div>
+      <div class="hero-overlay" aria-hidden="true"></div>
+      <div class="hero-bg"></div>
+      <div class="hero-glow hero-glow--1"></div>
+      <div class="hero-glow hero-glow--2"></div>
+      <div class="container hero-content">
+        <p class="hero-badge reveal">Webbdesign-demo · Västervik</p>
+        <h1 class="hero-title reveal">Premium bilvård &amp; service i Västervik</h1>
+        <p class="hero-subtitle reveal">
+          Professionell bilservice, rekond och lackskydd med fokus på kvalitet, detaljer och trygg kundupplevelse.
+        </p>
+        <p class="hero-demo-note reveal">
+          Demowebbplats: företaget är påhittat och texter, siffror och omdömen är exempel. Inga bokningar eller mejl skickas.
+        </p>
+        <div class="hero-actions reveal">
+          <a href="#kontakt" class="btn btn-primary">Boka tid</a>
+          <a href="#tjanster" class="btn btn-secondary">Se tjänster</a>
+        </div>
+        <div class="hero-stats reveal">
+          <div class="stat">
+            <span class="stat-value">12+</span>
+            <span class="stat-label">År i branschen</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-value">2 400+</span>
+            <span class="stat-label">Nöjda kunder</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-value">4.9</span>
+            <span class="stat-label">Snittbetyg</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="services-premium reveal-section" id="tjanster" aria-labelledby="services-heading">
+      <div class="services-premium__ambient" aria-hidden="true"></div>
+      <div class="container services-premium__inner">
+        <header class="services-premium__header reveal">
+          <span class="section-tag">Våra tjänster</span>
+          <h2 id="services-heading">Skräddarsydd bilvård på hög nivå</h2>
+          <p>Från service till lackskydd – varje tjänst utförs med precision, premiumprodukter och omsorg om varje detalj.</p>
+        </header>
+
+        <div class="services-premium__grid reveal-stagger">
+          <article class="premium-card reveal" data-service="bilservice">
+            <div class="premium-card__glow" aria-hidden="true"></div>
+            <div class="premium-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 17h2l1-4h8l1 4h2"/>
+                <path d="M7 13l1.5-5h7L17 13"/>
+                <circle cx="7.5" cy="17.5" r="1.5"/>
+                <circle cx="16.5" cy="17.5" r="1.5"/>
+                <path d="M9 8V6M15 8V6"/>
+              </svg>
+            </div>
+            <div class="premium-card__content">
+              <h3>Bilservice</h3>
+              <p>Service enligt tillverkarens schema. Olja, filter, bromsar och diagnostik med tydlig rapport.</p>
+              <a href="#tjanst-detaljer" class="premium-card__btn" data-open-service="bilservice">Läs mer</a>
+            </div>
+          </article>
+
+          <article class="premium-card reveal" data-service="rekond">
+            <div class="premium-card__glow" aria-hidden="true"></div>
+            <div class="premium-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v4M12 18v4"/>
+                <path d="M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83"/>
+                <path d="M2 12h4M18 12h4"/>
+                <path d="M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                <circle cx="12" cy="12" r="4"/>
+              </svg>
+            </div>
+            <div class="premium-card__content">
+              <h3>Rekond</h3>
+              <p>In- och utvändig rekond med professionella produkter. Din bil lämnas skinande ren och fräsch.</p>
+              <a href="#tjanst-detaljer" class="premium-card__btn" data-open-service="rekond">Läs mer</a>
+            </div>
+          </article>
+
+          <article class="premium-card reveal" data-service="dackbyte">
+            <div class="premium-card__glow" aria-hidden="true"></div>
+            <div class="premium-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+                <path d="M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>
+              </svg>
+            </div>
+            <div class="premium-card__content">
+              <h3>Däckbyte</h3>
+              <p>Säsongsskifte, balansering och lagring. Rätt däck för svenska vägar – året runt.</p>
+              <a href="#tjanst-detaljer" class="premium-card__btn" data-open-service="dackbyte">Läs mer</a>
+            </div>
+          </article>
+
+          <article class="premium-card reveal" data-service="lackskydd">
+            <div class="premium-card__glow" aria-hidden="true"></div>
+            <div class="premium-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3c-4 2-7 5-7 9a7 7 0 0014 0c0-4-3-7-7-9z"/>
+                <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+                <path d="M9 18h6"/>
+              </svg>
+            </div>
+            <div class="premium-card__content">
+              <h3>Lackskydd</h3>
+              <p>Keramisk coating och lackförsegling mot väder, UV och repor – långvarig spegelblank glans.</p>
+              <a href="#tjanst-detaljer" class="premium-card__btn" data-open-service="lackskydd">Läs mer</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tjänstedetaljer -->
+    <section class="service-detail reveal-section" id="tjanst-detaljer">
+      <div class="container">
+        <a href="#tjanster" class="service-detail__back reveal">← Alla tjänster</a>
+
+        <nav class="service-tabs reveal" role="tablist" aria-label="Välj tjänst">
+          <button type="button" class="service-tabs__btn is-active" role="tab" id="tab-bilservice" aria-selected="true" aria-controls="panel-bilservice" data-tab="bilservice">Bilservice</button>
+          <button type="button" class="service-tabs__btn" role="tab" id="tab-rekond" aria-selected="false" aria-controls="panel-rekond" data-tab="rekond" tabindex="-1">Rekond</button>
+          <button type="button" class="service-tabs__btn" role="tab" id="tab-dackbyte" aria-selected="false" aria-controls="panel-dackbyte" data-tab="dackbyte" tabindex="-1">Däckbyte</button>
+          <button type="button" class="service-tabs__btn" role="tab" id="tab-lackskydd" aria-selected="false" aria-controls="panel-lackskydd" data-tab="lackskydd" tabindex="-1">Lackskydd</button>
+        </nav>
+
+        <div class="service-panels">
+          <article class="service-panel is-active" id="panel-bilservice" role="tabpanel" aria-labelledby="tab-bilservice" data-panel="bilservice">
+            <header class="service-detail__header">
+          <div class="service-detail__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 17h2l1-4h8l1 4h2"/><path d="M7 13l1.5-5h7L17 13"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>
+          </div>
+          <div class="service-detail__intro-wrap">
+            <span class="section-tag">Tjänst</span>
+            <h2 id="detail-bilservice-title">Bilservice</h2>
+            <p class="service-detail__intro">Professionell service enligt tillverkarens intervall. Vi byter olja och filter, kontrollerar bromsar och vätskor, kör diagnostik och lämnar en tydlig rapport – så du vet exakt skicket på din bil.</p>
+            <p class="service-detail__time"><span aria-hidden="true">⏱</span> Uppskattad tid: <strong>60–120 min</strong></p>
+          </div>
+        </header>
+        <div class="service-detail__grid">
+          <div class="service-detail__card">
+            <h3>Detta ingår</h3>
+            <ul class="service-detail__list">
+              <li>Olje- och filterbyte</li>
+              <li>Bromskontroll och visuell inspektion</li>
+              <li>Felsökning och diagnostik</li>
+              <li>Kontroll av vätskor (kylare, broms, spolar)</li>
+              <li>Serviceanmärkningar och säkerhetskontroll</li>
+              <li>Tydlig skriftlig rapport efter utfört arbete</li>
+            </ul>
+          </div>
+          <div class="service-detail__card">
+            <h3>Passar dig som…</h3>
+            <ul class="service-detail__list service-detail__list--fit">
+              <li>Vill hålla bilen servicead enligt bokens intervall</li>
+              <li>Ska på besiktning eller planerar längre resa</li>
+              <li>Vill ha trygghet med dokumenterat bilskick</li>
+            </ul>
+          </div>
+        </div>
+            <div class="service-detail__cta">
+              <a href="#kontakt" class="btn btn-primary" data-service="bilservice">Boka denna tjänst</a>
+            </div>
+          </article>
+
+          <article class="service-panel" id="panel-rekond" role="tabpanel" aria-labelledby="tab-rekond" data-panel="rekond" hidden>
+            <header class="service-detail__header">
+          <div class="service-detail__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83"/></svg>
+          </div>
+          <div class="service-detail__intro-wrap">
+            <span class="section-tag">Tjänst</span>
+            <h2 id="detail-rekond-title">Rekond</h2>
+            <p class="service-detail__intro">Komplett in- och utvändig bilvård med fokus på detaljer. Vi avfettar, rengör, polerar och finishar så att bilen känns fräsch, ren och premium – både att se på och att sitta i.</p>
+            <p class="service-detail__time"><span aria-hidden="true">⏱</span> Uppskattad tid: <strong>3–6 timmar</strong></p>
+          </div>
+        </header>
+        <div class="service-detail__grid">
+          <div class="service-detail__card">
+            <h3>Detta ingår</h3>
+            <ul class="service-detail__list">
+              <li>In- och utvändig rengöring</li>
+              <li>Avfettning av kaross och fälgar</li>
+              <li>Polering av lack (lätt till medel)</li>
+              <li>Interiördetaljer: säten, paneler, mattor</li>
+              <li>Rutor, lister och gummidetaljer</li>
+              <li>Skyddande finish för långvarig fräsch känsla</li>
+            </ul>
+          </div>
+          <div class="service-detail__card">
+            <h3>Passar dig som…</h3>
+            <ul class="service-detail__list service-detail__list--fit">
+              <li>Ska sälja bilen eller lämna in på leasing</li>
+              <li>Vill ha ”ny bil”-känsla inför sommar eller höst</li>
+              <li>Värnar om intryck och komfort i vardagen</li>
+            </ul>
+          </div>
+        </div>
+            <div class="service-detail__cta">
+              <a href="#kontakt" class="btn btn-primary" data-service="rekond">Boka denna tjänst</a>
+            </div>
+          </article>
+
+          <article class="service-panel" id="panel-dackbyte" role="tabpanel" aria-labelledby="tab-dackbyte" data-panel="dackbyte" hidden>
+            <header class="service-detail__header">
+          <div class="service-detail__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div class="service-detail__intro-wrap">
+            <span class="section-tag">Tjänst</span>
+            <h2 id="detail-dackbyte-title">Däckbyte</h2>
+            <p class="service-detail__intro">Säsongsskifte med säker montering, balansering och kontroll. Vi mäter mönsterdjup, justerar lufttryck och ser till att däcken sitter rätt – för bättre grepp och trygg körning året runt.</p>
+            <p class="service-detail__time"><span aria-hidden="true">⏱</span> Uppskattad tid: <strong>45–60 min</strong></p>
+          </div>
+        </header>
+        <div class="service-detail__grid">
+          <div class="service-detail__card">
+            <h3>Detta ingår</h3>
+            <ul class="service-detail__list">
+              <li>Säsongsskifte sommar/vinter</li>
+              <li>Balansering vid behov</li>
+              <li>Kontroll av mönsterdjup och slitage</li>
+              <li>Korrekt lufttryck enligt tillverkare</li>
+              <li>Säker montering med moment</li>
+              <li>Kort genomgång av däckstatus</li>
+            </ul>
+          </div>
+          <div class="service-detail__card">
+            <h3>Passar dig som…</h3>
+            <ul class="service-detail__list service-detail__list--fit">
+              <li>Behöver byta till sommar- eller vinterdäck</li>
+              <li>Vill slippa krångel med egen montering</li>
+              <li>Vill ha kontroll på säkerhet inför säsong</li>
+            </ul>
+          </div>
+        </div>
+            <div class="service-detail__cta">
+              <a href="#kontakt" class="btn btn-primary" data-service="dackbyte">Boka denna tjänst</a>
+            </div>
+          </article>
+
+          <article class="service-panel" id="panel-lackskydd" role="tabpanel" aria-labelledby="tab-lackskydd" data-panel="lackskydd" hidden>
+            <header class="service-detail__header">
+          <div class="service-detail__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c-4 2-7 5-7 9a7 7 0 0014 0c0-4-3-7-7-9z"/></svg>
+          </div>
+          <div class="service-detail__intro-wrap">
+            <span class="section-tag">Tjänst</span>
+            <h2 id="detail-lackskydd-title">Lackskydd</h2>
+            <p class="service-detail__intro">Keramisk coating och lackförsegling som skyddar mot väder, UV-strålning och smuts. Djup glans, enklare tvätt och långsiktigt skydd för din investering.</p>
+            <p class="service-detail__time"><span aria-hidden="true">⏱</span> Uppskattad tid: <strong>4–8 timmar</strong> (inkl. förberedelse)</p>
+          </div>
+        </header>
+        <div class="service-detail__grid">
+          <div class="service-detail__card">
+            <h3>Detta ingår</h3>
+            <ul class="service-detail__list">
+              <li>Keramisk coating eller lackförsegling</li>
+              <li>Noggrann förbehandling och dekontaminering</li>
+              <li>Polering för maximal glans</li>
+              <li>Skydd mot väder, UV och vägsalt</li>
+              <li>Hydrophob yta – smuts fastnar mindre</li>
+              <li>Instruktion för enklare underhåll</li>
+            </ul>
+          </div>
+          <div class="service-detail__card">
+            <h3>Passar dig som…</h3>
+            <ul class="service-detail__list service-detail__list--fit">
+              <li>Vill behålla lacken som ny längre</li>
+              <li>Har ny eller nylackerad bil</li>
+              <li>Vill minska tiden på tvätt och underhåll</li>
+            </ul>
+          </div>
+        </div>
+            <div class="service-detail__cta">
+              <a href="#kontakt" class="btn btn-primary" data-service="lackskydd">Boka denna tjänst</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section before-after reveal-section" id="resultat">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">Före &amp; efter</span>
+          <h2>Resultat som talar för sig själva</h2>
+          <p>Samma bil – före och efter. Se hur vår rekond återställer lack och interiör till premiumstandard.</p>
+        </div>
+        <div class="ba-grid reveal-stagger">
+          <div class="ba-card reveal">
+            <div class="ba-images">
+              <div class="ba-image ba-image--before">
+                <img
+                  src="images/exterior.jpg"
+                  alt="Mörk BMW – före exteriör rekond, matt och smutsig lack"
+                  loading="lazy"
+                  width="800"
+                  height="600"
+                />
+                <span class="ba-label">Före</span>
+              </div>
+              <div class="ba-image ba-image--after">
+                <img
+                  src="images/exterior.jpg"
+                  alt="Mörk BMW – efter exteriör rekond, ren och glänsande lack"
+                  loading="lazy"
+                  width="800"
+                  height="600"
+                />
+                <span class="ba-label ba-label--after">Efter</span>
+              </div>
+            </div>
+            <div class="ba-info">
+              <h3>Exteriör rekond</h3>
+              <p>Samma fordon – tvätt, avfettning, polering och skydd. Från matt, smutsig yta till spegelblank finish.</p>
+            </div>
+          </div>
+          <div class="ba-card reveal">
+            <div class="ba-images">
+              <div class="ba-image ba-image--before">
+                <img
+                  src="images/interior.jpg"
+                  alt="Bilinteriör – före rekond, smutsig och sliten"
+                  loading="lazy"
+                  width="800"
+                  height="600"
+                />
+                <span class="ba-label">Före</span>
+              </div>
+              <div class="ba-image ba-image--after">
+                <img
+                  src="images/interior.jpg"
+                  alt="Bilinteriör – efter rekond, ren och fräsch"
+                  loading="lazy"
+                  width="800"
+                  height="600"
+                />
+                <span class="ba-label ba-label--after">Efter</span>
+              </div>
+            </div>
+            <div class="ba-info">
+              <h3>Interiör rekond</h3>
+              <p>Samma interiör – djuprengöring av säten, paneler och detaljer. Fräsch och premiumkänsla igen.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section why-us reveal-section" id="om-oss">
+      <div class="container">
+        <div class="why-us-layout">
+          <div class="section-header section-header--left reveal">
+            <span class="section-tag">Varför välja oss?</span>
+            <h2>Kvalitet du kan lita på</h2>
+            <p>Vi kombinerar hantverk, modern teknik och personlig service för en upplevelse som känns trygg från första kontakt till färdig bil.</p>
+            <a href="#kontakt" class="btn btn-primary">Kom igång idag</a>
+          </div>
+          <ul class="why-list reveal-stagger">
+            <li class="why-item reveal">
+              <span class="why-number">01</span>
+              <div>
+                <h3>Noggrant utfört arbete</h3>
+                <p>Varje moment kontrolleras. Vi lämnar inget åt slumpen – din bil förtjänar precision.</p>
+              </div>
+            </li>
+            <li class="why-item reveal">
+              <span class="why-number">02</span>
+              <div>
+                <h3>Snabb och tydlig kommunikation</h3>
+                <p>Du får besked om tid, kostnad och status. Inga överraskningar, bara transparens.</p>
+              </div>
+            </li>
+            <li class="why-item reveal">
+              <span class="why-number">03</span>
+              <div>
+                <h3>Modern utrustning</h3>
+                <p>Professionella maskiner och produkter som ger resultat på högsta nivå.</p>
+              </div>
+            </li>
+            <li class="why-item reveal">
+              <span class="why-number">04</span>
+              <div>
+                <h3>Nöjda kunder</h3>
+                <p>Återkommande kunder och rekommendationer är vår bästa referens i Västervik.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reviews reveal-section" id="recensioner">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-tag">Recensioner</span>
+          <h2>Vad våra kunder säger</h2>
+          <p>Exempelrecensioner i demon – påhittade texter, inte riktiga kunder.</p>
+        </div>
+        <div class="reviews-grid reveal-stagger">
+          <blockquote class="review-card reveal">
+            <div class="review-stars" aria-label="5 av 5 stjärnor">★★★★★</div>
+            <p>"Fantastisk rekond – bilen såg ut som ny. Personalen var trevlig och höll mig uppdaterad hela tiden. Rekommenderas varmt!"</p>
+            <footer>
+              <div class="review-avatar">EL</div>
+              <div>
+                <cite>Erik Lindström</cite>
+                <span>Volvo V60 · Rekond</span>
+              </div>
+            </footer>
+          </blockquote>
+          <blockquote class="review-card review-card--featured reveal">
+            <div class="review-stars" aria-label="5 av 5 stjärnor">★★★★★</div>
+            <p>"Bästa lackskyddet jag testat. Glansen håller i sig månader senare. Professionellt bemötande från början till slut."</p>
+            <footer>
+              <div class="review-avatar">AN</div>
+              <div>
+                <cite>Anna Nilsson</cite>
+                <span>BMW 3-serie · Lackskydd</span>
+              </div>
+            </footer>
+          </blockquote>
+          <blockquote class="review-card reveal">
+            <div class="review-stars" aria-label="5 av 5 stjärnor">★★★★★</div>
+            <p>"Snabb service och tydlig offert. Däckbyte tog mindre än en timme. Kommer definitivt tillbaka."</p>
+            <footer>
+              <div class="review-avatar">MJ</div>
+              <div>
+                <cite>Marcus Johansson</cite>
+                <span>Audi A4 · Däckbyte &amp; service</span>
+              </div>
+            </footer>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact reveal-section" id="kontakt">
+      <div class="container">
+        <div class="contact-layout">
+          <div class="contact-info reveal">
+            <span class="section-tag">Kontakt &amp; bokning</span>
+            <h2>Boka tid i demon</h2>
+            <p>I demon kan du fylla i bokningsformuläret och se hur flödet fungerar. Inga uppgifter skickas och ingen bokning görs.</p>
+            <p class="contact-demo-note">Fiktiva kontaktuppgifter för demon – använd dem inte i verkligheten.</p>
+            <ul class="contact-details">
+              <li>
+                <span class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+                </span>
+                <div>
+                  <strong>Telefon (demo)</strong>
+                  <span class="contact-fake">0490-12 34 56</span>
+                </div>
+              </li>
+              <li>
+                <span class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+                </span>
+                <div>
+                  <strong>E-post (demo)</strong>
+                  <span class="contact-fake">info@vastervikautocare.se</span>
+                </div>
+              </li>
+              <li>
+                <span class="contact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                <div>
+                  <strong>Adress</strong>
+                  <span>Verkstadsgatan 12, 593 37 Västervik</span>
+                </div>
+              </li>
+            </ul>
+            <p class="contact-hours">
+              <strong>Öppettider:</strong> Mån–Fre 07:30–17:00 · Lör 09:00–13:00
+            </p>
+          </div>
+          <form class="contact-form reveal" id="contact-form" novalidate aria-describedby="form-demo-note">
+            <p class="form-demo-note" id="form-demo-note">Demoläge: inga uppgifter skickas och ingen bokning genomförs.</p>
+            <div class="form-row">
+              <label for="name">Namn</label>
+              <input type="text" id="name" name="name" placeholder="Ditt namn" required autocomplete="name" />
+            </div>
+            <div class="form-row">
+              <label for="email">E-post</label>
+              <input type="email" id="email" name="email" placeholder="din@epost.se" required autocomplete="email" />
+            </div>
+            <div class="form-row">
+              <label for="phone">Telefon</label>
+              <input type="tel" id="phone" name="phone" placeholder="070-123 45 67" autocomplete="tel" />
+            </div>
+            <div class="form-row">
+              <label for="service">Tjänst</label>
+              <select id="service" name="service" required>
+                <option value="">Välj tjänst</option>
+                <option value="bilservice">Bilservice</option>
+                <option value="rekond">Rekond</option>
+                <option value="dackbyte">Däckbyte</option>
+                <option value="lackskydd">Lackskydd</option>
+                <option value="annat">Annat / osäker</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="message">Meddelande</label>
+              <textarea id="message" name="message" rows="4" placeholder="Beskriv bilmodell och önskemål..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Testa bokningsformuläret (demo)</button>
+            <p class="form-note" id="form-note" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="logo-mark">VAC</span>
+        <p>Västervik Auto Care – premium bilvård sedan 2012.</p>
+      </div>
+      <p class="footer-copy">&copy; 2026 Västervik Auto Care. Demo-portfolio – inga riktiga bokningar eller mejl skickas.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+/* Local Outfit font (latin) so the demo works without external font requests. */
+@font-face {
+  font-family: "Outfit";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("./outfit-latin.woff2") format("woff2");
+}
