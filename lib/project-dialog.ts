@@ -1,8 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { readHistoryState, replaceHistoryState } from "./internal-entry";
 
 const PARAM = "projekt";
+export const DIALOG_IMAGE_KEY = "projektBild";
+export const DIALOG_SCROLL_KEY = "projektScroll";
+export const LIGHTBOX_HISTORY_KEY = "projekt-lightbox";
+export const LIGHTBOX_IMAGE_KEY = "projektLightboxBild";
 
 function readProjectParam() {
   if (typeof window === "undefined") return null;
@@ -26,16 +31,19 @@ export function projectHref(id: string) {
 /**
  * Keeps a project dialog in sync with the `?projekt=` query parameter, so a
  * project can be opened directly, reloaded, and reached with back and forward.
+ *
+ * An open dialog that was pushed from the portfolio keeps its history entry.
+ * Closing it goes back in history, which removes the entry, restores the page
+ * scroll and lets Forward reopen the dialog. A direct `?projekt=` visit has no
+ * internal marker, so closing it only cleans the URL with replaceState and
+ * never sends the visitor out of the site.
  */
 export function useProjectDialog(id: string) {
   const [open, setOpen] = useState(false);
-  const pushedRef = useRef(false);
 
   useEffect(() => {
     const sync = () => {
-      const active = readProjectParam();
-      if (active !== id) pushedRef.current = false;
-      setOpen(active === id);
+      setOpen(readProjectParam() === id);
     };
 
     sync();
@@ -45,11 +53,20 @@ export function useProjectDialog(id: string) {
 
   const openDialog = useCallback(() => {
     if (readProjectParam() === id) {
-      pushedRef.current = false;
-    } else {
-      window.history.pushState({ [PARAM]: id }, "", urlWithProject(id));
-      pushedRef.current = true;
+      setOpen(true);
+      return;
     }
+
+    replaceHistoryState({ portfolioScroll: Math.round(window.scrollY) });
+    const current = readHistoryState();
+    delete current[LIGHTBOX_HISTORY_KEY];
+    delete current[LIGHTBOX_IMAGE_KEY];
+    delete current[DIALOG_SCROLL_KEY];
+    window.history.pushState(
+      { ...current, [PARAM]: id },
+      "",
+      urlWithProject(id),
+    );
     setOpen(true);
   }, [id]);
 
@@ -59,15 +76,25 @@ export function useProjectDialog(id: string) {
       return;
     }
 
-    if (pushedRef.current) {
-      pushedRef.current = false;
+    const state = readHistoryState();
+    setOpen(false);
+
+    if (state[PARAM] === id) {
+      // The dialog entry was pushed from the portfolio. Going back removes
+      // that entry instead of replacing it, so no duplicate portfolio entry
+      // is left behind and Forward still reopens the dialog.
       window.history.back();
-      setOpen(false);
       return;
     }
 
-    window.history.replaceState(null, "", urlWithProject(null));
-    setOpen(false);
+    // Direct link: clean the URL in place and keep the browser's normal
+    // history behaviour.
+    delete state[PARAM];
+    delete state[DIALOG_IMAGE_KEY];
+    delete state[DIALOG_SCROLL_KEY];
+    delete state[LIGHTBOX_HISTORY_KEY];
+    delete state[LIGHTBOX_IMAGE_KEY];
+    replaceHistoryState(state, urlWithProject(null));
   }, [id]);
 
   return { open, openDialog, closeDialog };

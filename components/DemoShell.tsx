@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import PortfolioLink from "./PortfolioLink";
 
 type DemoShellProps = {
   title: string;
@@ -24,7 +24,7 @@ export default function DemoShell({
     <div className="demo-page">
       <header className="demo-header">
         <div className="demo-header__inner">
-          <Link href="/" className="demo-back-link">
+          <PortfolioLink className="demo-back-link">
             <svg
               className="h-4 w-4 shrink-0"
               viewBox="0 0 24 24"
@@ -40,14 +40,13 @@ export default function DemoShell({
               />
             </svg>
             Tillbaka till portfolion
-          </Link>
-          <Link
-            href="/"
+          </PortfolioLink>
+          <PortfolioLink
             className="demo-logo"
-            aria-label="Sami Houtsonen – till portfolion"
+            ariaLabel="Sami Houtsonen – till portfolion"
           >
             Sami Houtsonen<span aria-hidden="true">.</span>
-          </Link>
+          </PortfolioLink>
         </div>
       </header>
 
@@ -83,7 +82,7 @@ export default function DemoShell({
       <footer className="demo-footer">
         <div className="demo-footer__inner">
           <p>Demo av Sami Houtsonen – inga riktiga uppgifter skickas.</p>
-          <Link href="/">Till portfolion</Link>
+          <PortfolioLink>Till portfolion</PortfolioLink>
         </div>
       </footer>
     </div>

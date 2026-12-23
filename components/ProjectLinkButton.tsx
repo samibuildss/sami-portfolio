@@ -1,4 +1,5 @@
 import type { MouseEvent } from "react";
+import { markInternalEntry } from "@/lib/internal-entry";
 
 type ProjectLinkButtonProps = {
   href?: string;
@@ -48,21 +49,23 @@ export default function ProjectLinkButton({
 
   if (hasHref && href) {
     const isExternal = href.startsWith("http");
-    const handleClick = onClick
-      ? (event: MouseEvent<HTMLAnchorElement>) => {
-          if (
-            event.button !== 0 ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey
-          ) {
-            return;
-          }
-          event.preventDefault();
-          onClick();
-        }
-      : undefined;
+    const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      if (onClick) {
+        event.preventDefault();
+        onClick();
+        return;
+      }
+      markInternalEntry(href);
+    };
 
     return (
       <a

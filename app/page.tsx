@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import GarvisShowcase from "@/components/GarvisShowcase";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import PortfolioScrollState from "@/components/PortfolioScrollState";
 import Projects from "@/components/Projects";
 import WorkshopBackground from "@/components/WorkshopBackground";
 
@@ -13,6 +14,7 @@ export default function Home() {
       <a href="#innehall" className="skip-link">
         Hoppa till innehållet
       </a>
+      <PortfolioScrollState />
       <WorkshopBackground />
       <Header />
       <main id="innehall">

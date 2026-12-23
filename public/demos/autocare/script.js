@@ -123,6 +123,34 @@
     });
   });
 
+  /* In-page anchors: scroll and update the hash without adding a history
+     entry inside the iframe, so browser Back returns to the portfolio. */
+  document.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.defaultPrevented) return;
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const hash = link.getAttribute("href");
+      if (!hash || hash === "#") return;
+      const target = document.querySelector(hash);
+      if (!target) return;
+      event.preventDefault();
+      setMenuOpen(false);
+      history.replaceState(window.history.state, "", hash);
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  });
+
   function initServiceFromHash() {
     const id = parseServiceFromHash();
     if (id) {

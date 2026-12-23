@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import PortfolioLink from "@/components/PortfolioLink";
 import OffertGeneratorTool from "@/components/OffertGeneratorTool";
 import "../bild-till-pdf/tool.css";
 import "./tool.css";
@@ -27,7 +27,7 @@ export default function OffertgeneratorPage() {
     <div className="tool-page">
       <header className="tool-header">
         <div className="tool-header__inner">
-          <Link href="/" className="tool-back-link">
+          <PortfolioLink className="tool-back-link">
             <svg
               className="h-4 w-4 shrink-0"
               viewBox="0 0 24 24"
@@ -43,14 +43,13 @@ export default function OffertgeneratorPage() {
               />
             </svg>
             Tillbaka till portfolion
-          </Link>
-          <Link
-            href="/"
+          </PortfolioLink>
+          <PortfolioLink
             className="tool-logo"
-            aria-label="Sami Houtsonen – till portfolion"
+            ariaLabel="Sami Houtsonen – till portfolion"
           >
             Sami Houtsonen<span aria-hidden="true">.</span>
-          </Link>
+          </PortfolioLink>
         </div>
       </header>
 
@@ -101,7 +100,7 @@ export default function OffertgeneratorPage() {
       <footer className="tool-footer">
         <div className="tool-footer__inner">
           <p>Smart Offertgenerator är ett eget verktyg av Sami Houtsonen.</p>
-          <Link href="/">Till portfolion</Link>
+          <PortfolioLink>Till portfolion</PortfolioLink>
         </div>
       </footer>
     </div>

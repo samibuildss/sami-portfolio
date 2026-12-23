@@ -1,9 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import type { Project } from "@/data/projects";
 import { projectContactLinks } from "@/lib/contact";
+import {
+  DIALOG_IMAGE_KEY,
+  DIALOG_SCROLL_KEY,
+  LIGHTBOX_HISTORY_KEY,
+  LIGHTBOX_IMAGE_KEY,
+} from "@/lib/project-dialog";
+import { markInternalEntry, readHistoryState, replaceHistoryState } from "@/lib/internal-entry";
 import { useIsClient } from "@/lib/use-is-client";
 import ImageLightbox from "./ImageLightbox";
 import ProjectScreenshotGallery from "./ProjectScreenshotGallery";
@@ -18,10 +25,14 @@ type ProjectDetailModalProps = {
 const FOCUSABLE =
   'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-// History state marker for the lightbox layer above the project dialog. It
-// gives the lightbox its own history entry, so that Back closes only the
-// lightbox and keeps the project dialog open.
-const LIGHTBOX_HISTORY_KEY = "projekt-lightbox";
+function clampImageIndex(value: unknown, fallback: number, length: number) {
+  if (!length) return 0;
+  const numeric =
+    typeof value === "number" && Number.isFinite(value)
+      ? Math.trunc(value)
+      : fallback;
+  return Math.min(Math.max(numeric, 0), length - 1);
+}
 
 export default function ProjectDetailModal({
   project,
@@ -45,6 +56,7 @@ function ProjectDetailDialog({
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const lightboxOpenRef = useRef(false);
@@ -56,67 +68,148 @@ function ProjectDetailDialog({
     : 0;
 
   useEffect(() => {
-    lightboxOpenRef.current = lightboxIndex !== null;
-  }, [lightboxIndex]);
-
-  useEffect(() => {
     galleryIndexRef.current = safeGalleryIndex;
   }, [safeGalleryIndex]);
 
-  // Keeps the lightbox in sync with its own history entry. Back and forward
-  // between the lightbox entry and the dialog entry open and close only the
-  // lightbox layer; the dialog stays mounted with its image and scroll.
+  // Keeps the dialog and lightbox in sync with their history entries.
+  // Back from the lightbox closes only that layer and keeps the dialog, its
+  // scroll and the image the visitor last looked at. Forward restores the
+  // same image again.
   useEffect(() => {
     const syncFromHistory = () => {
-      const state = window.history.state as Record<string, unknown> | null;
-      const wantsLightbox = state?.[LIGHTBOX_HISTORY_KEY] === project.id;
+      const state = readHistoryState();
+      const wantsLightbox = state[LIGHTBOX_HISTORY_KEY] === project.id;
+
       if (wantsLightbox) {
-        setLightboxIndex((current) => current ?? galleryIndexRef.current);
-      } else {
-        setLightboxIndex(null);
+        const saved = clampImageIndex(
+          state[LIGHTBOX_IMAGE_KEY],
+          galleryIndexRef.current,
+          gallery.length,
+        );
+        galleryIndexRef.current = saved;
+        lightboxOpenRef.current = true;
+        setGalleryIndex(saved);
+        setLightboxIndex(saved);
+        return;
+      }
+
+      const wasLightbox = lightboxOpenRef.current;
+      lightboxOpenRef.current = false;
+      const savedDialog = clampImageIndex(
+        state[DIALOG_IMAGE_KEY],
+        galleryIndexRef.current,
+        gallery.length,
+      );
+      const nextIndex = wasLightbox
+        ? clampImageIndex(galleryIndexRef.current, 0, gallery.length)
+        : savedDialog;
+      galleryIndexRef.current = nextIndex;
+      setGalleryIndex(nextIndex);
+      setLightboxIndex(null);
+
+      if (
+        wasLightbox &&
+        new URLSearchParams(window.location.search).get("projekt") ===
+          project.id
+      ) {
+        if (state[DIALOG_IMAGE_KEY] !== nextIndex) {
+          replaceHistoryState({ [DIALOG_IMAGE_KEY]: nextIndex });
+        }
       }
     };
 
     syncFromHistory();
     window.addEventListener("popstate", syncFromHistory);
     return () => window.removeEventListener("popstate", syncFromHistory);
+  }, [gallery.length, project.id]);
+
+  // Restore the dialog's inner scroll when the dialog is reopened from
+  // history (for example after visiting a tool or demo).
+  useEffect(() => {
+    const state = readHistoryState();
+    const saved =
+      typeof state[DIALOG_SCROLL_KEY] === "number"
+        ? state[DIALOG_SCROLL_KEY]
+        : 0;
+    const frame = window.requestAnimationFrame(() => {
+      if (bodyRef.current) bodyRef.current.scrollTop = saved;
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [project.id]);
 
   const handleClose = useCallback(() => {
-    const state = window.history.state as Record<string, unknown> | null;
-    if (state?.[LIGHTBOX_HISTORY_KEY] === project.id) {
+    const state = readHistoryState();
+    if (state[LIGHTBOX_HISTORY_KEY] === project.id) {
       // Close both layers at once if the dialog itself is closed while the
       // lightbox entry is the current one.
       setLightboxIndex(null);
-      window.history.go(-2);
+      lightboxOpenRef.current = false;
+      if (state.projekt === project.id) {
+        window.history.go(-2);
+      } else {
+        onClose();
+      }
       return;
     }
 
     setLightboxIndex(null);
+    lightboxOpenRef.current = false;
     onClose();
   }, [onClose, project.id]);
 
+  const persistDialogState = useCallback((index: number, scroll?: number) => {
+    const state = readHistoryState();
+    if (state[LIGHTBOX_HISTORY_KEY] === project.id) return;
+    const patch: Record<string, unknown> = { [DIALOG_IMAGE_KEY]: index };
+    if (typeof scroll === "number") patch[DIALOG_SCROLL_KEY] = scroll;
+    replaceHistoryState(patch);
+    return state;
+  }, [project.id]);
+
   // The gallery and the lightbox share the same index, so closing the
   // lightbox keeps the image the visitor last looked at. Changing image or
-  // zoom level never adds a history entry.
+  // zoom level updates the current history entry but never adds a new one.
+  const handleGalleryChange = useCallback(
+    (index: number) => {
+      galleryIndexRef.current = index;
+      setGalleryIndex(index);
+      persistDialogState(index);
+    },
+    [persistDialogState],
+  );
+
   const handleLightboxChange = useCallback((index: number) => {
-    setLightboxIndex(index);
+    galleryIndexRef.current = index;
+    lightboxOpenRef.current = true;
     setGalleryIndex(index);
+    setLightboxIndex(index);
+    replaceHistoryState({ [LIGHTBOX_IMAGE_KEY]: index });
   }, []);
 
   const handleOpenLightbox = useCallback(
     (index: number) => {
+      galleryIndexRef.current = index;
+      lightboxOpenRef.current = true;
       setGalleryIndex(index);
       setLightboxIndex(index);
 
-      const current = window.history.state;
-      const state =
-        current && typeof current === "object"
-          ? (current as Record<string, unknown>)
-          : {};
-      if (state[LIGHTBOX_HISTORY_KEY] !== project.id) {
+      const scroll = bodyRef.current
+        ? Math.round(bodyRef.current.scrollTop)
+        : 0;
+      const current = readHistoryState();
+      const dialogState = {
+        ...current,
+        [DIALOG_IMAGE_KEY]: index,
+        [DIALOG_SCROLL_KEY]: scroll,
+      };
+      window.history.replaceState(dialogState, "", window.location.href);
+      if (current[LIGHTBOX_HISTORY_KEY] !== project.id) {
         window.history.pushState(
-          { ...state, [LIGHTBOX_HISTORY_KEY]: project.id },
+          {
+            ...dialogState,
+            [LIGHTBOX_HISTORY_KEY]: project.id,
+            [LIGHTBOX_IMAGE_KEY]: index,
+          },
           "",
           window.location.href,
         );
@@ -126,12 +219,42 @@ function ProjectDetailDialog({
   );
 
   const closeLightbox = useCallback(() => {
+    const state = readHistoryState();
     setLightboxIndex(null);
-    const state = window.history.state as Record<string, unknown> | null;
-    if (state?.[LIGHTBOX_HISTORY_KEY] === project.id) {
+    if (state[LIGHTBOX_HISTORY_KEY] === project.id) {
       window.history.back();
+    } else {
+      lightboxOpenRef.current = false;
     }
   }, [project.id]);
+
+  const handleBodyScroll = useCallback(() => {
+    const state = readHistoryState();
+    if (state[LIGHTBOX_HISTORY_KEY] === project.id) return;
+    const top = bodyRef.current ? Math.round(bodyRef.current.scrollTop) : 0;
+    if (state[DIALOG_SCROLL_KEY] === top) return;
+    replaceHistoryState({ [DIALOG_SCROLL_KEY]: top });
+  }, [project.id]);
+
+  const handleInternalLinkClick = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+      if (
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+      const scroll = bodyRef.current
+        ? Math.round(bodyRef.current.scrollTop)
+        : 0;
+      persistDialogState(safeGalleryIndex, scroll);
+      markInternalEntry(href);
+    },
+    [persistDialogState, safeGalleryIndex],
+  );
 
   useEffect(() => {
     restoreFocusRef.current = document.activeElement as HTMLElement | null;
@@ -186,13 +309,28 @@ function ProjectDetailDialog({
       document.body.style.overflow = previousOverflow;
       document.body.style.paddingRight = previousPadding;
       window.removeEventListener("keydown", onKeyDown);
-      restoreFocusRef.current?.focus();
+      const trigger = restoreFocusRef.current;
+      if (
+        trigger &&
+        trigger !== document.body &&
+        trigger !== document.documentElement &&
+        document.contains(trigger)
+      ) {
+        trigger.focus();
+      } else {
+        document
+          .querySelector<HTMLElement>(
+            `a[href="/?projekt=${encodeURIComponent(project.id)}"]`,
+          )
+          ?.focus({ preventScroll: true });
+      }
     };
-  }, [handleClose]);
+  }, [handleClose, project.id]);
 
   const metaType = distinctProjectType(project.status, project.projectType);
   const features = project.features ?? [];
   const projectContact = projectContactLinks(project.name);
+  const primaryToolHref = project.toolUrl ?? project.demoToolUrl;
 
   return createPortal(
     <>
@@ -244,7 +382,11 @@ function ProjectDetailDialog({
             </div>
           </header>
 
-          <div className="modal-body modal-body--project">
+          <div
+            ref={bodyRef}
+            className="modal-body modal-body--project"
+            onScroll={handleBodyScroll}
+          >
             <div className="project-modal__layout">
               <div className="project-modal__intro">
                 <p className="project-body project-modal__text">
@@ -253,10 +395,13 @@ function ProjectDetailDialog({
 
                 <p className="project-status-note">{project.statusNote}</p>
 
-                {(project.toolUrl || project.demoToolUrl) && (
+                {primaryToolHref && (
                   <div className="flex flex-col items-start gap-1.5">
                     <a
-                      href={project.toolUrl ?? project.demoToolUrl}
+                      href={primaryToolHref}
+                      onClick={(event) =>
+                        handleInternalLinkClick(event, primaryToolHref)
+                      }
                       className="btn-primary min-h-[44px] px-4 py-2.5 text-[0.84rem]"
                     >
                       {project.toolUrl ? "Öppna verktyget" : "Testa demon"}
@@ -324,7 +469,7 @@ function ProjectDetailDialog({
                   <ProjectScreenshotGallery
                     gallery={gallery}
                     activeIndex={safeGalleryIndex}
-                    onActiveIndexChange={setGalleryIndex}
+                    onActiveIndexChange={handleGalleryChange}
                     onImageClick={handleOpenLightbox}
                   />
                 </div>
